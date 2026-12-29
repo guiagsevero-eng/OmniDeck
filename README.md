@@ -4,7 +4,7 @@ Jogo de cartas para Windows em português, feito em Unity a partir do [MDPro3](h
 
 ## Instalar
 
-Baixe o [OmniDeck-Setup.exe](https://github.com/guilhermesevero-ai/OmniDeck/releases/download/jogo/OmniDeck-Setup.exe) e abra. Ele baixa cerca de 7 GB, ocupa 8,3 GB no disco, continua de onde parou se a internet cair e atualiza o jogo sozinho ao abrir pelo atalho.
+Baixe o [OmniDeck-Setup.exe](https://github.com/guiagsevero-eng/OmniDeck/releases/download/jogo/OmniDeck-Setup.exe) e abra. Ele baixa cerca de 7 GB, ocupa 8,3 GB no disco, continua de onde parou se a internet cair e atualiza o jogo sozinho ao abrir pelo atalho.
 
 O programa não tem assinatura digital: o Windows pode mostrar o aviso "O Windows protegeu o seu computador".
 

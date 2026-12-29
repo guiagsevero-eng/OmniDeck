@@ -1,6 +1,6 @@
 # Envia o pacote montado por publicar.ps1 para o GitHub. Uso: enviar.ps1 [-pasta ...]
 # versao.txt vai por ultimo: os jogos instalados so enxergam a versao quando todos os arquivos dela ja estao no ar.
-param([string]$pasta='D:\Games\OmniDeck\publicacao-web',[string]$repo='guilhermesevero-ai/OmniDeck',[string]$etiqueta='jogo',[int]$juntos=3)
+param([string]$pasta='D:\Games\OmniDeck\publicacao-web',[string]$repo='guiagsevero-eng/OmniDeck',[string]$etiqueta='jogo',[int]$juntos=3)
 $n=(Get-Content "$pasta\versao.txt")[1]
 gh release view $etiqueta -R $repo --json tagName | Out-Null
 if($LASTEXITCODE -ne 0){ gh release create $etiqueta -R $repo --target main --title 'OmniDeck' --notes "Baixe o **OmniDeck-Setup.exe** e abra. Os outros arquivos sao baixados pelo instalador." ; if($LASTEXITCODE -ne 0){ exit 1 } }
