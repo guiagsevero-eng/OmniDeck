@@ -1,0 +1,969 @@
+{
+ "versao": 1,
+ "tela": {
+  "largura": 1920,
+  "altura": 1080,
+  "origem": "canto superior esquerdo, y para baixo",
+  "escala": "uniforme, encaixe por altura e largura (contain)"
+ },
+ "camadas": [
+  "fundo",
+  "arte",
+  "topo",
+  "noticias",
+  "botoes",
+  "navegacao",
+  "texto",
+  "sobreposicao"
+ ],
+ "imagens": [
+  {
+   "id": "fundo",
+   "camada": "fundo",
+   "arquivo": "01_fundo/fundo_home.png",
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080
+  },
+  {
+   "id": "quadro_arte",
+   "camada": "arte",
+   "x": 848,
+   "y": 60,
+   "w": 1290,
+   "h": 520,
+   "animacao": "flutuar"
+  },
+  {
+   "id": "raio_esquerdo",
+   "camada": "arte",
+   "arquivo": "06_arte/raio_esquerdo.png",
+   "x": 960,
+   "y": 362,
+   "w": 240,
+   "h": 140,
+   "animacao": "piscar"
+  },
+  {
+   "id": "raio_direito",
+   "camada": "arte",
+   "arquivo": "06_arte/raio_direito.png",
+   "x": 1700,
+   "y": 350,
+   "w": 200,
+   "h": 110,
+   "animacao": "piscar"
+  },
+  {
+   "id": "topo_barra",
+   "camada": "topo",
+   "arquivo": "02_topo/topo_barra.png",
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 170
+  },
+  {
+   "id": "logo",
+   "camada": "topo",
+   "arquivo": "02_topo/logo_omnideck.png",
+   "x": 16,
+   "y": -8,
+   "w": 476,
+   "h": 128
+  },
+  {
+   "id": "divisor",
+   "camada": "topo",
+   "arquivo": "02_topo/divisor.png",
+   "x": 1340,
+   "y": 18,
+   "w": 6,
+   "h": 48
+  },
+  {
+   "id": "avatar",
+   "camada": "topo",
+   "arquivo": "02_topo/avatar_padrao.png",
+   "x": 1385,
+   "y": 0,
+   "w": 72,
+   "h": 72
+  },
+  {
+   "id": "avatar_moldura",
+   "camada": "topo",
+   "arquivo": "02_topo/avatar_moldura.png",
+   "x": 1379,
+   "y": -6,
+   "w": 84,
+   "h": 84
+  },
+  {
+   "id": "xp_fundo",
+   "camada": "topo",
+   "arquivo": "02_topo/xp_fundo.png",
+   "x": 1557,
+   "y": 47,
+   "w": 162,
+   "h": 13
+  },
+  {
+   "id": "xp_preenchimento",
+   "camada": "topo",
+   "arquivo": "02_topo/xp_preenchimento.png",
+   "x": 1557,
+   "y": 47,
+   "w": 162,
+   "h": 13,
+   "preenchimento": "horizontal da esquerda, 0 a 1",
+   "valorExemplo": 0.75
+  },
+  {
+   "id": "painel_moldura",
+   "camada": "noticias",
+   "arquivo": "04_noticias/painel_moldura.png",
+   "x": 1005,
+   "y": 428,
+   "w": 852,
+   "h": 336
+  },
+  {
+   "id": "separador_1",
+   "camada": "navegacao",
+   "arquivo": "05_navegacao/separador.png",
+   "x": 372,
+   "y": 794,
+   "w": 42,
+   "h": 146
+  },
+  {
+   "id": "separador_2",
+   "camada": "navegacao",
+   "arquivo": "05_navegacao/separador.png",
+   "x": 663,
+   "y": 794,
+   "w": 42,
+   "h": 146
+  },
+  {
+   "id": "separador_3",
+   "camada": "navegacao",
+   "arquivo": "05_navegacao/separador.png",
+   "x": 953,
+   "y": 794,
+   "w": 42,
+   "h": 146
+  },
+  {
+   "id": "separador_4",
+   "camada": "navegacao",
+   "arquivo": "05_navegacao/separador.png",
+   "x": 1244,
+   "y": 794,
+   "w": 42,
+   "h": 146
+  },
+  {
+   "id": "separador_5",
+   "camada": "navegacao",
+   "arquivo": "05_navegacao/separador.png",
+   "x": 1534,
+   "y": 794,
+   "w": 42,
+   "h": 146
+  }
+ ],
+ "textos": [
+  {
+   "id": "versao",
+   "texto": "v1.2.5",
+   "fonte": "NotoSans-Regular",
+   "tamanho": 21,
+   "x": 155,
+   "linhaBase": 100,
+   "alinhamento": "esquerda",
+   "espacamento": 0,
+   "cor": "#d8e6f5"
+  },
+  {
+   "id": "jogador_nome",
+   "texto": "UltraMaple",
+   "fonte": "NotoSans-SemiBold",
+   "tamanho": 22.7,
+   "x": 1481,
+   "linhaBase": 33,
+   "alinhamento": "esquerda",
+   "espacamento": 0,
+   "cor": "#f2f6fb"
+  },
+  {
+   "id": "jogador_nivel",
+   "texto": "Nv. 58",
+   "fonte": "NotoSans-Regular",
+   "tamanho": 21,
+   "x": 1481,
+   "linhaBase": 59.5,
+   "alinhamento": "esquerda",
+   "espacamento": 0,
+   "cor": "#b7c8dc"
+  }
+ ],
+ "topo": [
+  {
+   "id": "notificacoes",
+   "acao": "abrir_notificacoes",
+   "dica": "Notificações",
+   "arquivo": "02_topo/ic_sino.png",
+   "x": 988,
+   "y": 14,
+   "w": 50,
+   "h": 52
+  },
+  {
+   "id": "correio",
+   "acao": "abrir_correio",
+   "dica": "Correio",
+   "arquivo": "02_topo/ic_correio.png",
+   "x": 1076,
+   "y": 14,
+   "w": 50,
+   "h": 52
+  },
+  {
+   "id": "missoes",
+   "acao": "abrir_missoes",
+   "dica": "Missões diárias",
+   "arquivo": "02_topo/ic_calendario.png",
+   "x": 1162,
+   "y": 14,
+   "w": 50,
+   "h": 52
+  },
+  {
+   "id": "presentes",
+   "acao": "abrir_presentes",
+   "dica": "Presentes",
+   "arquivo": "02_topo/ic_presente.png",
+   "x": 1251,
+   "y": 14,
+   "w": 50,
+   "h": 52
+  },
+  {
+   "id": "config",
+   "acao": "abrir_configuracoes",
+   "dica": "Configurações",
+   "arquivo": "02_topo/ic_config.png",
+   "x": 1745,
+   "y": 15,
+   "w": 50,
+   "h": 50
+  },
+  {
+   "id": "minimizar",
+   "acao": "janela_minimizar",
+   "dica": "Minimizar",
+   "arquivo": "02_topo/ic_minimizar.png",
+   "x": 1822,
+   "y": 10,
+   "w": 24,
+   "h": 24
+  },
+  {
+   "id": "maximizar",
+   "acao": "janela_maximizar",
+   "dica": "Maximizar",
+   "arquivo": "02_topo/ic_maximizar.png",
+   "x": 1854,
+   "y": 10,
+   "w": 24,
+   "h": 24
+  },
+  {
+   "id": "fechar",
+   "acao": "janela_fechar",
+   "dica": "Fechar",
+   "arquivo": "02_topo/ic_fechar.png",
+   "x": 1884,
+   "y": 10,
+   "w": 24,
+   "h": 24
+  }
+ ],
+ "avisoNotificacoes": {
+  "arquivo": "02_topo/ponto_aviso.png",
+  "x": 1014,
+  "y": 9,
+  "w": 29,
+  "h": 29
+ },
+ "botoes": [
+  {
+   "id": "jogar_ia",
+   "acao": "abrir_modo_ia",
+   "area": [
+    [
+     197,
+     199
+    ],
+    [
+     915,
+     200
+    ],
+    [
+     941,
+     233
+    ],
+    [
+     865,
+     434
+    ],
+    [
+     849,
+     451
+    ],
+    [
+     125,
+     451
+    ],
+    [
+     99,
+     427
+    ],
+    [
+     176,
+     217
+    ]
+   ],
+   "estados": {
+    "normal": "03_botoes/btn_ia_normal.png",
+    "hover": "03_botoes/btn_ia_hover.png",
+    "pressionado": "03_botoes/btn_ia_pressionado.png",
+    "desativado": "03_botoes/btn_ia_desativado.png"
+   },
+   "x": 69,
+   "y": 165,
+   "w": 902,
+   "h": 320,
+   "icone": {
+    "arquivo": "03_botoes/ic_elmo.png",
+    "x": 200,
+    "y": 216,
+    "w": 188,
+    "h": 208
+   },
+   "seta": {
+    "arquivo": "03_botoes/ic_seta.png",
+    "x": 808,
+    "y": 356,
+    "w": 56,
+    "h": 66
+   },
+   "textos": [
+    {
+     "id": "ia_titulo_1",
+     "texto": "JOGAR",
+     "fonte": "Saira-ExpandedExtraBoldItalic",
+     "tamanho": 48.7,
+     "x": 427,
+     "linhaBase": 283,
+     "alinhamento": "esquerda",
+     "espacamento": 0,
+     "cor": [
+      "#ffffff",
+      "#b9cbe4"
+     ]
+    },
+    {
+     "id": "ia_titulo_2",
+     "texto": "CONTRA",
+     "fonte": "Saira-ExpandedExtraBoldItalic",
+     "tamanho": 50.5,
+     "x": 421,
+     "linhaBase": 333,
+     "alinhamento": "esquerda",
+     "espacamento": -0.4,
+     "cor": [
+      "#ffffff",
+      "#dce7f4"
+     ]
+    },
+    {
+     "id": "ia_titulo_3",
+     "texto": "IA",
+     "fonte": "Saira-ExpandedExtraBoldItalic",
+     "tamanho": 55,
+     "x": 664,
+     "linhaBase": 337,
+     "alinhamento": "esquerda",
+     "espacamento": -1,
+     "cor": [
+      "#dcfcff",
+      "#55dcff"
+     ]
+    },
+    {
+     "id": "ia_desc_1",
+     "texto": "Treine, teste decks e evolua",
+     "fonte": "NotoSans-Regular",
+     "tamanho": 20.4,
+     "x": 425.5,
+     "linhaBase": 378,
+     "alinhamento": "esquerda",
+     "espacamento": 0,
+     "cor": "#e6eef8"
+    },
+    {
+     "id": "ia_desc_2",
+     "texto": "no seu ritmo.",
+     "fonte": "NotoSans-Regular",
+     "tamanho": 20.4,
+     "x": 425.5,
+     "linhaBase": 405.5,
+     "alinhamento": "esquerda",
+     "espacamento": 0,
+     "cor": "#e6eef8"
+    }
+   ]
+  },
+  {
+   "id": "jogar_online",
+   "acao": "abrir_modo_online",
+   "area": [
+    [
+     188,
+     477
+    ],
+    [
+     944,
+     478
+    ],
+    [
+     970,
+     508
+    ],
+    [
+     901,
+     697
+    ],
+    [
+     885,
+     713
+    ],
+    [
+     110,
+     713
+    ],
+    [
+     85,
+     696
+    ],
+    [
+     167,
+     497
+    ]
+   ],
+   "estados": {
+    "normal": "03_botoes/btn_online_normal.png",
+    "hover": "03_botoes/btn_online_hover.png",
+    "pressionado": "03_botoes/btn_online_pressionado.png",
+    "desativado": "03_botoes/btn_online_desativado.png"
+   },
+   "x": 55,
+   "y": 443,
+   "w": 945,
+   "h": 304,
+   "icone": {
+    "arquivo": "03_botoes/ic_espadas.png",
+    "x": 176,
+    "y": 498,
+    "w": 262,
+    "h": 192
+   },
+   "seta": {
+    "arquivo": "03_botoes/ic_seta.png",
+    "x": 850,
+    "y": 615,
+    "w": 56,
+    "h": 66
+   },
+   "textos": [
+    {
+     "id": "on_titulo_1",
+     "texto": "JOGAR",
+     "fonte": "Saira-ExpandedExtraBoldItalic",
+     "tamanho": 47,
+     "x": 462.5,
+     "linhaBase": 546,
+     "alinhamento": "esquerda",
+     "espacamento": 2,
+     "cor": [
+      "#ffffff",
+      "#b9cbe4"
+     ]
+    },
+    {
+     "id": "on_titulo_2",
+     "texto": "ONLINE",
+     "fonte": "Saira-ExpandedExtraBoldItalic",
+     "tamanho": 61.5,
+     "x": 456,
+     "linhaBase": 602,
+     "alinhamento": "esquerda",
+     "espacamento": 6,
+     "cor": [
+      "#ffffff",
+      "#e8edf4"
+     ]
+    },
+    {
+     "id": "on_desc_1",
+     "texto": "Enfrente jogadores do mundo todo",
+     "fonte": "NotoSans-Regular",
+     "tamanho": 20.4,
+     "x": 462.5,
+     "linhaBase": 642,
+     "alinhamento": "esquerda",
+     "espacamento": 0,
+     "cor": "#f3e9ec"
+    },
+    {
+     "id": "on_desc_2",
+     "texto": "e suba no ranking.",
+     "fonte": "NotoSans-Regular",
+     "tamanho": 20.4,
+     "x": 462.5,
+     "linhaBase": 669.5,
+     "alinhamento": "esquerda",
+     "espacamento": 0,
+     "cor": "#f3e9ec"
+    }
+   ]
+  }
+ ],
+ "noticias": {
+  "mascara": {
+   "arquivo": "04_noticias/banner_mascara.png",
+   "x": 1048,
+   "y": 466,
+   "w": 766,
+   "h": 239
+  },
+  "sombra": {
+   "arquivo": "04_noticias/banner_sombra.png",
+   "x": 1048,
+   "y": 618,
+   "w": 766,
+   "h": 87
+  },
+  "setaEsquerda": {
+   "acao": "noticia_anterior",
+   "arquivo": "04_noticias/seta_esquerda.png",
+   "x": 1048,
+   "y": 553,
+   "w": 34,
+   "h": 59
+  },
+  "setaDireita": {
+   "acao": "noticia_proxima",
+   "arquivo": "04_noticias/seta_direita.png",
+   "x": 1780,
+   "y": 553,
+   "w": 34,
+   "h": 59
+  },
+  "pontos": {
+   "ativo": "04_noticias/ponto_ativo.png",
+   "inativo": "04_noticias/ponto_inativo.png",
+   "centroX": 1411.5,
+   "centroY": 726,
+   "passo": 29.5,
+   "tamanhoAtivo": 36,
+   "tamanhoInativo": 22
+  },
+  "titulo": [
+   {
+    "id": "noticia_linha_1",
+    "texto": "",
+    "fonte": "NotoSans-Regular",
+    "tamanho": 25,
+    "x": 1066,
+    "linhaBase": 656,
+    "alinhamento": "esquerda",
+    "espacamento": 0,
+    "cor": "#f7fafd"
+   },
+   {
+    "id": "noticia_linha_2",
+    "texto": "",
+    "fonte": "NotoSans-Regular",
+    "tamanho": 25,
+    "x": 1066,
+    "linhaBase": 688,
+    "alinhamento": "esquerda",
+    "espacamento": 0,
+    "cor": "#f7fafd"
+   }
+  ],
+  "contador": {
+   "id": "noticia_contador",
+   "texto": "",
+   "fonte": "NotoSans-Regular",
+   "tamanho": 24,
+   "x": 1804,
+   "linhaBase": 691.5,
+   "alinhamento": "direita",
+   "espacamento": 0,
+   "cor": "#f7fafd"
+  },
+  "intervaloSegundos": 6,
+  "transicaoSegundos": 0.35,
+  "inicial": 4,
+  "itens": [
+   {
+    "imagem": "04_noticias/banner_01_boas_vindas.png",
+    "titulo": [
+     "Bem-vindo ao OmniDeck!",
+     "Monte seu primeiro deck e entre em campo."
+    ],
+    "acao": "abrir_noticia:boas_vindas"
+   },
+   {
+    "imagem": "04_noticias/banner_02_pacote.png",
+    "titulo": [
+     "Novo pacote disponível",
+     "Veja as cartas que chegaram à Loja."
+    ],
+    "acao": "abrir_noticia:pacote"
+   },
+   {
+    "imagem": "04_noticias/banner_03_torneio.png",
+    "titulo": [
+     "Torneio semanal",
+     "Inscrições abertas até sexta-feira."
+    ],
+    "acao": "abrir_noticia:torneio"
+   },
+   {
+    "imagem": "04_noticias/banner_04_presente.png",
+    "titulo": [
+     "Presente diário",
+     "Entre todos os dias para ganhar recompensas."
+    ],
+    "acao": "abrir_noticia:presente"
+   },
+   {
+    "imagem": "04_noticias/banner_05_novidades.png",
+    "titulo": [
+     "Novidades da versão 1.2.5",
+     "Confira o que mudou nesta atualização…"
+    ],
+    "acao": "abrir_noticia:novidades"
+   }
+  ]
+ },
+ "navegacao": [
+  {
+   "id": "decks",
+   "acao": "abrir_decks",
+   "destaque": false,
+   "area": {
+    "x": 115,
+    "y": 785,
+    "w": 270,
+    "h": 175
+   },
+   "icone": {
+    "arquivo": "05_navegacao/ic_decks.png",
+    "x": 165,
+    "y": 785,
+    "w": 170,
+    "h": 116
+   },
+   "linha": {
+    "arquivo": "05_navegacao/linha_azul.png",
+    "x": 126,
+    "y": 926,
+    "w": 247,
+    "h": 38
+   },
+   "brilho": {
+    "arquivo": "05_navegacao/brilho_azul.png",
+    "x": 120,
+    "y": 790,
+    "w": 260,
+    "h": 226
+   },
+   "brilhoHover": {
+    "arquivo": "05_navegacao/brilho_hover.png",
+    "x": 120,
+    "y": 770,
+    "w": 260,
+    "h": 246
+   },
+   "texto": {
+    "id": "nav_decks",
+    "texto": "Decks",
+    "fonte": "NotoSans-SemiBold",
+    "tamanho": 30,
+    "x": 250,
+    "linhaBase": 922,
+    "alinhamento": "centro",
+    "espacamento": 0,
+    "cor": "#f4f8fc"
+   }
+  },
+  {
+   "id": "colecao",
+   "acao": "abrir_colecao",
+   "destaque": false,
+   "area": {
+    "x": 406,
+    "y": 785,
+    "w": 270,
+    "h": 175
+   },
+   "icone": {
+    "arquivo": "05_navegacao/ic_colecao.png",
+    "x": 456,
+    "y": 785,
+    "w": 170,
+    "h": 116
+   },
+   "linha": {
+    "arquivo": "05_navegacao/linha_azul.png",
+    "x": 417,
+    "y": 926,
+    "w": 247,
+    "h": 38
+   },
+   "brilho": {
+    "arquivo": "05_navegacao/brilho_azul.png",
+    "x": 411,
+    "y": 790,
+    "w": 260,
+    "h": 226
+   },
+   "brilhoHover": {
+    "arquivo": "05_navegacao/brilho_hover.png",
+    "x": 411,
+    "y": 770,
+    "w": 260,
+    "h": 246
+   },
+   "texto": {
+    "id": "nav_colecao",
+    "texto": "Coleção",
+    "fonte": "NotoSans-SemiBold",
+    "tamanho": 30,
+    "x": 540.6,
+    "linhaBase": 922,
+    "alinhamento": "centro",
+    "espacamento": 0,
+    "cor": "#f4f8fc"
+   }
+  },
+  {
+   "id": "loja",
+   "acao": "abrir_loja",
+   "destaque": true,
+   "area": {
+    "x": 696,
+    "y": 785,
+    "w": 270,
+    "h": 175
+   },
+   "icone": {
+    "arquivo": "05_navegacao/ic_loja.png",
+    "x": 746,
+    "y": 785,
+    "w": 170,
+    "h": 116
+   },
+   "linha": {
+    "arquivo": "05_navegacao/linha_dourada.png",
+    "x": 708,
+    "y": 926,
+    "w": 247,
+    "h": 38
+   },
+   "brilho": {
+    "arquivo": "05_navegacao/brilho_dourado.png",
+    "x": 702,
+    "y": 770,
+    "w": 260,
+    "h": 246
+   },
+   "brilhoHover": {
+    "arquivo": "05_navegacao/brilho_hover.png",
+    "x": 702,
+    "y": 770,
+    "w": 260,
+    "h": 246
+   },
+   "texto": {
+    "id": "nav_loja",
+    "texto": "Loja",
+    "fonte": "NotoSans-SemiBold",
+    "tamanho": 30,
+    "x": 831.2,
+    "linhaBase": 922,
+    "alinhamento": "centro",
+    "espacamento": 0,
+    "cor": "#f4f8fc"
+   }
+  },
+  {
+   "id": "desafios",
+   "acao": "abrir_desafios",
+   "destaque": false,
+   "area": {
+    "x": 987,
+    "y": 785,
+    "w": 270,
+    "h": 175
+   },
+   "icone": {
+    "arquivo": "05_navegacao/ic_desafios.png",
+    "x": 1037,
+    "y": 785,
+    "w": 170,
+    "h": 116
+   },
+   "linha": {
+    "arquivo": "05_navegacao/linha_azul.png",
+    "x": 998,
+    "y": 926,
+    "w": 247,
+    "h": 38
+   },
+   "brilho": {
+    "arquivo": "05_navegacao/brilho_azul.png",
+    "x": 992,
+    "y": 790,
+    "w": 260,
+    "h": 226
+   },
+   "brilhoHover": {
+    "arquivo": "05_navegacao/brilho_hover.png",
+    "x": 992,
+    "y": 770,
+    "w": 260,
+    "h": 246
+   },
+   "texto": {
+    "id": "nav_desafios",
+    "texto": "Desafios",
+    "fonte": "NotoSans-SemiBold",
+    "tamanho": 30,
+    "x": 1121.8,
+    "linhaBase": 922,
+    "alinhamento": "centro",
+    "espacamento": 0,
+    "cor": "#f4f8fc"
+   }
+  },
+  {
+   "id": "replays",
+   "acao": "abrir_replays",
+   "destaque": false,
+   "area": {
+    "x": 1277,
+    "y": 785,
+    "w": 270,
+    "h": 175
+   },
+   "icone": {
+    "arquivo": "05_navegacao/ic_replays.png",
+    "x": 1327,
+    "y": 785,
+    "w": 170,
+    "h": 116
+   },
+   "linha": {
+    "arquivo": "05_navegacao/linha_azul.png",
+    "x": 1289,
+    "y": 926,
+    "w": 247,
+    "h": 38
+   },
+   "brilho": {
+    "arquivo": "05_navegacao/brilho_azul.png",
+    "x": 1283,
+    "y": 790,
+    "w": 260,
+    "h": 226
+   },
+   "brilhoHover": {
+    "arquivo": "05_navegacao/brilho_hover.png",
+    "x": 1283,
+    "y": 770,
+    "w": 260,
+    "h": 246
+   },
+   "texto": {
+    "id": "nav_replays",
+    "texto": "Replays",
+    "fonte": "NotoSans-SemiBold",
+    "tamanho": 30,
+    "x": 1412.4,
+    "linhaBase": 922,
+    "alinhamento": "centro",
+    "espacamento": 0,
+    "cor": "#f4f8fc"
+   }
+  },
+  {
+   "id": "colegas",
+   "acao": "abrir_colegas",
+   "destaque": false,
+   "area": {
+    "x": 1568,
+    "y": 785,
+    "w": 270,
+    "h": 175
+   },
+   "icone": {
+    "arquivo": "05_navegacao/ic_colegas.png",
+    "x": 1618,
+    "y": 785,
+    "w": 170,
+    "h": 116
+   },
+   "linha": {
+    "arquivo": "05_navegacao/linha_azul.png",
+    "x": 1580,
+    "y": 926,
+    "w": 247,
+    "h": 38
+   },
+   "brilho": {
+    "arquivo": "05_navegacao/brilho_azul.png",
+    "x": 1574,
+    "y": 790,
+    "w": 260,
+    "h": 226
+   },
+   "brilhoHover": {
+    "arquivo": "05_navegacao/brilho_hover.png",
+    "x": 1574,
+    "y": 770,
+    "w": 260,
+    "h": 246
+   },
+   "texto": {
+    "id": "nav_colegas",
+    "texto": "Colegas",
+    "fonte": "NotoSans-SemiBold",
+    "tamanho": 30,
+    "x": 1703,
+    "linhaBase": 922,
+    "alinhamento": "centro",
+    "espacamento": 0,
+    "cor": "#f4f8fc"
+   }
+  }
+ ]
+}

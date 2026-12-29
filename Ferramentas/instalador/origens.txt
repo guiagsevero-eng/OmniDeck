@@ -1,0 +1,12 @@
+# modo | origem | destino no jogo | o que pular
+# A = do jogo, atualizado sempre. I = so na primeira instalacao; depois e do jogador.
+A|D:\Games\OmniDeck\build-next|.|OmniDeck_BurstDebugInformation_DoNotShip/,Data/,Deck/,Replay/,TempFolder/,Cache/,Expansions/,Picture/,Cosmetics/,Puzzle/
+A|D:\Games\OmniDeck\resources\StandaloneWindows64|OmniDeck_Data/StandaloneWindows64|
+A|D:\Games\OmniDeck\resources\Picture|Picture|
+A|D:\Games\OmniDeck\resources\Cosmetics|Cosmetics|
+A|D:\Games\OmniDeck\build\Data|Data|perfis/,economia.json,economia.json.bak,config.conf,hosts.conf,Rarity.json,Settings.json
+I|D:\Games\OmniDeck\build\Data\Settings.json|Data/Settings.json|
+A|D:\Games\OmniDeck\build\Puzzle|Puzzle|
+A|D:\Games\OmniDeck\build\Expansions\ygopro-super-pre.ypk|Expansions/ygopro-super-pre.ypk|
+A|D:\Games\OmniDeck\src\LICENSE|LICENSE.txt|
+A|%TEMP%\omnideck-instalador\bin\OmniDeck-Setup.exe|OmniDeck-Atualizador.exe|

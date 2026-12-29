@@ -1,0 +1,30 @@
+{
+  "origem": "Transcrito em 28/12/2026 das secoes 1 a 5 do DETALHES.md; o moedas.json do pacote nao veio no zip.",
+  "apoioAtivo": false,
+  "moedas": [
+    { "id": "padrao", "nome": "Moeda padrão", "abreviarAPartirDe": 1000000, "saldoExemplo": 12450 },
+    { "id": "premium", "nome": "Moeda premium", "abreviarAPartirDe": 100000, "saldoExemplo": 320 }
+  ],
+  "abreviacoes": [
+    { "de": 1000000, "sufixo": "mi", "casas": 1 },
+    { "de": 1000, "sufixo": "mil", "casas": 0 }
+  ],
+  "animacao": { "ganho": 0.6, "gasto": 0.4, "escalaIcone": 1.15 },
+  "contadores": [
+    {
+      "id": "contador_padrao", "moeda": "padrao",
+      "fundo": { "x": 640, "y": 8, "w": 168, "h": 64 },
+      "icone": { "arquivo": "moeda_padrao.png", "x": 634, "y": 14, "w": 52, "h": 52 },
+      "texto": { "id": "saldo", "fonte": "NotoSans-SemiBold", "tamanho": 21, "espacamento": 0, "x": 782, "linhaBase": 47.5, "alinhamento": "direita", "cor": "#f4f8fd" },
+      "clique": { "x": 640, "y": 14, "w": 156, "h": 52, "acao": "abrir_historico_moedas" }
+    },
+    {
+      "id": "contador_premium", "moeda": "premium",
+      "fundo": { "x": 812, "y": 8, "w": 168, "h": 64 },
+      "icone": { "arquivo": "moeda_premium.png", "x": 806, "y": 14, "w": 52, "h": 52 },
+      "texto": { "id": "saldo", "fonte": "NotoSans-SemiBold", "tamanho": 21, "espacamento": 0, "x": 934, "linhaBase": 47.5, "alinhamento": "direita", "cor": "#f4f8fd" },
+      "clique": { "x": 812, "y": 14, "w": 124, "h": 52, "acao": "abrir_historico_moedas" },
+      "mais": { "x": 934, "y": 22, "w": 36, "h": 36, "acao": "abrir_apoio" }
+    }
+  ]
+}

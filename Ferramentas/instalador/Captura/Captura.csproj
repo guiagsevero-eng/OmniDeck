@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Roda a janela de verdade fora da tela, com uma versao pequena, e grava imagens de cada momento. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net48</TargetFramework><LangVersion>latest</LangVersion><PlatformTarget>x64</PlatformTarget>
+    <UseWindowsForms>true</UseWindowsForms><UseWPF>true</UseWPF><EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <ApplicationIcon>..\Instalador\omnideck.ico</ApplicationIcon><StartupObject>OmniDeck.Entrega.Captura</StartupObject>
+    <BaseIntermediateOutputPath>$(TEMP)\omnideck-captura\obj\</BaseIntermediateOutputPath><OutputPath>$(TEMP)\omnideck-captura\bin\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Comum\*.cs" /><Compile Include="..\Instalador\*.cs" />
+    <Page Include="..\Instalador\Janela.xaml" Link="Janela.xaml" />
+    <Reference Include="Microsoft.CSharp" />
+    <EmbeddedResource Include="..\Instalador\chave-publica.xml" LogicalName="chave" /><EmbeddedResource Include="..\Instalador\fonte.txt" LogicalName="fonte" /><EmbeddedResource Include="..\Instalador\nomes.gz" LogicalName="nomes" />
+    <Resource Include="..\Instalador\arte\*.*" Link="arte\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

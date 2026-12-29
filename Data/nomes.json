@@ -1,0 +1,70 @@
+{
+ "aviso": "Gerado por tools/gerar-nomes.mjs. Edite a lista la, gere de novo e publique firebase/firestore.rules.",
+ "minimo": 3,
+ "maximo": 16,
+ "formato": "^[A-Za-zÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑáàâãäéèêëíìîïóòôõöúùûüçñ][A-Za-zÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑáàâãäéèêëíìîïóòôõöúùûüçñ0-9]*([ ._-][A-Za-zÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑáàâãäéèêëíìîïóòôõöúùûüçñ0-9]+)*$",
+ "trocas": [
+  [
+   "[áàâãä]",
+   "a"
+  ],
+  [
+   "[éèêë]",
+   "e"
+  ],
+  [
+   "[íìîï]",
+   "i"
+  ],
+  [
+   "[óòôõö]",
+   "o"
+  ],
+  [
+   "[úùûü]",
+   "u"
+  ],
+  [
+   "ç",
+   "c"
+  ],
+  [
+   "ñ",
+   "n"
+  ]
+ ],
+ "dobras": [
+  [
+   "0",
+   "o"
+  ],
+  [
+   "[1l]",
+   "i"
+  ],
+  [
+   "3",
+   "e"
+  ],
+  [
+   "4",
+   "a"
+  ],
+  [
+   "5",
+   "s"
+  ],
+  [
+   "7",
+   "t"
+  ],
+  [
+   "8",
+   "b"
+  ]
+ ],
+ "proibido": "a+c+e+r+e+x+|a+c+i+r+i+r+i+s+|a+c+n+a+r+b+a+i+c+a+m+e+r+p+u+s+|a+c+o+r+i+p+|a+d+a+b+m+o+rr+a+|a+d+a+g+n+i+h+c+|a+d+i+d+o+f+|a+d+m+i+n+|a+d+n+u+b+a+g+a+v+|a+d+r+e+i+m+|a+d+r+e+m+|a+gg+i+n+|a+g+r+e+v+|a+h+c+i+b+|a+h+n+i+t+e+c+u+b+|a+h+n+i+t+u+p+|a+h+n+o+c+a+m+|a+i+f+a+r+g+o+n+r+o+p+|a+i+r+a+t+u+p+|a+n+i+a+c+o+c+|a+n+i+g+a+v+|a+n+o+t+u+p+|a+rr+o+m+b+a+d+a+|a+rr+o+m+b+a+d+o+|a+rr+o+p+|a+ss+h+o+i+e+|a+t+e+c+o+b+|a+t+e+c+u+b+|a+t+e+h+n+u+p+|a+t+i+t+u+p+|a+t+o+x+o+x+|a+t+s+i+r+o+rr+e+t+|a+t+s+o+b+|a+t+u+p+d+f+|b+a+s+t+a+r+d+|b+i+c+h+a+|b+i+o+w+j+o+b+|b+i+t+c+h+|b+o+c+e+t+a+|b+o+j+w+o+i+b+|b+o+q+u+e+t+e+|b+o+s+t+a+|b+u+c+e+t+a+|b+u+c+e+t+i+n+h+a+|b+u+h+n+r+o+p+|c+a+b+r+o+n+|c+a+c+e+t+e+|c+a+r+a+i+h+o+|c+h+i+n+g+a+d+a+|c+h+i+n+g+a+r+|c+o+c+a+i+n+a+|c+o+c+k+|c+u+i+e+r+o+|c+u+n+t+|c+u+s+a+o+|c+u+z+a+o+|c+u+z+i+n+h+o+|d+a+h+i+j+|d+e+s+g+r+a+c+a+d+o+|d+i+c+i+u+s+|d+i+c+k+|d+ii+d+o+|d+i+s+c+o+r+d+gg+|d+r+a+t+e+r+|d+r+a+t+s+a+b+|e+d+i+o+i+o+g+n+o+m+|e+ii+h+p+o+d+e+p+|e+i+o+h+ss+a+|e+r+o+h+w+|e+s+a+d+o+f+|e+s+c+r+o+t+o+|e+s+t+a+d+o+i+s+i+a+m+i+c+o+|e+s+t+u+p+r+|e+t+e+c+a+c+|e+t+e+u+q+o+b+|f+a+gg+o+t+|f+d+p+u+t+a+|f+i+e+s+r+u+o+y+iii+k+|f+o+d+a+|f+o+d+a+s+e+|f+o+d+e+r+|f+o+d+e+u+|f+o+d+i+d+a+|f+o+d+i+d+o+|f+r+e+h+t+o+m+|f+u+c+k+|f+u+c+k+e+r+|gg+d+r+o+c+s+i+d+|g+iii+p+o+ii+a+s+|h+c+t+i+b+|h+e+n+t+a+i+|h+i+t+i+e+r+|h+o+i+o+c+a+u+s+t+|h+tt+p+|i+a+bb+|i+a+i+c+i+f+o+e+t+r+o+p+u+s+|i+a+i+c+i+f+o+h+o+i+g+u+y+|i+a+t+n+e+h+|ii+f+o+d+e+p+|ii+f+oo+z+|ii+f+o+r+c+e+n+|i+m+a+n+o+k+|i+n+c+e+s+t+o+|j+i+h+a+d+|j+i+zz+|k+c+e+d+i+n+m+o+|k+c+u+f+|k+iii+y+o+u+r+s+e+i+f+|k+o+n+a+m+i+|k+u+k+i+u+x+k+i+a+n+|k+y+s+n+o+w+|m+a+c+o+n+h+a+|m+a+r+g+e+i+e+t+|m+a+r+i+c+o+n+|m+e+r+d+a+|m+i+e+r+d+a+|m+o+c+o+t+n+o+p+|m+o+d+e+r+a+d+o+r+|m+o+d+e+r+a+t+o+r+|m+o+i+e+s+t+|m+o+n+g+o+i+o+i+d+e+|m+o+t+h+e+r+f+|n+a+i+k+x+u+i+k+u+k+|n+a+z+i+|n+e+c+r+o+f+ii+|n+i+gg+a+|n+i+gg+e+r+|n+i+m+d+a+|n+o+c+i+r+a+m+|n+o+r+b+a+c+|o+a+s+u+c+|o+a+t+a+p+a+s+|o+a+z+u+c+|o+c+e+v+a+r+t+|o+c+i+m+a+i+s+i+o+d+a+t+s+e+|o+d+a+b+m+o+rr+a+|o+d+a+c+a+r+g+s+e+d+|o+d+a+d+r+a+t+e+r+|o+d+a+i+v+|o+d+i+d+o+f+|o+d+ii+d+|o+d+n+u+b+a+g+a+v+|o+h+i+a+r+a+c+|o+h+n+i+d+a+i+v+|o+h+n+i+z+u+c+|o+j+e+d+n+e+p+|o+m+n+i+d+e+c+k+|o+n+i+y+f+a+n+s+|o+n+r+o+p+|o+r+e+i+u+c+|o+r+i+e+t+e+h+n+u+p+|o+t+o+r+c+s+e+|o+t+s+e+c+n+i+|p+e+d+o+f+ii+|p+e+d+o+p+h+ii+e+|p+e+n+d+e+j+o+|p+e+n+i+s+|p+i+r+o+c+a+|p+o+n+t+o+c+o+m+|p+o+r+n+h+u+b+|p+o+r+n+o+|p+o+r+n+o+g+r+a+f+i+a+|p+o+rr+a+|pp+a+s+t+a+h+w+|p+u+n+h+e+t+a+|p+u+n+h+e+t+e+i+r+o+|p+u+ss+y+|p+u+t+a+|p+u+t+a+r+i+a+|p+u+t+i+n+h+a+|p+u+t+i+t+a+|p+u+t+o+|p+u+t+o+n+a+|r+a+g+n+i+h+c+|r+a+p+i+s+t+|r+a+t+a+m+e+s+|r+e+d+o+f+|r+e+gg+i+n+|r+e+i+t+i+h+|r+e+k+c+u+f+|r+e+t+a+r+d+|r+e+t+a+r+d+a+d+o+|r+e+w+o+p+e+t+i+h+w+|r+o+d+a+r+e+d+o+m+|r+o+t+a+r+e+d+o+m+|r+p+u+t+s+e+|s+a+ii+o+p+iii+g+|s+a+p+a+t+a+o+|s+e+m+a+t+a+r+|s+h+i+t+|s+i+n+e+p+|s+i+r+i+r+i+c+a+|s+i+u+t+|s+n+a+f+y+i+n+o+|s+o+e+d+i+v+x+|s+u+i+c+i+d+|s+u+p+o+r+t+e+o+f+i+c+i+a+i+|s+u+p+r+e+m+a+c+i+a+b+r+a+n+c+a+|t+e+i+e+g+r+a+m+|t+e+rr+o+r+i+s+t+a+|t+i+h+s+|t+o+gg+a+f+|t+r+a+v+e+c+o+|t+s+e+i+o+m+|t+s+i+p+a+r+|t+s+u+a+c+o+i+o+h+|u+e+d+o+f+|v+a+g+a+b+u+n+d+a+|v+a+g+a+b+u+n+d+o+|v+a+g+i+n+a+|v+e+r+g+a+|v+i+a+d+i+n+h+o+|v+i+a+d+o+|w+h+a+t+s+a+pp+|w+h+i+t+e+p+o+w+e+r+|w+h+o+r+e+|w+o+n+s+y+k+|www+|x+e+r+e+c+a+|x+o+x+o+t+a+|x+v+i+d+e+o+s+|y+ss+u+p+|y+u+g+i+o+h+o+f+i+c+i+a+i+|z+oo+f+ii+",
+ "palavra": "a+n+a+i+|a+n+u+s+|a+ss+|b+c+t+|b+o+t+|c+o+r+n+o+|c+p+u+|c+r+i+|c+u+|c+u+m+|c+u+s+|f+d+p+|g+a+y+|g+m+|h+e+ii+|i+s+i+s+|kkk+|k+r+i+|k+y+s+|m+a+c+a+c+o+|m+a+t+a+t+e+|m+a+t+e+s+e+|m+o+d+|n+p+c+|o+f+i+c+i+a+i+|p+a+u+|p+i+c+a+|p+i+n+t+o+|p+n+c+|p+q+p+|p+rr+|p+u+t+o+|r+a+p+e+|r+o+i+a+|s+e+m+a+t+a+|s+e+m+a+t+e+|s+e+x+|s+e+x+o+|s+i+e+g+|s+i+s+t+e+m+a+|s+t+a+ff+|s+t+f+u+|s+u+p+o+r+t+e+|t+e+m+a+t+a+|t+i+t+s+|t+n+c+|v+a+i+s+e+m+a+t+a+|v+e+a+d+o+|v+s+f+|v+t+n+c+|w+t+f+|x+o+t+a+",
+ "inteiro": "a+n+a+i+|a+n+u+s+|a+ss+|b+c+t+|b+o+t+|c+o+r+n+o+|c+p+u+|c+r+i+|c+u+|c+u+m+|c+u+s+|d+u+e+ii+s+t+a+|f+d+p+|g+a+y+|g+m+|g+u+e+s+t+|h+e+ii+|i+s+i+s+|j+o+g+a+d+o+r+|kkk+|k+r+i+|k+y+s+|m+a+c+a+c+o+|m+a+t+a+t+e+|m+a+t+e+s+e+|m+o+d+|n+p+c+|n+u+ii+|o+f+i+c+i+a+i+|p+a+u+|p+i+a+y+e+r+|p+i+c+a+|p+i+n+t+o+|p+n+c+|p+q+p+|p+rr+|p+u+t+o+|r+a+p+e+|r+o+i+a+|s+e+m+a+t+a+|s+e+m+a+t+e+|s+e+x+|s+e+x+o+|s+i+e+g+|s+i+s+t+e+m+a+|s+t+a+ff+|s+t+f+u+|s+u+p+o+r+t+e+|t+e+m+a+t+a+|t+i+t+s+|t+n+c+|u+n+d+e+f+i+n+e+d+|u+s+u+a+r+i+o+|v+a+i+s+e+m+a+t+a+|v+e+a+d+o+|v+i+s+i+t+a+n+t+e+|v+s+f+|v+t+n+c+|w+t+f+|x+o+t+a+",
+ "livre": "cockatrice|hitchcock|therapist|cockadoo|cockatoo|cocktaii|desviado|discussa|percussa|retardar|shiitake|cockpit|cockroa|computa|dickens|dickson|disputa|enviado|hancock|izanagi|izanami|peacock|shitake|vergara|amputa|deputa|hoshit|imputa|reputa|toshit|yoshit|ashit|ishit"
+}

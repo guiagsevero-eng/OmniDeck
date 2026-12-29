@@ -1,0 +1,113 @@
+{
+ "versao": 1,
+ "regra": "Raridade fixa por carta, sem upgrade. Desmontar dá essência da raridade da carta. Fabricar gasta essência da mesma raridade.",
+ "valoresSaoSugestao": true,
+ "raridades": [
+  {
+   "id": "comum",
+   "nome": "Comum",
+   "icone": "01_comum.png",
+   "cor": "#9aa6b8",
+   "chance": 45,
+   "fabricar": 30,
+   "desmontar": 10
+  },
+  {
+   "id": "rara",
+   "nome": "Rara",
+   "icone": "02_rara.png",
+   "cor": "#c2d6f2",
+   "chance": 26,
+   "fabricar": 30,
+   "desmontar": 10
+  },
+  {
+   "id": "super",
+   "nome": "Super Rara",
+   "icone": "08_super.png",
+   "cor": "#3fb4ff",
+   "chance": 14,
+   "fabricar": 30,
+   "desmontar": 10
+  },
+  {
+   "id": "ultra",
+   "nome": "Ultra Rara",
+   "icone": "10_ultra.png",
+   "cor": "#ffb83a",
+   "chance": 7.5,
+   "fabricar": 30,
+   "desmontar": 10
+  },
+  {
+   "id": "ultimate",
+   "nome": "Ultimate",
+   "icone": "15_ultimate.png",
+   "cor": "#3fe08a",
+   "chance": 3.5,
+   "fabricar": 30,
+   "desmontar": 10
+  },
+  {
+   "id": "secreta",
+   "nome": "Secreta",
+   "icone": "16_secreta.png",
+   "cor": "#f05cd0",
+   "chance": 2.2,
+   "fabricar": 30,
+   "desmontar": 10
+  },
+  {
+   "id": "prismatica",
+   "nome": "Secreta Prismática",
+   "icone": "20_prismatica.png",
+   "cor": "#a8e8ff",
+   "chance": 1.1,
+   "fabricar": 30,
+   "desmontar": 10
+  },
+  {
+   "id": "quarter_century",
+   "nome": "Secreta Quarter Century",
+   "icone": "24_quarter_century.png",
+   "cor": "#f0d8a0",
+   "chance": 0.45,
+   "fabricar": 30,
+   "desmontar": 10
+  },
+  {
+   "id": "starlight",
+   "nome": "Starlight",
+   "icone": "28_starlight.png",
+   "cor": "#ffffff",
+   "chance": 0.2,
+   "fabricar": 30,
+   "desmontar": 10
+  },
+  {
+   "id": "grand_master",
+   "nome": "Grand Master",
+   "icone": "30_grand_master.png",
+   "cor": "#ff6a6a",
+   "chance": 0.05,
+   "fabricar": 30,
+   "desmontar": 10
+  }
+ ],
+ "pacotes": [
+  {
+   "id": "aurora",
+   "nome": "Pacote Aurora",
+   "arte": "13_pacote/pacote_aurora.png",
+   "cartas": 5,
+   "precoPadrao": 100,
+   "aceitaMoedaPremium": false,
+   "ultimaCartaMinimo": "super",
+   "garantia": {
+    "minimo": "ultra",
+    "aCada": 10
+   },
+   "abrirVarios": 10
+  }
+ ]
+}

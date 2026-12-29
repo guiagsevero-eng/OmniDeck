@@ -1,0 +1,711 @@
+{
+ "versao": 1,
+ "tela": {
+  "largura": 1920,
+  "altura": 1080,
+  "origem": "canto superior esquerdo, y para baixo",
+  "escala": "uniforme (contain); o cenário cobre a tela inteira"
+ },
+ "telas": {
+  "carregamento": {
+   "cena": [
+    {
+     "id": "fundo_carregamento",
+     "arquivo": "08_carregamento/fundo_carregamento.png",
+     "x": 0,
+     "y": 0,
+     "w": 1920,
+     "h": 1080,
+     "ancora": "cobrir"
+    },
+    {
+     "id": "circulo_runico",
+     "arquivo": "08_carregamento/circulo_runico.png",
+     "x": 390,
+     "y": -240,
+     "w": 1120,
+     "h": 1120,
+     "ancora": "centro",
+     "animacao": "girar"
+    },
+    {
+     "id": "quadro_arte",
+     "x": -200,
+     "y": -60,
+     "w": 2320,
+     "h": 760,
+     "ancora": "centro",
+     "animacao": "flutuar"
+    },
+    {
+     "id": "carta_central",
+     "arquivo": "08_carregamento/carta_central.png",
+     "x": 780,
+     "y": 296,
+     "w": 340,
+     "h": 300,
+     "ancora": "centro",
+     "animacao": "pulsar"
+    },
+    {
+     "id": "rochas_carregamento",
+     "arquivo": "08_carregamento/rochas_carregamento.png",
+     "x": -340,
+     "y": 420,
+     "w": 2600,
+     "h": 660,
+     "ancora": "centro"
+    }
+   ],
+   "logo": {
+    "arquivo": "07_logo/logo_slogan_centro.png",
+    "x": 516,
+    "y": 516,
+    "w": 884,
+    "h": 212
+   },
+   "mensagem": {
+    "id": "mensagem",
+    "texto": "Sincronizando dados da conta...",
+    "fonte": "NotoSans-Regular",
+    "tamanho": 32.5,
+    "x": 260,
+    "linhaBase": 799,
+    "alinhamento": "esquerda",
+    "espacamento": 0,
+    "cor": "#f4f8fd"
+   },
+   "porcentagem": {
+    "id": "porcentagem",
+    "texto": "58%",
+    "fonte": "NotoSans-SemiBold",
+    "tamanho": 33,
+    "x": 1635,
+    "linhaBase": 799,
+    "alinhamento": "direita",
+    "espacamento": 0,
+    "cor": "#f4f8fd"
+   },
+   "barra": {
+    "trilho": {
+     "arquivo": "08_carregamento/barra_trilho.png",
+     "x": 240,
+     "y": 806,
+     "w": 1418,
+     "h": 70
+    },
+    "preenchimento": {
+     "arquivo": "08_carregamento/barra_preenchimento.png",
+     "x": 259.5,
+     "y": 827.5,
+     "wMinimo": 26,
+     "wMaximo": 1379,
+     "h": 26,
+     "margemBrilho": 24,
+     "fatia": {
+      "esquerda": 37,
+      "direita": 37,
+      "topo": 24,
+      "base": 24
+     }
+    },
+    "reflexo": {
+     "arquivo": "08_carregamento/barra_reflexo.png",
+     "w": 160,
+     "h": 26,
+     "cicloSegundos": 1.8
+    }
+   },
+   "circulo": {
+    "tamanhoArquivo": 160,
+    "diametro": 84,
+    "centroY": 942,
+    "estados": {
+     "pendente": "08_carregamento/etapa_pendente.png",
+     "ativa": "08_carregamento/etapa_ativa.png",
+     "concluida": "08_carregamento/etapa_concluida.png",
+     "erro": "08_carregamento/etapa_erro.png"
+    }
+   },
+   "icone": {
+    "tamanhoArquivo": 64,
+    "concluida": "08_carregamento/ic_check.png",
+    "erro": "08_carregamento/ic_erro.png",
+    "opacidadePendente": 0.5
+   },
+   "conector": {
+    "y": 943,
+    "h": 24,
+    "folga": 52,
+    "concluida": "08_carregamento/linha_concluida.png",
+    "pendente": "08_carregamento/linha_pendente.png"
+   },
+   "rotulo": {
+    "fonte": "NotoSans-SemiBold",
+    "tamanho": 25.5,
+    "linhaBase": 1027.5,
+    "alinhamento": "centro",
+    "cores": {
+     "pendente": "#f0f4fa",
+     "ativa": "#62d8ff",
+     "concluida": "#74ea88",
+     "erro": "#ff7a86"
+    }
+   },
+   "tentarDeNovo": {
+    "id": "tentar",
+    "texto": "Tentar de novo",
+    "fonte": "NotoSans-SemiBold",
+    "tamanho": 30,
+    "x": 0,
+    "linhaBase": 799,
+    "alinhamento": "esquerda",
+    "espacamento": 0,
+    "cor": "#2fd4f5",
+    "acao": "tentar_de_novo",
+    "distanciaDaMensagem": 26
+   },
+   "etapas": [
+    {
+     "id": "conectar",
+     "centroX": 360,
+     "rotulo": "Conectando",
+     "mensagem": "Conectando ao servidor...",
+     "icone": "08_carregamento/ic_conectar.png",
+     "inicio": 0,
+     "fim": 20
+    },
+    {
+     "id": "sincronizar",
+     "centroX": 755,
+     "rotulo": "Sincronizando",
+     "mensagem": "Sincronizando dados da conta...",
+     "icone": "08_carregamento/ic_sincronizar.png",
+     "inicio": 20,
+     "fim": 60
+    },
+    {
+     "id": "recursos",
+     "centroX": 1147,
+     "rotulo": "Carregando recursos",
+     "mensagem": "Carregando cartas e imagens...",
+     "icone": "08_carregamento/ic_recursos.png",
+     "inicio": 60,
+     "fim": 92
+    },
+    {
+     "id": "finalizar",
+     "centroX": 1538,
+     "rotulo": "Finalizando",
+     "mensagem": "Preparando a tela inicial...",
+     "icone": "08_carregamento/ic_finalizar.png",
+     "inicio": 92,
+     "fim": 100
+    }
+   ],
+   "exemplo": {
+    "etapa": "sincronizar",
+    "progresso": 58
+   }
+  },
+  "login": {
+   "cena": [
+    {
+     "id": "fundo_login",
+     "arquivo": "09_login/fundo_login.png",
+     "x": 0,
+     "y": 0,
+     "w": 1920,
+     "h": 1080,
+     "ancora": "cobrir"
+    },
+    {
+     "id": "ruinas_login",
+     "arquivo": "09_login/ruinas_login.png",
+     "x": 0,
+     "y": 60,
+     "w": 640,
+     "h": 1020,
+     "ancora": "esquerda"
+    },
+    {
+     "id": "estandarte",
+     "arquivo": "09_login/estandarte.png",
+     "x": 40,
+     "y": 466,
+     "w": 210,
+     "h": 410,
+     "ancora": "esquerda",
+     "animacao": "balancar"
+    },
+    {
+     "id": "rochas_esquerda",
+     "arquivo": "09_login/rochas_esquerda.png",
+     "x": 0,
+     "y": 920,
+     "w": 500,
+     "h": 160,
+     "ancora": "esquerda"
+    },
+    {
+     "id": "quadro_arte",
+     "x": 1000,
+     "y": -40,
+     "w": 1040,
+     "h": 1140,
+     "ancora": "direita",
+     "animacao": "flutuar"
+    },
+    {
+     "id": "energia_login",
+     "arquivo": "09_login/energia_login.png",
+     "x": 1060,
+     "y": 300,
+     "w": 860,
+     "h": 780,
+     "ancora": "direita",
+     "animacao": "cintilar"
+    },
+    {
+     "id": "rochas_direita",
+     "arquivo": "09_login/rochas_direita.png",
+     "x": 1150,
+     "y": 780,
+     "w": 810,
+     "h": 300,
+     "ancora": "direita"
+    }
+   ],
+   "logo": {
+    "arquivo": "07_logo/logo_slogan_direita.png",
+    "x": 414,
+    "y": 16,
+    "w": 676,
+    "h": 176
+   },
+   "cartao": {
+    "arquivo": "09_login/cartao.png",
+    "x": 300,
+    "y": 166,
+    "w": 906,
+    "h": 904
+   },
+   "textos": [
+    {
+     "id": "titulo",
+     "texto": "Entrar na sua conta",
+     "fonte": "NotoSans-SemiBold",
+     "tamanho": 37.5,
+     "x": 753.5,
+     "linhaBase": 296.5,
+     "alinhamento": "centro",
+     "espacamento": 0,
+     "cor": "#ffffff"
+    },
+    {
+     "id": "ou",
+     "texto": "ou",
+     "fonte": "NotoSans-Regular",
+     "tamanho": 29,
+     "x": 757.5,
+     "linhaBase": 712,
+     "alinhamento": "centro",
+     "espacamento": 0,
+     "cor": "#f0f4fa"
+    },
+    {
+     "id": "sem_conta",
+     "texto": "Não tem uma conta?",
+     "fonte": "NotoSans-Regular",
+     "tamanho": 24.5,
+     "x": 557.5,
+     "linhaBase": 969.5,
+     "alinhamento": "esquerda",
+     "espacamento": 0,
+     "cor": "#f0f4fa"
+    },
+    {
+     "id": "versao",
+     "texto": "v1.2.5",
+     "fonte": "NotoSans-Regular",
+     "tamanho": 30,
+     "x": 1890,
+     "linhaBase": 1031,
+     "alinhamento": "direita",
+     "espacamento": 0,
+     "cor": "#eef4fb"
+    }
+   ],
+   "divisores": [
+    {
+     "arquivo": "09_login/divisor_esquerdo.png",
+     "x": 440,
+     "y": 696,
+     "w": 280,
+     "h": 16
+    },
+    {
+     "arquivo": "09_login/divisor_direito.png",
+     "x": 796,
+     "y": 696,
+     "w": 280,
+     "h": 16
+    }
+   ],
+   "campos": [
+    {
+     "id": "usuario",
+     "tipo": "texto",
+     "dica": "E-mail ou Usuário",
+     "area": {
+      "x": 433.5,
+      "y": 330.5,
+      "w": 643.5,
+      "h": 71
+     },
+     "sprite": {
+      "x": 413,
+      "y": 310,
+      "w": 684,
+      "h": 112
+     },
+     "estados": {
+      "normal": "09_login/campo_normal.png",
+      "hover": "09_login/campo_hover.png",
+      "foco": "09_login/campo_foco.png",
+      "erro": "09_login/campo_erro.png"
+     },
+     "icone": {
+      "arquivo": "09_login/ic_usuario.png",
+      "x": 449,
+      "y": 340,
+      "w": 52,
+      "h": 52
+     },
+     "texto": {
+      "fonte": "NotoSans-Regular",
+      "tamanho": 27.5,
+      "x": 517,
+      "linhaBase": 377.5,
+      "larguraMaxima": 530,
+      "cor": "#ffffff",
+      "corDica": "#a9b6cc"
+     }
+    },
+    {
+     "id": "senha",
+     "tipo": "senha",
+     "dica": "Senha",
+     "area": {
+      "x": 433.5,
+      "y": 420.5,
+      "w": 643.5,
+      "h": 71
+     },
+     "sprite": {
+      "x": 413,
+      "y": 400,
+      "w": 684,
+      "h": 112
+     },
+     "estados": {
+      "normal": "09_login/campo_normal.png",
+      "hover": "09_login/campo_hover.png",
+      "foco": "09_login/campo_foco.png",
+      "erro": "09_login/campo_erro.png"
+     },
+     "icone": {
+      "arquivo": "09_login/ic_senha.png",
+      "x": 449,
+      "y": 430,
+      "w": 52,
+      "h": 52
+     },
+     "mostrar": {
+      "acao": "mostrar_senha",
+      "oculto": "09_login/ic_olho.png",
+      "visivel": "09_login/ic_olho_fechado.png",
+      "x": 1010,
+      "y": 430,
+      "w": 52,
+      "h": 52
+     },
+     "texto": {
+      "fonte": "NotoSans-Regular",
+      "tamanho": 27.5,
+      "x": 517,
+      "linhaBase": 467,
+      "larguraMaxima": 480,
+      "cor": "#ffffff",
+      "corDica": "#a9b6cc"
+     }
+    }
+   ],
+   "lembrar": {
+    "acao": "lembrar",
+    "inicial": true,
+    "marcada": "09_login/caixa_marcada.png",
+    "vazia": "09_login/caixa_vazia.png",
+    "x": 426,
+    "y": 505,
+    "w": 52,
+    "h": 52,
+    "area": {
+     "x": 430,
+     "y": 508,
+     "w": 240,
+     "h": 46
+    },
+    "texto": {
+     "id": "lembrar",
+     "texto": "Lembrar de mim",
+     "fonte": "NotoSans-Regular",
+     "tamanho": 23.5,
+     "x": 487.5,
+     "linhaBase": 539.5,
+     "alinhamento": "esquerda",
+     "espacamento": 0,
+     "cor": "#f0f4fa"
+    }
+   },
+   "links": [
+    {
+     "id": "esqueci",
+     "acao": "recuperar_senha",
+     "area": {
+      "x": 835,
+      "y": 508,
+      "w": 244,
+      "h": 46
+     },
+     "texto": {
+      "id": "esqueci",
+      "texto": "Esqueci minha senha",
+      "fonte": "NotoSans-Regular",
+      "tamanho": 23.5,
+      "x": 1075.5,
+      "linhaBase": 539.5,
+      "alinhamento": "direita",
+      "espacamento": 0,
+      "cor": "#14c8f5"
+     }
+    },
+    {
+     "id": "criar",
+     "acao": "criar_conta",
+     "area": {
+      "x": 810,
+      "y": 938,
+      "w": 162,
+      "h": 46
+     },
+     "texto": {
+      "id": "criar",
+      "texto": "Criar conta",
+      "fonte": "NotoSans-SemiBold",
+      "tamanho": 27,
+      "x": 817.5,
+      "linhaBase": 969.5,
+      "alinhamento": "esquerda",
+      "espacamento": 0,
+      "cor": "#14d8f8"
+     }
+    }
+   ],
+   "erro": {
+    "id": "erro",
+    "texto": "",
+    "fonte": "NotoSans-Regular",
+    "tamanho": 21,
+    "x": 757.5,
+    "linhaBase": 685,
+    "alinhamento": "centro",
+    "espacamento": 0,
+    "cor": "#ff7a86"
+   },
+   "botoes": [
+    {
+     "id": "entrar",
+     "acao": "entrar",
+     "area": {
+      "x": 444,
+      "y": 581,
+      "w": 627,
+      "h": 76,
+      "raio": 38
+     },
+     "sprite": {
+      "x": 412,
+      "y": 549,
+      "w": 692,
+      "h": 140
+     },
+     "estados": {
+      "normal": "09_login/btn_entrar_normal.png",
+      "hover": "09_login/btn_entrar_hover.png",
+      "pressionado": "09_login/btn_entrar_pressionado.png",
+      "desativado": "09_login/btn_entrar_desativado.png"
+     },
+     "seta": {
+      "arquivo": "09_login/ic_seta_entrar.png",
+      "x": 1016,
+      "y": 598,
+      "w": 42,
+      "h": 42
+     },
+     "girando": {
+      "arquivo": "09_login/ic_girando.png",
+      "x": 1010,
+      "y": 595,
+      "w": 48,
+      "h": 48,
+      "voltaSegundos": 0.9
+     },
+     "texto": {
+      "id": "entrar",
+      "texto": "Entrar",
+      "fonte": "NotoSans-SemiBold",
+      "tamanho": 39,
+      "x": 757.5,
+      "linhaBase": 633.5,
+      "alinhamento": "centro",
+      "espacamento": 0,
+      "cor": "#ffffff"
+     },
+     "textoOcupado": "Entrando..."
+    },
+    {
+     "id": "google",
+     "acao": "entrar_google",
+     "area": {
+      "x": 468,
+      "y": 740.5,
+      "w": 581.5,
+      "h": 69,
+      "raio": 29
+     },
+     "sprite": {
+      "x": 444,
+      "y": 716,
+      "w": 630,
+      "h": 118
+     },
+     "estados": {
+      "normal": "09_login/btn_claro_normal.png",
+      "hover": "09_login/btn_claro_hover.png",
+      "pressionado": "09_login/btn_claro_pressionado.png"
+     },
+     "marca": {
+      "arquivo": "09_login/marca_google_espaco.png",
+      "x": 581,
+      "y": 753,
+      "w": 44,
+      "h": 44,
+      "provisoria": true
+     },
+     "texto": {
+      "id": "google",
+      "texto": "Continuar com Google",
+      "fonte": "NotoSans-Regular",
+      "tamanho": 28,
+      "x": 645.5,
+      "linhaBase": 786,
+      "alinhamento": "esquerda",
+      "espacamento": 0,
+      "cor": "#1a1d24"
+     }
+    },
+    {
+     "id": "discord",
+     "acao": "entrar_discord",
+     "area": {
+      "x": 468,
+      "y": 831.5,
+      "w": 581.5,
+      "h": 69,
+      "raio": 29
+     },
+     "sprite": {
+      "x": 444,
+      "y": 807,
+      "w": 630,
+      "h": 118
+     },
+     "estados": {
+      "normal": "09_login/btn_escuro_normal.png",
+      "hover": "09_login/btn_escuro_hover.png",
+      "pressionado": "09_login/btn_escuro_pressionado.png"
+     },
+     "marca": {
+      "arquivo": "09_login/marca_discord_espaco.png",
+      "x": 583,
+      "y": 844,
+      "w": 44,
+      "h": 44,
+      "provisoria": true
+     },
+     "texto": {
+      "id": "discord",
+      "texto": "Continuar com Discord",
+      "fonte": "NotoSans-Regular",
+      "tamanho": 28,
+      "x": 650.5,
+      "linhaBase": 876.5,
+      "alinhamento": "esquerda",
+      "espacamento": 0,
+      "cor": "#ffffff"
+     }
+    }
+   ],
+   "janela": [
+    {
+     "id": "minimizar",
+     "acao": "janela_minimizar",
+     "dica": "Minimizar",
+     "arquivo": "09_login/ic_minimizar.png",
+     "x": 1724,
+     "y": 32,
+     "w": 44,
+     "h": 44
+    },
+    {
+     "id": "maximizar",
+     "acao": "janela_maximizar",
+     "dica": "Maximizar",
+     "arquivo": "09_login/ic_maximizar.png",
+     "x": 1791,
+     "y": 32,
+     "w": 44,
+     "h": 44
+    },
+    {
+     "id": "fechar",
+     "acao": "janela_fechar",
+     "dica": "Fechar",
+     "arquivo": "09_login/ic_fechar.png",
+     "x": 1859,
+     "y": 32,
+     "w": 44,
+     "h": 44
+    }
+   ],
+   "ordemTeclado": [
+    "usuario",
+    "senha",
+    "mostrar_senha",
+    "lembrar",
+    "esqueci",
+    "entrar",
+    "google",
+    "discord",
+    "criar"
+   ],
+   "mensagens": {
+    "vazio": "Preencha o e-mail ou usuário e a senha.",
+    "incorreto": "E-mail, usuário ou senha incorretos.",
+    "semConexao": "Sem conexão com o servidor. Tente de novo.",
+    "bloqueio": "Muitas tentativas. Aguarde um pouco e tente de novo."
+   }
+  }
+ }
+}

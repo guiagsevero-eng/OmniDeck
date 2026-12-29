@@ -1,0 +1,144 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!687078895 &4343727234628468602
+SpriteAtlas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Abertura
+  m_EditorData:
+    serializedVersion: 2
+    textureSettings:
+      serializedVersion: 2
+      anisoLevel: 0
+      compressionQuality: 0
+      maxTextureSize: 0
+      textureCompression: 0
+      filterMode: 1
+      generateMipMaps: 0
+      readable: 0
+      crunchedCompression: 0
+      sRGB: 1
+    platformSettings: []
+    packingSettings:
+      serializedVersion: 2
+      padding: 4
+      blockOffset: 0
+      allowAlphaSplitting: 0
+      enableRotation: 0
+      enableTightPacking: 0
+      enableAlphaDilation: 0
+    secondaryTextureSettings: {}
+    variantMultiplier: 1
+    packables:
+    - {fileID: 21300000, guid: 7b28836e3548c294b9ba2e0760f4a7c7, type: 3}
+    - {fileID: 21300000, guid: 01647ea12f6a18e408f09d0026ff275f, type: 3}
+    - {fileID: 21300000, guid: d9abeb0b41beb6a41b0b440e9c7bd87f, type: 3}
+    - {fileID: 21300000, guid: 300fb45de0d28b848b9344dd9f8c4e61, type: 3}
+    - {fileID: 21300000, guid: acf1c870c72fe85429dbef3612c8049f, type: 3}
+    - {fileID: 21300000, guid: 76025e4851a627f468598eefad05edc8, type: 3}
+    - {fileID: 21300000, guid: 1bf546dc4a8c3f54b9c599c74d19b360, type: 3}
+    - {fileID: 21300000, guid: 4f221409f851d8f4896b3e746d5d8358, type: 3}
+    - {fileID: 21300000, guid: d6d1476a62d24514f8b62e99f963b5ae, type: 3}
+    - {fileID: 21300000, guid: fccb336f5996eb5459e58d1c674d43d2, type: 3}
+    - {fileID: 21300000, guid: 28e6592d9cbde3b4c8fc85b14130d644, type: 3}
+    - {fileID: 21300000, guid: d8f083f257fec2d44871794da47bd6b7, type: 3}
+    - {fileID: 21300000, guid: 4a3104a671686b645977b47e1402bffa, type: 3}
+    - {fileID: 21300000, guid: 2fceeb001c63d264386ddceae7a412cb, type: 3}
+    - {fileID: 21300000, guid: f06161e905d0066449e077a024cb134d, type: 3}
+    - {fileID: 21300000, guid: 8a92934ce92ba554caecf673c6694f30, type: 3}
+    - {fileID: 21300000, guid: 836e0513820dc79439b7b4db0eb516c2, type: 3}
+    - {fileID: 21300000, guid: a01e2f9132ce2294382c2a56dd5199e8, type: 3}
+    - {fileID: 21300000, guid: 16616b35186b2354693e53fd4677e10e, type: 3}
+    - {fileID: 21300000, guid: 88208636a987d8b4ea867c19aac9c101, type: 3}
+    - {fileID: 21300000, guid: 17a4c129dfff7df47b49f24e9c610978, type: 3}
+    - {fileID: 21300000, guid: db151cb9a4b210645a25e044efd39f8a, type: 3}
+    - {fileID: 21300000, guid: bb75c55db9c15cd4f8a040041356a03c, type: 3}
+    - {fileID: 21300000, guid: 0b0f7dd683e475541bcfb7bb6f2971a3, type: 3}
+    - {fileID: 21300000, guid: ae2563768022df842b30d9915e71ad98, type: 3}
+    bindAsDefault: 1
+    isAtlasV2: 0
+    cachedData: {fileID: 0}
+    packedSpriteRenderDataKeys:
+    - 2fceeb001c63d264386ddceae7a412cb: 21300000
+    - acf1c870c72fe85429dbef3612c8049f: 21300000
+    - a01e2f9132ce2294382c2a56dd5199e8: 21300000
+    - 01647ea12f6a18e408f09d0026ff275f: 21300000
+    - d8f083f257fec2d44871794da47bd6b7: 21300000
+    - 836e0513820dc79439b7b4db0eb516c2: 21300000
+    - 16616b35186b2354693e53fd4677e10e: 21300000
+    - 88208636a987d8b4ea867c19aac9c101: 21300000
+    - ae2563768022df842b30d9915e71ad98: 21300000
+    - 4a3104a671686b645977b47e1402bffa: 21300000
+    - 0b0f7dd683e475541bcfb7bb6f2971a3: 21300000
+    - 76025e4851a627f468598eefad05edc8: 21300000
+    - 4f221409f851d8f4896b3e746d5d8358: 21300000
+    - 17a4c129dfff7df47b49f24e9c610978: 21300000
+    - db151cb9a4b210645a25e044efd39f8a: 21300000
+    - f06161e905d0066449e077a024cb134d: 21300000
+    - d6d1476a62d24514f8b62e99f963b5ae: 21300000
+    - d9abeb0b41beb6a41b0b440e9c7bd87f: 21300000
+    - 8a92934ce92ba554caecf673c6694f30: 21300000
+    - 1bf546dc4a8c3f54b9c599c74d19b360: 21300000
+    - 28e6592d9cbde3b4c8fc85b14130d644: 21300000
+    - 300fb45de0d28b848b9344dd9f8c4e61: 21300000
+    - bb75c55db9c15cd4f8a040041356a03c: 21300000
+    - 7b28836e3548c294b9ba2e0760f4a7c7: 21300000
+    - fccb336f5996eb5459e58d1c674d43d2: 21300000
+  m_MasterAtlas: {fileID: 0}
+  m_PackedSprites:
+  - {fileID: 21300000, guid: 2fceeb001c63d264386ddceae7a412cb, type: 3}
+  - {fileID: 21300000, guid: acf1c870c72fe85429dbef3612c8049f, type: 3}
+  - {fileID: 21300000, guid: a01e2f9132ce2294382c2a56dd5199e8, type: 3}
+  - {fileID: 21300000, guid: 01647ea12f6a18e408f09d0026ff275f, type: 3}
+  - {fileID: 21300000, guid: d8f083f257fec2d44871794da47bd6b7, type: 3}
+  - {fileID: 21300000, guid: 836e0513820dc79439b7b4db0eb516c2, type: 3}
+  - {fileID: 21300000, guid: 16616b35186b2354693e53fd4677e10e, type: 3}
+  - {fileID: 21300000, guid: 88208636a987d8b4ea867c19aac9c101, type: 3}
+  - {fileID: 21300000, guid: ae2563768022df842b30d9915e71ad98, type: 3}
+  - {fileID: 21300000, guid: 4a3104a671686b645977b47e1402bffa, type: 3}
+  - {fileID: 21300000, guid: 0b0f7dd683e475541bcfb7bb6f2971a3, type: 3}
+  - {fileID: 21300000, guid: 76025e4851a627f468598eefad05edc8, type: 3}
+  - {fileID: 21300000, guid: 4f221409f851d8f4896b3e746d5d8358, type: 3}
+  - {fileID: 21300000, guid: 17a4c129dfff7df47b49f24e9c610978, type: 3}
+  - {fileID: 21300000, guid: db151cb9a4b210645a25e044efd39f8a, type: 3}
+  - {fileID: 21300000, guid: f06161e905d0066449e077a024cb134d, type: 3}
+  - {fileID: 21300000, guid: d6d1476a62d24514f8b62e99f963b5ae, type: 3}
+  - {fileID: 21300000, guid: d9abeb0b41beb6a41b0b440e9c7bd87f, type: 3}
+  - {fileID: 21300000, guid: 8a92934ce92ba554caecf673c6694f30, type: 3}
+  - {fileID: 21300000, guid: 1bf546dc4a8c3f54b9c599c74d19b360, type: 3}
+  - {fileID: 21300000, guid: 28e6592d9cbde3b4c8fc85b14130d644, type: 3}
+  - {fileID: 21300000, guid: 300fb45de0d28b848b9344dd9f8c4e61, type: 3}
+  - {fileID: 21300000, guid: bb75c55db9c15cd4f8a040041356a03c, type: 3}
+  - {fileID: 21300000, guid: 7b28836e3548c294b9ba2e0760f4a7c7, type: 3}
+  - {fileID: 21300000, guid: fccb336f5996eb5459e58d1c674d43d2, type: 3}
+  m_PackedSpriteNamesToIndex:
+  - particula_papel
+  - brilho_secreta
+  - pelicula_prisma
+  - brilho_prismatica
+  - particula_losango
+  - pelicula_faixa
+  - pelicula_relevo
+  - contorno_carta
+  - ponta_rasgo
+  - particula_luz
+  - luz_rasgo
+  - brilho_starlight
+  - brilho_ultimate
+  - guia_seta
+  - guia_tracejado
+  - pelicula_cruzada
+  - brilho_ultra
+  - brilho_quarter_century
+  - pelicula_estrelas
+  - brilho_super
+  - particula_estrela
+  - brilho_rara
+  - icone_pular
+  - brilho_grand_master
+  - particula_cristal
+  m_RenderDataMap: {}
+  m_Tag: Abertura
+  m_IsVariant: 0

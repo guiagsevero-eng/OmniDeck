@@ -1,0 +1,71 @@
+{
+  "welcome": [
+    "Oi, eu sou o WindBot."
+  ],
+  "deckerror": [
+    "Desculpe, parece que tenho cópias demais de {0} no meu Deck."
+  ],
+  "duelstart": [
+    "É hora do duelo!",
+    "Boa sorte e divirta-se!"
+  ],
+  "newturn": [
+    "É a minha vez! Eu compro!",
+    "Meu turno. Compro uma carta!",
+    "Eu compro!"
+  ],
+  "endturn": [
+    "Encerro o meu turno.",
+    "Meu turno acabou.",
+    "É a sua vez."
+  ],
+  "directattack": [
+    "{0}, ataque direto!",
+    "{0}, ataque diretamente!",
+    "Você está sem defesa. Ataque, {0}!",
+    "{0}, ataque os Pontos de Vida!",
+    "{0}, libere o seu poder!",
+    "Contemple o poder de {0}!",
+    "Você não pode me parar! {0}, ataque!"
+  ],
+  "attack": [
+    "{0}, ataque {1}!",
+    "{0}, destrua {1}!",
+    "{1} não é páreo para {0}!",
+    "{0}, libere o seu poder contra {1}!"
+  ],
+  "ondirectattack": [
+    "Argh...!",
+    "Só {0}...",
+    "Você acha que isso basta para me derrotar?",
+    "Foi só um arranhão!"
+  ],
+  "facedownmonstername": "monstro",
+  "activate": [
+    "Eu ativo {0}!",
+    "Vou usar {0}."
+  ],
+  "summon": [
+    "Eu invoco {0}!",
+    "Venha, {0}!",
+    "Apareça, {0}!",
+    "{0}, mostre-se!"
+  ],
+  "setmonster": [
+    "Baixo um monstro virado para baixo.",
+    "Que monstro será este?",
+    "Ataque este monstro, se tiver coragem!"
+  ],
+  "chaining": [
+    "Não tão rápido! Eu ativo {0}!",
+    "Antes disso, encadeio {0}!",
+    "Boa tentativa, mas eu tenho {0}!",
+    "Você não esperava {0}, né?"
+  ],
+  "surrender": [
+    "Eu desisto.",
+    "Você venceu desta vez.",
+    "Não consigo vencer este duelo.",
+    "Bom jogo."
+  ]
+}

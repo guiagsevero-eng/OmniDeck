@@ -1,0 +1,417 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a37072e673830646a3be641f1117f57, type: 3}
+  m_Name: PecasConfronto
+  m_EditorClassIdentifier: Assembly-CSharp::OmniDeck.Decks.PecasEditor
+  layoutJson: {fileID: 4900000, guid: bd6cd2b191f622642a31d655e2236d87, type: 3}
+  economiaJson: {fileID: 4900000, guid: 18732d62e351c3b42b363ea2e822d0ad, type: 3}
+  aberturaJson: {fileID: 4900000, guid: a01b5b1ef8da94b43a2c76dd1d7d99e5, type: 3}
+  regular: {fileID: 11400000, guid: 94ce3846912ca6643a79f3e8bcc24ad3, type: 2}
+  semibold: {fileID: 11400000, guid: 2f4b400cf2b78bf48b55745ee78cbd2c, type: 2}
+  tema: {fileID: 2100000, guid: 03010302526204f49a3569bf301aa201, type: 2}
+  carta: {fileID: 2100000, guid: d1a1539bb5ee4d04e80f7d71b59d948d, type: 2}
+  cartaApagada: {fileID: 2100000, guid: 7f600136d40c77c46b60c0780b63a313, type: 2}
+  cartaPilha: {fileID: 2100000, guid: 76a732aded81ccf48bc59c52d3f0758b, type: 2}
+  soma: {fileID: 2100000, guid: ad8f9a4365b72c1458614d821453f145, type: 2}
+  somaPelicula: {fileID: 2100000, guid: 60ccaa0aedb48fa47ade0c124d4e1766, type: 2}
+  folhaPacote: {fileID: 0}
+  itens:
+  - nome: pecas/aba_desligada
+    sprite: {fileID: 21300000, guid: b18dd6d311da66d45bd6e24382071bf8, type: 3}
+  - nome: pecas/aba_hover
+    sprite: {fileID: 21300000, guid: 7e826a43521cc5946a0e01ca973f14a9, type: 3}
+  - nome: pecas/aba_ligada
+    sprite: {fileID: 21300000, guid: c9be0382a62fa5641a7c2dde20b808be, type: 3}
+  - nome: pecas/botao_desativado
+    sprite: {fileID: 21300000, guid: 841647074a145ec478e8a5d0197af6a2, type: 3}
+  - nome: pecas/botao_hover
+    sprite: {fileID: 21300000, guid: bc8558c982d39af4a8c066d343a19127, type: 3}
+  - nome: pecas/botao_normal
+    sprite: {fileID: 21300000, guid: 237915dfd057c8b42b6fcb16e4511357, type: 3}
+  - nome: pecas/botao_pressionado
+    sprite: {fileID: 21300000, guid: 7bf2965b2a5e38346a94e041ae3f006c, type: 3}
+  - nome: pecas/campo_foco
+    sprite: {fileID: 21300000, guid: 1bc9dcbb93014564d85a356aea111c10, type: 3}
+  - nome: pecas/campo_normal
+    sprite: {fileID: 21300000, guid: 55b0620041e176b498fba346a1f08a13, type: 3}
+  - nome: pecas/carta_hover
+    sprite: {fileID: 21300000, guid: fce678e5d263709469b331da8c6d4a78, type: 3}
+  - nome: pecas/carta_selecionada
+    sprite: {fileID: 21300000, guid: 0f1a1dedcde998b4bba5d384624e50ca, type: 3}
+  - nome: pecas/chip_desligado
+    sprite: {fileID: 21300000, guid: 7bc0d9ae416edba4cbca03968a738c55, type: 3}
+  - nome: pecas/chip_hover
+    sprite: {fileID: 21300000, guid: b36a251437fb08045812f06b0013f8db, type: 3}
+  - nome: pecas/chip_ligado
+    sprite: {fileID: 21300000, guid: e2a8f3b6e3735c04e9dc9d087e9891b3, type: 3}
+  - nome: pecas/dica
+    sprite: {fileID: 21300000, guid: bad4e888900704d48b3b5756d12e5be6, type: 3}
+  - nome: pecas/faixa_secao
+    sprite: {fileID: 21300000, guid: 15d059349ce63b74681f0b4305c004b9, type: 3}
+  - nome: pecas/painel
+    sprite: {fileID: 21300000, guid: 010e44ab5ceb46b4288cfb19b8a3481e, type: 3}
+  - nome: pecas/primario_desativado
+    sprite: {fileID: 21300000, guid: f17d3c81213d6e44ea2bbc0dcacb4814, type: 3}
+  - nome: pecas/primario_hover
+    sprite: {fileID: 21300000, guid: 5fcf7657fcfaa24479e235a83b86d0c1, type: 3}
+  - nome: pecas/primario_normal
+    sprite: {fileID: 21300000, guid: e1b697d97610b4d4b8e7713fd40dfb8a, type: 3}
+  - nome: pecas/primario_pressionado
+    sprite: {fileID: 21300000, guid: 262179a6c72f1d7428e339984ce86916, type: 3}
+  - nome: pecas/rolagem_botao
+    sprite: {fileID: 21300000, guid: 810cc7d1469418441a4212ed3597d004, type: 3}
+  - nome: pecas/rolagem_trilho
+    sprite: {fileID: 21300000, guid: df6007b6a933dda47ae3077676e190d8, type: 3}
+  - nome: pecas/vaga_carta
+    sprite: {fileID: 21300000, guid: 9422ed99fcbf50c4f90896b616e1401c, type: 3}
+  - nome: pecas/zona_aceita
+    sprite: {fileID: 21300000, guid: 9fd4026210aefa0479f17c8df3db48ed, type: 3}
+  - nome: pecas/zona_recusa
+    sprite: {fileID: 21300000, guid: 63724e57a9b932547908385037cfd77a, type: 3}
+  - nome: icones/adicional
+    sprite: {fileID: 21300000, guid: 78e2c57326f63264884d4a555c61e99f, type: 3}
+  - nome: icones/alerta
+    sprite: {fileID: 21300000, guid: 8b52a55a0830ede44b17064c9f856f5f, type: 3}
+  - nome: icones/ampliar
+    sprite: {fileID: 21300000, guid: 632d0af6bcf222c4d8a28afbd3531ae3, type: 3}
+  - nome: icones/aparencia
+    sprite: {fileID: 21300000, guid: 92f244c166ceeaf4696f8fa74245883c, type: 3}
+  - nome: icones/ataque
+    sprite: {fileID: 21300000, guid: efddcb1a44ec7dd44aec924617ae2f4a, type: 3}
+  - nome: icones/buscar
+    sprite: {fileID: 21300000, guid: 955d05cb9010a674599d0d5f4bf8f700, type: 3}
+  - nome: icones/certo
+    sprite: {fileID: 21300000, guid: 72b8f17f16cd50144af620be17266b5b, type: 3}
+  - nome: icones/colecao
+    sprite: {fileID: 21300000, guid: bd31f3b3da635a24d89be056855363df, type: 3}
+  - nome: icones/copiar
+    sprite: {fileID: 21300000, guid: 0656a66ff35b63442920e3926ca71b87, type: 3}
+  - nome: icones/defesa
+    sprite: {fileID: 21300000, guid: ce6a764da69ccce4cbbfa32a539be373, type: 3}
+  - nome: icones/desfazer
+    sprite: {fileID: 21300000, guid: fbaab366a0e023043ad0550d01a5269e, type: 3}
+  - nome: icones/desmontar
+    sprite: {fileID: 21300000, guid: 0ba72b9c2f4369649989f0208d70644f, type: 3}
+  - nome: icones/editar
+    sprite: {fileID: 21300000, guid: 3dd9cefa5496afd4180d25ff18db9c0d, type: 3}
+  - nome: icones/embaralhar
+    sprite: {fileID: 21300000, guid: 35aed4ca6fd046249a55e36affc7a5ae, type: 3}
+  - nome: icones/exportar
+    sprite: {fileID: 21300000, guid: 8198c6f211e397742882da8bc3090835, type: 3}
+  - nome: icones/fabricar
+    sprite: {fileID: 21300000, guid: b5c7c19cca135704db0f46c8ba2995b4, type: 3}
+  - nome: icones/favorito
+    sprite: {fileID: 21300000, guid: 37ebd27795105e643bceb9da08112225, type: 3}
+  - nome: icones/favorito_ligado
+    sprite: {fileID: 21300000, guid: 0cf6ec7ace0ee144aa9703e5bb176f88, type: 3}
+  - nome: icones/fechar
+    sprite: {fileID: 21300000, guid: 71a9ced4e730d644ca58b25718477a2f, type: 3}
+  - nome: icones/filtro
+    sprite: {fileID: 21300000, guid: 2da76007aa11d254cb06952cd95380f2, type: 3}
+  - nome: icones/grafico
+    sprite: {fileID: 21300000, guid: ac41bd43dcff63145930cd282bd77971, type: 3}
+  - nome: icones/importar
+    sprite: {fileID: 21300000, guid: a592d826e80794a40955465e4599174a, type: 3}
+  - nome: icones/info
+    sprite: {fileID: 21300000, guid: f45dccfc57f893d43bb7aca86bdb2b9b, type: 3}
+  - nome: icones/juntar
+    sprite: {fileID: 21300000, guid: 544b2a34caf03e746b05663d717f7b2d, type: 3}
+  - nome: icones/limpar
+    sprite: {fileID: 21300000, guid: d33254849bfbe2047b88eaa199a7b4bd, type: 3}
+  - nome: icones/lista
+    sprite: {fileID: 21300000, guid: d8d158c6fc9f5a449a643812e9cc5a78, type: 3}
+  - nome: icones/mais
+    sprite: {fileID: 21300000, guid: 6cde5593b57ba3148aa4e784803d7370, type: 3}
+  - nome: icones/mao
+    sprite: {fileID: 21300000, guid: 7a619d5b1b42e8f49992190ce8c63777, type: 3}
+  - nome: icones/menos
+    sprite: {fileID: 21300000, guid: 50de6f5eddba1464db950d839e267727, type: 3}
+  - nome: icones/menu
+    sprite: {fileID: 21300000, guid: 999ae840c3d344f46b3e9a4bbff28959, type: 3}
+  - nome: icones/nivel
+    sprite: {fileID: 21300000, guid: 31d12d44b72302048af36e4e31afffeb, type: 3}
+  - nome: icones/ordenar
+    sprite: {fileID: 21300000, guid: ed8d5a4677005c544a060204445946a7, type: 3}
+  - nome: icones/pacote
+    sprite: {fileID: 21300000, guid: 1f87d6a06f7b8b245bce99de57840c0e, type: 3}
+  - nome: icones/principal
+    sprite: {fileID: 21300000, guid: e62a664e22ea5df499999e0dd7587390, type: 3}
+  - nome: icones/proibida
+    sprite: {fileID: 21300000, guid: ff3355e540cb5054584ab47a6bee0797, type: 3}
+  - nome: icones/recentes
+    sprite: {fileID: 21300000, guid: 48e22cb1a395e1541a5e66a188e366ad, type: 3}
+  - nome: icones/refazer
+    sprite: {fileID: 21300000, guid: df258981d8efd054b827488244e5cb2c, type: 3}
+  - nome: icones/relacionadas
+    sprite: {fileID: 21300000, guid: 354c1b0fa2b72b748927e603b50c3c29, type: 3}
+  - nome: icones/salvar
+    sprite: {fileID: 21300000, guid: b13e5100f30a5ae418f672355883985a, type: 3}
+  - nome: icones/separar
+    sprite: {fileID: 21300000, guid: afeaa969d7257474ba508a92d55181ae, type: 3}
+  - nome: icones/seta_baixo
+    sprite: {fileID: 21300000, guid: 085889500e62c774aa0901b19bf7707e, type: 3}
+  - nome: icones/side
+    sprite: {fileID: 21300000, guid: ef8900c45416b5f4f95dfa4cf2ec5797, type: 3}
+  - nome: icones/voltar
+    sprite: {fileID: 21300000, guid: 477f992f02bd1644092380d61d246a5f, type: 3}
+  - nome: icones/pular
+    sprite: {fileID: 21300000, guid: bb75c55db9c15cd4f8a040041356a03c, type: 3}
+  - nome: confronto/caixa_azul
+    sprite: {fileID: 21300000, guid: 4dcc460f67b38d04aaf600be6d623185, type: 3}
+  - nome: confronto/caixa_dourada
+    sprite: {fileID: 21300000, guid: 9d68972d0e0b6484fa4ebafdba748e96, type: 3}
+  - nome: confronto/caixa_roxa
+    sprite: {fileID: 21300000, guid: c8274d5f682ec3240a0dd635d8024074, type: 3}
+  - nome: confronto/caixa_verde
+    sprite: {fileID: 21300000, guid: 321c00641460e114587c14503f9f2fb1, type: 3}
+  - nome: confronto/caixa_vermelha
+    sprite: {fileID: 21300000, guid: 790f9bbbbe2777048aef4c8bf922e708, type: 3}
+  - nome: confronto/cartao_fundo
+    sprite: {fileID: 21300000, guid: eeb9d01f64a92a34aba20a51bb9a78b4, type: 3}
+  - nome: confronto/cartao_hover
+    sprite: {fileID: 21300000, guid: 63171a762d60c064dbc58a4c882b321e, type: 3}
+  - nome: confronto/cartao_normal
+    sprite: {fileID: 21300000, guid: 79ba2d73149e59247a94f0d52c4ff0f0, type: 3}
+  - nome: confronto/cartao_selecionado
+    sprite: {fileID: 21300000, guid: 6d446e538f64029418c70f5093acf1ad, type: 3}
+  - nome: confronto/corte_luz
+    sprite: {fileID: 21300000, guid: 0dfc93b56f8cd4d4d8b5c9a7a898472e, type: 3}
+  - nome: confronto/faixa_resultado
+    sprite: {fileID: 21300000, guid: 0e2fd34adbff8054ba74bea1466cb045, type: 3}
+  - nome: confronto/fundo_confronto
+    sprite: {fileID: 21300000, guid: 4d93605c08aa310458fa29de614f3f04, type: 3}
+  - nome: confronto/jogada_papel
+    sprite: {fileID: 21300000, guid: 682bab2c6d865c74c843f37546572b80, type: 3}
+  - nome: confronto/jogada_pedra
+    sprite: {fileID: 21300000, guid: 7dcbf183e022f254aaa0044234ef9a48, type: 3}
+  - nome: confronto/jogada_tesoura
+    sprite: {fileID: 21300000, guid: b34d2085abdf0a44799e8f624ce4e1de, type: 3}
+  - nome: confronto/lado_direito
+    sprite: {fileID: 21300000, guid: d7fa3107411cc82439c4dc118ec38227, type: 3}
+  - nome: confronto/lado_esquerdo
+    sprite: {fileID: 21300000, guid: d8fab1d573634d2428a3bafb23d13710, type: 3}
+  - nome: confronto/nivel_desligado
+    sprite: {fileID: 21300000, guid: ac5b26f904d38764781014e45c9d6f40, type: 3}
+  - nome: confronto/nivel_ligado
+    sprite: {fileID: 21300000, guid: 2650d480443671d469dcd4b31250afe1, type: 3}
+  - nome: confronto/onda_choque
+    sprite: {fileID: 21300000, guid: 7207df1c906d1874995e195dfab5fe9f, type: 3}
+  - nome: confronto/papel
+    sprite: {fileID: 21300000, guid: 19d3bc789a11e2f4ca0e0d9c9a909be2, type: 3}
+  - nome: confronto/papel_baixo
+    sprite: {fileID: 21300000, guid: 9d85f6a55ee3bd74f9e11ad2e531b06a, type: 3}
+  - nome: confronto/papel_cima
+    sprite: {fileID: 21300000, guid: 1571a35115c30bb428294f742268616a, type: 3}
+  - nome: confronto/papel_dobrando
+    sprite: {fileID: 21300000, guid: b3d27761fea26bf4c9ba9d8ad80df3f6, type: 3}
+  - nome: confronto/papel_embrulho
+    sprite: {fileID: 21300000, guid: 353a0101cd9ccaa46aa7a1c88fa35f7a, type: 3}
+  - nome: confronto/pedra
+    sprite: {fileID: 21300000, guid: 9cd250377c55d2d4f96aaa7c3e4116e5, type: 3}
+  - nome: confronto/poeira
+    sprite: {fileID: 21300000, guid: 703d42b7282a76d42809a6811abd6808, type: 3}
+  - nome: confronto/raios_vitoria
+    sprite: {fileID: 21300000, guid: 2211b7f90732498479cb7e87fa75e127, type: 3}
+  - nome: confronto/raio_central
+    sprite: {fileID: 21300000, guid: 1e2bc7cec4003364886d12723171913d, type: 3}
+  - nome: confronto/tesoura_a
+    sprite: {fileID: 21300000, guid: 62281398fc2a3dd4e9fe4652dba87f4c, type: 3}
+  - nome: confronto/tesoura_b
+    sprite: {fileID: 21300000, guid: 102961628873177459e8595bc237ac81, type: 3}
+  - nome: confronto/tesoura_parte_1
+    sprite: {fileID: 21300000, guid: f573663a8a1530a49a0b3c600df6d8a0, type: 3}
+  - nome: confronto/tesoura_parte_2
+    sprite: {fileID: 21300000, guid: b80161d8d4e419a46ae4b4abe3cc20ba, type: 3}
+  - nome: confronto/tesoura_parte_3
+    sprite: {fileID: 21300000, guid: 8590037ee7e3f6546af1dba27fb75075, type: 3}
+  - nome: confronto/tesoura_parte_4
+    sprite: {fileID: 21300000, guid: f87d3b3520847d24f8303a349cdbb512, type: 3}
+  - nome: confronto/vs
+    sprite: {fileID: 21300000, guid: d2bbb17591e3d694b838a4963d9d583d, type: 3}
+  - nome: confronto/icones/bot
+    sprite: {fileID: 21300000, guid: 76b894b9094e35c44a9603aba6748c1a, type: 3}
+  - nome: confronto/icones/dado
+    sprite: {fileID: 21300000, guid: 072c544235a057248bf59c17655a57ab, type: 3}
+  - nome: confronto/icones/primeiro
+    sprite: {fileID: 21300000, guid: 530997ca61f26064590421f6463aabba, type: 3}
+  - nome: confronto/icones/regras
+    sprite: {fileID: 21300000, guid: f4c1b25d8bae0564a8ddb9b35a7c9de0, type: 3}
+  - nome: confronto/icones/relogio
+    sprite: {fileID: 21300000, guid: b7dbef18355f1a74eabe877a8a44224e, type: 3}
+  - nome: confronto/icones/segundo
+    sprite: {fileID: 21300000, guid: 7723ab57a6e09f543969c76d2ee7a9ad, type: 3}
+  - nome: confronto/icones/trocar
+    sprite: {fileID: 21300000, guid: e213a631aabda464bb99dd0d877283f9, type: 3}
+  - nome: confronto/icones/trofeu
+    sprite: {fileID: 21300000, guid: a8e45cb404050dd48b02c892269a424e, type: 3}
+  - nome: confronto/icones/vida
+    sprite: {fileID: 21300000, guid: 81ded24a8b4305d4599a4d3503de168a, type: 3}
+  - nome: mini/albaz
+    sprite: {fileID: 21300000, guid: 68a0abdee3e2959479547f366915613d, type: 3}
+  - nome: mini/altergeist
+    sprite: {fileID: 21300000, guid: 5ed2c841baa7e9545ba72cefd9e1a235, type: 3}
+  - nome: mini/apophis
+    sprite: {fileID: 21300000, guid: 19a1b4c3f92b09d429cf0b61e5721e62, type: 3}
+  - nome: mini/archfiend
+    sprite: {fileID: 21300000, guid: ca0d426b7ab2df34e94d08ff82b8d185, type: 3}
+  - nome: mini/ashtra
+    sprite: {fileID: 21300000, guid: d3f0400fc6db3de41a8db3f506c5e81d, type: 3}
+  - nome: mini/be2025
+    sprite: {fileID: 21300000, guid: 828980442a909d546848ac8cc3e3a049, type: 3}
+  - nome: mini/blue-eyes
+    sprite: {fileID: 21300000, guid: 1e0385433b8b704488c6f3a2a541e6d0, type: 3}
+  - nome: mini/blueeyesmaxdragon
+    sprite: {fileID: 21300000, guid: 49e633e0e1e4edd4f84640ee17bcb1a9, type: 3}
+  - nome: mini/brave
+    sprite: {fileID: 21300000, guid: 432a79132135d964a9c18b7de9b77234, type: 3}
+  - nome: mini/burn
+    sprite: {fileID: 21300000, guid: ea3ffdac8fecfa64887cde9d48a5022f, type: 3}
+  - nome: mini/busterblader
+    sprite: {fileID: 21300000, guid: 4706b333b03f6e44cb4e24b23f10ab36, type: 3}
+  - nome: mini/chainburn
+    sprite: {fileID: 21300000, guid: 6d63073c7995c424d833d28efbba4362, type: 3}
+  - nome: mini/chaos408
+    sprite: {fileID: 21300000, guid: d844320c49d8f98408a87a417578451f, type: 3}
+  - nome: mini/chaosritual
+    sprite: {fileID: 21300000, guid: 053caabcc46241f4b9f1959be7f21468, type: 3}
+  - nome: mini/darkmagician
+    sprite: {fileID: 21300000, guid: 5e222cc5697f19d40be025127ba9c989, type: 3}
+  - nome: mini/dinocarriagedynarmix
+    sprite: {fileID: 21300000, guid: 26de5be9da827954c88b68a8deab31d2, type: 3}
+  - nome: mini/dogmatika
+    sprite: {fileID: 21300000, guid: 10b6caf64fad0814ea93ac61b62473a3, type: 3}
+  - nome: mini/dragun
+    sprite: {fileID: 21300000, guid: 073a1c9e07982a74fb299a40898b43c5, type: 3}
+  - nome: mini/dragunity
+    sprite: {fileID: 21300000, guid: 7d5e689ffd5dd6347996c892d77b2551, type: 3}
+  - nome: mini/elfnote
+    sprite: {fileID: 21300000, guid: ca744b40f3c978c48b882b6e379ca1da, type: 3}
+  - nome: mini/enneacraft
+    sprite: {fileID: 21300000, guid: 7867f1d5a87dcbe4b8429517ef2345cb, type: 3}
+  - nome: mini/excutie
+    sprite: {fileID: 21300000, guid: 3c57a441b98af5c469e529b844bbcb73, type: 3}
+  - nome: mini/exosister
+    sprite: {fileID: 21300000, guid: 183b8eb77d37fc944a2a3cbc2231b3c0, type: 3}
+  - nome: mini/familiarpossessed
+    sprite: {fileID: 21300000, guid: bdc8736dbe859014e816b4c6ff6c33b5, type: 3}
+  - nome: mini/frog
+    sprite: {fileID: 21300000, guid: 919644cd27aa0d04a985fc24e29a0370, type: 3}
+  - nome: mini/grenmajuthunderboarder
+    sprite: {fileID: 21300000, guid: d73487d1f8024174db617591a0effd6f, type: 3}
+  - nome: mini/herobeat1103
+    sprite: {fileID: 21300000, guid: 26d6b0a31a8548e4889c51477f68df7e, type: 3}
+  - nome: mini/horus
+    sprite: {fileID: 21300000, guid: 0d7e87d54390f9847846f2955e9f1508, type: 3}
+  - nome: mini/jogador
+    sprite: {fileID: 21300000, guid: f8f69e03798013e4badd2bce2f7eb74f, type: 3}
+  - nome: mini/kashtira
+    sprite: {fileID: 21300000, guid: f948a5cdb7cc4ff458898d69680437a8, type: 3}
+  - nome: mini/labrynth
+    sprite: {fileID: 21300000, guid: f40182ce25c7abd4c876a4f847b6b61f, type: 3}
+  - nome: mini/level-viii
+    sprite: {fileID: 21300000, guid: ef3acd550147fad478c0bba38d9e6c45, type: 3}
+  - nome: mini/lightsworn
+    sprite: {fileID: 21300000, guid: b23ff1ff2b8a2614ab617d08d119729f, type: 3}
+  - nome: mini/lightswornshaddoldinosour
+    sprite: {fileID: 21300000, guid: 27c0a9adea837c94eb0415b414bebd20, type: 3}
+  - nome: mini/maliss
+    sprite: {fileID: 21300000, guid: 662bf6c46226e5644a5a868c77497f7d, type: 3}
+  - nome: mini/malissocg
+    sprite: {fileID: 21300000, guid: 8b7224fda0dda4f4c9d54627d553f932, type: 3}
+  - nome: mini/mathmech
+    sprite: {fileID: 21300000, guid: f4142d9ae31ab9a4abfb890c123992a9, type: 3}
+  - nome: mini/mituzi
+    sprite: {fileID: 21300000, guid: 5e7d5e2f6dca4fa45958fa7010259a9e, type: 3}
+  - nome: mini/mokeymokey
+    sprite: {fileID: 21300000, guid: a614d1e2288b24543962297ed9fac46e, type: 3}
+  - nome: mini/mokeymokeyking
+    sprite: {fileID: 21300000, guid: 67a76af0b289e5e4bbbec2319129f2f6, type: 3}
+  - nome: mini/monarch506
+    sprite: {fileID: 21300000, guid: 013508d4f9761e740944c35c1c4d62b8, type: 3}
+  - nome: mini/neko
+    sprite: {fileID: 21300000, guid: 6729936422b189148aa89f88fc13dcd7, type: 3}
+  - nome: mini/obsidianmagical
+    sprite: {fileID: 21300000, guid: 9646ef76240c9284ebe0a28fc1ce20d5, type: 3}
+  - nome: mini/oldschool
+    sprite: {fileID: 21300000, guid: f09846f3710b5ef418ce56f23202e6cb, type: 3}
+  - nome: mini/orcust
+    sprite: {fileID: 21300000, guid: cddfde24b75e86e4f8fbef964be79b6a, type: 3}
+  - nome: mini/phantasm
+    sprite: {fileID: 21300000, guid: b39b56c72313cc643b00fbd69cbc8423, type: 3}
+  - nome: mini/pumpking
+    sprite: {fileID: 21300000, guid: 865dff86c3c3af9448bd9b17241fcf93, type: 3}
+  - nome: mini/purewinds
+    sprite: {fileID: 21300000, guid: 6be0ccaef145a3b4e9cce431c2ed3d82, type: 3}
+  - nome: mini/qliphort
+    sprite: {fileID: 21300000, guid: 511a5f7cd9e47534b84367f26593db77, type: 3}
+  - nome: mini/radianttyphoon
+    sprite: {fileID: 21300000, guid: 463f028e22b432e43a6ba27934cdefcb, type: 3}
+  - nome: mini/rainbow
+    sprite: {fileID: 21300000, guid: 0a9cb21ca1a4412458deaa5c8affc9cf, type: 3}
+  - nome: mini/rank-v
+    sprite: {fileID: 21300000, guid: 19c449c935ebd5b4bb39267704c72d72, type: 3}
+  - nome: mini/rank8
+    sprite: {fileID: 21300000, guid: ab3fb9b4ab3d51d44b6049991affccfa, type: 3}
+  - nome: mini/ryzeal
+    sprite: {fileID: 21300000, guid: e2ee1e434143de44fb4a87d18f9caf24, type: 3}
+  - nome: mini/sacredbeast
+    sprite: {fileID: 21300000, guid: 9f60b759d2bb957458d6fe41bfc278a2, type: 3}
+  - nome: mini/saikyobattleflag
+    sprite: {fileID: 21300000, guid: 1b0f2f6b0b2a3344eadf2c02cf18018a, type: 3}
+  - nome: mini/salamangreat
+    sprite: {fileID: 21300000, guid: 064e05bff9365444fa5935d937fdf28f, type: 3}
+  - nome: mini/skystriker
+    sprite: {fileID: 21300000, guid: e7bab34e51941b7439f58813ad53f74b, type: 3}
+  - nome: mini/st1732
+    sprite: {fileID: 21300000, guid: 4066aa8565290bb409ce1ab424e47d01, type: 3}
+  - nome: mini/superheavysamurai
+    sprite: {fileID: 21300000, guid: 32e9dfe91e83d224abf878cf14ccd02f, type: 3}
+  - nome: mini/surpresa
+    sprite: {fileID: 21300000, guid: 7723a43fa366c5f4fac80e0b2d868c7b, type: 3}
+  - nome: mini/swordsoul
+    sprite: {fileID: 21300000, guid: 90a2d06c60de7f54a8899947ccb5b8b4, type: 3}
+  - nome: mini/tearlaments
+    sprite: {fileID: 21300000, guid: 7e4b70a75b0ea4042be568e5e8072ecc, type: 3}
+  - nome: mini/thecrimsonking
+    sprite: {fileID: 21300000, guid: 3be576119e952fa40b1b8ac62fc09b32, type: 3}
+  - nome: mini/thelegend
+    sprite: {fileID: 21300000, guid: f52772fc3a17ba74abfe3eb1823373e4, type: 3}
+  - nome: mini/thunderdragon
+    sprite: {fileID: 21300000, guid: dab8aaeb971365045a8cf972ce8bf3a4, type: 3}
+  - nome: mini/timethief
+    sprite: {fileID: 21300000, guid: 0099da3c2048b434ba8e3cfb9d77cc53, type: 3}
+  - nome: mini/toadally-awesome
+    sprite: {fileID: 21300000, guid: ca8d3cb5b8e355b48a8a64bef2213cb2, type: 3}
+  - nome: mini/trickstar
+    sprite: {fileID: 21300000, guid: 84889b8865c999e46a5129a9e31662d4, type: 3}
+  - nome: mini/voiceless
+    sprite: {fileID: 21300000, guid: fafb79a76bd69db40bdd8dfdf3c1dd95, type: 3}
+  - nome: mini/witchcraft
+    sprite: {fileID: 21300000, guid: f397feebfeac92a46ae58cf9f4eebc6b, type: 3}
+  - nome: mini/yosenju
+    sprite: {fileID: 21300000, guid: 82cd0d4afe2725d428b33ee784aee443, type: 3}
+  - nome: mini/yubel
+    sprite: {fileID: 21300000, guid: 7034ca1fcdcf9f240a80ede8c5f1b244, type: 3}
+  - nome: mini/zefra
+    sprite: {fileID: 21300000, guid: 896a97b5a5e98174cb8b2d7aecffa5ad, type: 3}
+  - nome: mini/zexal-weapons
+    sprite: {fileID: 21300000, guid: c654efcef0957ce4c8243b28ec80d377, type: 3}
+  - nome: mini/zoodiac
+    sprite: {fileID: 21300000, guid: debe60e996d82cd46b914e3ece118557, type: 3}
+  - nome: abertura/particula_papel
+    sprite: {fileID: 21300000, guid: 2fceeb001c63d264386ddceae7a412cb, type: 3}
+  - nome: abertura/particula_cristal
+    sprite: {fileID: 21300000, guid: fccb336f5996eb5459e58d1c674d43d2, type: 3}
+  - nome: abertura/particula_estrela
+    sprite: {fileID: 21300000, guid: 28e6592d9cbde3b4c8fc85b14130d644, type: 3}
+  - nome: verso_carta
+    sprite: {fileID: 21300000, guid: f8d3a083ae9bf9e4e83019e46690528c, type: 3}

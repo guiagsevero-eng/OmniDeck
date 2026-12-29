@@ -1,0 +1,433 @@
+{
+ "versao": 2,
+ "regra": {
+  "tipo": "fabricar e desmontar",
+  "descricao": "Cada carta tem raridade fixa, sem upgrade. Desmontar dá essência da raridade da carta. Fabricar gasta essência da mesma raridade.",
+  "trilhaAtiva": "curta",
+  "trilhas": [
+   "completa",
+   "curta"
+  ],
+  "fabricar": 30,
+  "desmontar": 10,
+  "valoresSaoSugestao": true
+ },
+ "raridades": [
+  {
+   "ordem": 1,
+   "id": "comum",
+   "nome": "Comum",
+   "nomeOriginal": "Common",
+   "faixa": "Bruta",
+   "escalaOficialTCG": true,
+   "trilhaCurta": true,
+   "icone": "01_comum.png",
+   "cobre": [
+    "Common",
+    "Normal",
+    "Short Print",
+    "Super Short Print",
+    "Normal Rare"
+   ]
+  },
+  {
+   "ordem": 2,
+   "id": "rara",
+   "nome": "Rara",
+   "nomeOriginal": "Rare",
+   "faixa": "Bruta",
+   "escalaOficialTCG": true,
+   "trilhaCurta": true,
+   "icone": "02_rara.png",
+   "cobre": [
+    "Rare"
+   ]
+  },
+  {
+   "ordem": 3,
+   "id": "paralela",
+   "nome": "Paralela",
+   "nomeOriginal": "Parallel Rare",
+   "faixa": "Bruta",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "03_paralela.png",
+   "cobre": [
+    "Normal Parallel Rare",
+    "Parallel Common",
+    "Super Parallel Rare",
+    "Ultra Parallel Rare",
+    "Secret Parallel Rare",
+    "Extra Secret Parallel Rare"
+   ]
+  },
+  {
+   "ordem": 4,
+   "id": "terminal",
+   "nome": "Terminal de Duelo",
+   "nomeOriginal": "Duel Terminal Parallel Rare",
+   "faixa": "Bruta",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "04_terminal.png",
+   "cobre": [
+    "Duel Terminal Normal Parallel Rare",
+    "Duel Terminal Rare Parallel Rare",
+    "Duel Terminal Super Parallel Rare",
+    "Duel Terminal Ultra Parallel Rare",
+    "Duel Terminal Secret Parallel Rare"
+   ]
+  },
+  {
+   "ordem": 5,
+   "id": "starfoil",
+   "nome": "Starfoil",
+   "nomeOriginal": "Starfoil Rare",
+   "faixa": "Bruta",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "05_starfoil.png",
+   "cobre": [
+    "Starfoil Rare"
+   ]
+  },
+  {
+   "ordem": 6,
+   "id": "mosaico",
+   "nome": "Mosaico",
+   "nomeOriginal": "Mosaic Rare",
+   "faixa": "Lapidada",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "06_mosaico.png",
+   "cobre": [
+    "Mosaic Rare"
+   ]
+  },
+  {
+   "ordem": 7,
+   "id": "shatterfoil",
+   "nome": "Shatterfoil",
+   "nomeOriginal": "Shatterfoil Rare",
+   "faixa": "Lapidada",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "07_shatterfoil.png",
+   "cobre": [
+    "Shatterfoil Rare"
+   ]
+  },
+  {
+   "ordem": 8,
+   "id": "super",
+   "nome": "Super Rara",
+   "nomeOriginal": "Super Rare",
+   "faixa": "Lapidada",
+   "escalaOficialTCG": true,
+   "trilhaCurta": true,
+   "icone": "08_super.png",
+   "cobre": [
+    "Super Rare"
+   ]
+  },
+  {
+   "ordem": 9,
+   "id": "corporacao",
+   "nome": "Corporação",
+   "nomeOriginal": "Kaiba Corporation Rare",
+   "faixa": "Lapidada",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "09_corporacao.png",
+   "cobre": [
+    "Kaiba Corporation Common",
+    "Kaiba Corporation Rare",
+    "Kaiba Corporation Super Rare",
+    "Kaiba Corporation Ultra Rare",
+    "Kaiba Corporation Secret Rare"
+   ]
+  },
+  {
+   "ordem": 10,
+   "id": "ultra",
+   "nome": "Ultra Rara",
+   "nomeOriginal": "Ultra Rare",
+   "faixa": "Lapidada",
+   "escalaOficialTCG": true,
+   "trilhaCurta": true,
+   "icone": "10_ultra.png",
+   "cobre": [
+    "Ultra Rare",
+    "Ultra Rare colorida (Special Blue, Red e Purple)"
+   ]
+  },
+  {
+   "ordem": 11,
+   "id": "milenar",
+   "nome": "Milenar",
+   "nomeOriginal": "Millennium Rare",
+   "faixa": "Nobre",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "11_milenar.png",
+   "cobre": [
+    "Millennium Rare",
+    "Millennium Super Rare",
+    "Millennium Ultra Rare",
+    "Millennium Secret Rare",
+    "Millennium Gold Rare"
+   ]
+  },
+  {
+   "ordem": 12,
+   "id": "faraonica",
+   "nome": "Faraônica",
+   "nomeOriginal": "Ultra Rare (Pharaoh's Rare)",
+   "faixa": "Nobre",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "12_faraonica.png",
+   "cobre": [
+    "Ultra Rare (Pharaoh's Rare)"
+   ]
+  },
+  {
+   "ordem": 13,
+   "id": "dourada",
+   "nome": "Dourada",
+   "nomeOriginal": "Gold Rare",
+   "faixa": "Nobre",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "13_dourada.png",
+   "cobre": [
+    "Gold Rare"
+   ]
+  },
+  {
+   "ordem": 14,
+   "id": "premium_gold",
+   "nome": "Ouro Premium",
+   "nomeOriginal": "Premium Gold Rare",
+   "faixa": "Nobre",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "14_premium_gold.png",
+   "cobre": [
+    "Premium Gold Rare"
+   ]
+  },
+  {
+   "ordem": 15,
+   "id": "ultimate",
+   "nome": "Ultimate",
+   "nomeOriginal": "Ultimate Rare",
+   "faixa": "Nobre",
+   "escalaOficialTCG": true,
+   "trilhaCurta": true,
+   "icone": "15_ultimate.png",
+   "cobre": [
+    "Ultimate Rare"
+   ]
+  },
+  {
+   "ordem": 16,
+   "id": "secreta",
+   "nome": "Secreta",
+   "nomeOriginal": "Secret Rare",
+   "faixa": "Secreta",
+   "escalaOficialTCG": true,
+   "trilhaCurta": true,
+   "icone": "16_secreta.png",
+   "cobre": [
+    "Secret Rare",
+    "Secret Rare colorida (Special Blue, Red e Purple)"
+   ]
+  },
+  {
+   "ordem": 17,
+   "id": "ultra_secreta",
+   "nome": "Ultra Secreta",
+   "nomeOriginal": "Ultra Secret Rare",
+   "faixa": "Secreta",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "17_ultra_secreta.png",
+   "cobre": [
+    "Ultra Secret Rare",
+    "Secret Ultra Rare"
+   ]
+  },
+  {
+   "ordem": 18,
+   "id": "extra_secreta",
+   "nome": "Extra Secreta",
+   "nomeOriginal": "Extra Secret Rare",
+   "faixa": "Secreta",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "18_extra_secreta.png",
+   "cobre": [
+    "Extra Secret Rare"
+   ]
+  },
+  {
+   "ordem": 19,
+   "id": "ouro_secreta",
+   "nome": "Ouro Secreta",
+   "nomeOriginal": "Gold Secret Rare",
+   "faixa": "Secreta",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "19_ouro_secreta.png",
+   "cobre": [
+    "Gold Secret Rare"
+   ]
+  },
+  {
+   "ordem": 20,
+   "id": "prismatica",
+   "nome": "Secreta Prismática",
+   "nomeOriginal": "Prismatic Secret Rare",
+   "faixa": "Secreta",
+   "escalaOficialTCG": true,
+   "trilhaCurta": true,
+   "icone": "20_prismatica.png",
+   "cobre": [
+    "Prismatic Secret Rare"
+   ]
+  },
+  {
+   "ordem": 21,
+   "id": "platina",
+   "nome": "Platina",
+   "nomeOriginal": "Platinum Rare",
+   "faixa": "Suprema",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "21_platina.png",
+   "cobre": [
+    "Platinum Rare"
+   ]
+  },
+  {
+   "ordem": 22,
+   "id": "platina_secreta",
+   "nome": "Secreta Platina",
+   "nomeOriginal": "Platinum Secret Rare",
+   "faixa": "Suprema",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "22_platina_secreta.png",
+   "cobre": [
+    "Platinum Secret Rare"
+   ]
+  },
+  {
+   "ordem": 23,
+   "id": "colecionador",
+   "nome": "Colecionador",
+   "nomeOriginal": "Collector's Rare",
+   "faixa": "Suprema",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "23_colecionador.png",
+   "cobre": [
+    "Collector's Rare"
+   ]
+  },
+  {
+   "ordem": 24,
+   "id": "quarter_century",
+   "nome": "Secreta Quarter Century",
+   "nomeOriginal": "Quarter Century Secret Rare",
+   "faixa": "Suprema",
+   "escalaOficialTCG": false,
+   "trilhaCurta": true,
+   "icone": "24_quarter_century.png",
+   "cobre": [
+    "Quarter Century Secret Rare",
+    "Quarter Century Secret Rare colorida"
+   ]
+  },
+  {
+   "ordem": 25,
+   "id": "fantasma",
+   "nome": "Fantasma",
+   "nomeOriginal": "Ghost Rare",
+   "faixa": "Suprema",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "25_fantasma.png",
+   "cobre": [
+    "Ghost Rare",
+    "Holographic Rare"
+   ]
+  },
+  {
+   "ordem": 26,
+   "id": "fantasma_dourada",
+   "nome": "Fantasma Dourada",
+   "nomeOriginal": "Ghost/Gold Rare",
+   "faixa": "Lendária",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "26_fantasma_dourada.png",
+   "cobre": [
+    "Ghost/Gold Rare"
+   ]
+  },
+  {
+   "ordem": 27,
+   "id": "secreta_20",
+   "nome": "Secreta 20 Anos",
+   "nomeOriginal": "20th Secret Rare",
+   "faixa": "Lendária",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "27_secreta_20.png",
+   "cobre": [
+    "20th Secret Rare"
+   ]
+  },
+  {
+   "ordem": 28,
+   "id": "starlight",
+   "nome": "Starlight",
+   "nomeOriginal": "Starlight Rare",
+   "faixa": "Lendária",
+   "escalaOficialTCG": false,
+   "trilhaCurta": true,
+   "icone": "28_starlight.png",
+   "cobre": [
+    "Starlight Rare"
+   ]
+  },
+  {
+   "ordem": 29,
+   "id": "secreta_10000",
+   "nome": "Secreta 10000",
+   "nomeOriginal": "10000 Secret Rare",
+   "faixa": "Lendária",
+   "escalaOficialTCG": false,
+   "trilhaCurta": false,
+   "icone": "29_secreta_10000.png",
+   "cobre": [
+    "10000 Secret Rare"
+   ]
+  },
+  {
+   "ordem": 30,
+   "id": "grand_master",
+   "nome": "Grand Master",
+   "nomeOriginal": "Grand Master Rare",
+   "faixa": "Lendária",
+   "escalaOficialTCG": false,
+   "trilhaCurta": true,
+   "icone": "30_grand_master.png",
+   "cobre": [
+    "Grand Master Rare"
+   ]
+  }
+ ]
+}

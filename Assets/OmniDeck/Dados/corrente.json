@@ -1,0 +1,60 @@
+{
+ "versao": 1,
+ "unidades": "px em 1920 x 1080, y para baixo, x e y são o centro da peça, tempos em ms",
+ "etiqueta": {
+  "largura": 330,
+  "altura": 74,
+  "distancia": 14,
+  "entrarMs": 160,
+  "ficarMs": 1300,
+  "sairMs": 180
+ },
+ "coluna": {
+  "x": 1520,
+  "y": 150,
+  "largura": 376,
+  "altura": 92,
+  "espaco": 12,
+  "comprimirAcimaDe": 6
+ },
+ "elo": {
+  "entrarMs": 200,
+  "intervaloMs": 260,
+  "resolverMs": 620,
+  "sairMs": 220
+ },
+ "suaVez": {
+  "alturaBase": 196,
+  "carta": [
+   58,
+   84
+  ],
+  "maximoCartas": 5
+ },
+ "aviso": {
+  "ficarMs": 800
+ },
+ "modos": [
+  {
+   "id": "sempre",
+   "nome": "Sempre perguntar",
+   "chainCondition": "All",
+   "texto": "Pergunta toda vez que você tiver uma carta que possa responder."
+  },
+  {
+   "id": "auto",
+   "nome": "Automático",
+   "chainCondition": "Smart",
+   "texto": "Pergunta só nos momentos indicados pelas suas cartas."
+  },
+  {
+   "id": "nunca",
+   "nome": "Não perguntar",
+   "chainCondition": "No",
+   "texto": "Passa sozinho. Efeitos obrigatórios ainda aparecem."
+  }
+ ],
+ "vigia": {
+  "limiteMs": 15000
+ }
+}

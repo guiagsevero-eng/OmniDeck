@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a37072e673830646a3be641f1117f57, type: 3}
+  m_Name: PecasCorrente
+  m_EditorClassIdentifier: Assembly-CSharp::OmniDeck.Decks.PecasEditor
+  layoutJson: {fileID: 4900000, guid: bd6cd2b191f622642a31d655e2236d87, type: 3}
+  economiaJson: {fileID: 4900000, guid: 18732d62e351c3b42b363ea2e822d0ad, type: 3}
+  aberturaJson: {fileID: 4900000, guid: a01b5b1ef8da94b43a2c76dd1d7d99e5, type: 3}
+  regular: {fileID: 11400000, guid: 94ce3846912ca6643a79f3e8bcc24ad3, type: 2}
+  semibold: {fileID: 11400000, guid: 2f4b400cf2b78bf48b55745ee78cbd2c, type: 2}
+  tema: {fileID: 0}
+  carta: {fileID: 2100000, guid: d1a1539bb5ee4d04e80f7d71b59d948d, type: 2}
+  cartaApagada: {fileID: 2100000, guid: 7f600136d40c77c46b60c0780b63a313, type: 2}
+  cartaPilha: {fileID: 2100000, guid: 76a732aded81ccf48bc59c52d3f0758b, type: 2}
+  soma: {fileID: 2100000, guid: ad8f9a4365b72c1458614d821453f145, type: 2}
+  somaPelicula: {fileID: 2100000, guid: 60ccaa0aedb48fa47ade0c124d4e1766, type: 2}
+  folhaPacote: {fileID: 0}
+  itens:
+  - nome: pecas/aba_desligada
+    sprite: {fileID: 21300000, guid: b18dd6d311da66d45bd6e24382071bf8, type: 3}
+  - nome: pecas/aba_hover
+    sprite: {fileID: 21300000, guid: 7e826a43521cc5946a0e01ca973f14a9, type: 3}
+  - nome: pecas/aba_ligada
+    sprite: {fileID: 21300000, guid: c9be0382a62fa5641a7c2dde20b808be, type: 3}
+  - nome: pecas/botao_desativado
+    sprite: {fileID: 21300000, guid: 841647074a145ec478e8a5d0197af6a2, type: 3}
+  - nome: pecas/botao_hover
+    sprite: {fileID: 21300000, guid: bc8558c982d39af4a8c066d343a19127, type: 3}
+  - nome: pecas/botao_normal
+    sprite: {fileID: 21300000, guid: 237915dfd057c8b42b6fcb16e4511357, type: 3}
+  - nome: pecas/botao_pressionado
+    sprite: {fileID: 21300000, guid: 7bf2965b2a5e38346a94e041ae3f006c, type: 3}
+  - nome: pecas/campo_foco
+    sprite: {fileID: 21300000, guid: 1bc9dcbb93014564d85a356aea111c10, type: 3}
+  - nome: pecas/campo_normal
+    sprite: {fileID: 21300000, guid: 55b0620041e176b498fba346a1f08a13, type: 3}
+  - nome: pecas/carta_hover
+    sprite: {fileID: 21300000, guid: fce678e5d263709469b331da8c6d4a78, type: 3}
+  - nome: pecas/carta_selecionada
+    sprite: {fileID: 21300000, guid: 0f1a1dedcde998b4bba5d384624e50ca, type: 3}
+  - nome: pecas/chip_desligado
+    sprite: {fileID: 21300000, guid: 7bc0d9ae416edba4cbca03968a738c55, type: 3}
+  - nome: pecas/chip_hover
+    sprite: {fileID: 21300000, guid: b36a251437fb08045812f06b0013f8db, type: 3}
+  - nome: pecas/chip_ligado
+    sprite: {fileID: 21300000, guid: e2a8f3b6e3735c04e9dc9d087e9891b3, type: 3}
+  - nome: pecas/dica
+    sprite: {fileID: 21300000, guid: bad4e888900704d48b3b5756d12e5be6, type: 3}
+  - nome: pecas/faixa_secao
+    sprite: {fileID: 21300000, guid: 15d059349ce63b74681f0b4305c004b9, type: 3}
+  - nome: pecas/painel
+    sprite: {fileID: 21300000, guid: 010e44ab5ceb46b4288cfb19b8a3481e, type: 3}
+  - nome: pecas/primario_desativado
+    sprite: {fileID: 21300000, guid: f17d3c81213d6e44ea2bbc0dcacb4814, type: 3}
+  - nome: pecas/primario_hover
+    sprite: {fileID: 21300000, guid: 5fcf7657fcfaa24479e235a83b86d0c1, type: 3}
+  - nome: pecas/primario_normal
+    sprite: {fileID: 21300000, guid: e1b697d97610b4d4b8e7713fd40dfb8a, type: 3}
+  - nome: pecas/primario_pressionado
+    sprite: {fileID: 21300000, guid: 262179a6c72f1d7428e339984ce86916, type: 3}
+  - nome: pecas/rolagem_botao
+    sprite: {fileID: 21300000, guid: 810cc7d1469418441a4212ed3597d004, type: 3}
+  - nome: pecas/rolagem_trilho
+    sprite: {fileID: 21300000, guid: df6007b6a933dda47ae3077676e190d8, type: 3}
+  - nome: pecas/vaga_carta
+    sprite: {fileID: 21300000, guid: 9422ed99fcbf50c4f90896b616e1401c, type: 3}
+  - nome: pecas/zona_aceita
+    sprite: {fileID: 21300000, guid: 9fd4026210aefa0479f17c8df3db48ed, type: 3}
+  - nome: pecas/zona_recusa
+    sprite: {fileID: 21300000, guid: 63724e57a9b932547908385037cfd77a, type: 3}
+  - nome: icones/voltar
+    sprite: {fileID: 21300000, guid: 477f992f02bd1644092380d61d246a5f, type: 3}
+  - nome: corrente/anuncio
+    sprite: {fileID: 21300000, guid: 09c9a72580a39ac4ca863b59510ac1fc, type: 3}
+  - nome: corrente/anuncio_resolvendo
+    sprite: {fileID: 21300000, guid: 6ba518944ebec2b418d27512b23ec142, type: 3}
+  - nome: corrente/elo_espera
+    sprite: {fileID: 21300000, guid: 3368f83c908a399488018a9656951ca8, type: 3}
+  - nome: corrente/elo_negado
+    sprite: {fileID: 21300000, guid: 369b35a78a7d2b74aa60b89387579df2, type: 3}
+  - nome: corrente/elo_resolvendo
+    sprite: {fileID: 21300000, guid: ab07b4322f5cbe34bbb9624b3a6dceee, type: 3}
+  - nome: corrente/ligacao
+    sprite: {fileID: 21300000, guid: 206dbbd237731ef4aa14c9d514663abe, type: 3}
+  - nome: corrente/icones/ativar
+    sprite: {fileID: 21300000, guid: 2bd8085ffef4fc040b40f4dbbe5eff06, type: 3}
+  - nome: corrente/icones/corrente
+    sprite: {fileID: 21300000, guid: dbae43f9c47900044a8f2c00af7390eb, type: 3}
+  - nome: corrente/icones/ficha
+    sprite: {fileID: 21300000, guid: 2e343ff9a3f2be14f82259baa531b089, type: 3}
+  - nome: corrente/icones/invocar
+    sprite: {fileID: 21300000, guid: 80aeeb186fe5a1349b422971b7964112, type: 3}
+  - nome: corrente/icones/invocar_especial
+    sprite: {fileID: 21300000, guid: 0ff5309d1a29db34794d089b408ed618, type: 3}
+  - nome: corrente/icones/modo_auto
+    sprite: {fileID: 21300000, guid: 8af00868645948c45a84699a283c2530, type: 3}
+  - nome: corrente/icones/modo_nunca
+    sprite: {fileID: 21300000, guid: 96124bd95aec11a4ca0f85bbe3a59cf0, type: 3}
+  - nome: corrente/icones/modo_sempre
+    sprite: {fileID: 21300000, guid: ccbb07e4ae36e4948a09bf4677483e34, type: 3}
+  - nome: corrente/icones/negado
+    sprite: {fileID: 21300000, guid: 5cb851121bba2d640a85128e27a740bd, type: 3}
+  - nome: corrente/icones/passar
+    sprite: {fileID: 21300000, guid: f16725cffaa5a3741afaf196e6fa7087, type: 3}

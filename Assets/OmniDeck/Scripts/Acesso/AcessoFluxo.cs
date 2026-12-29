@@ -1,0 +1,187 @@
+using System;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using DG.Tweening;
+using MDPro3;
+using OmniDeck.UI;
+using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+namespace OmniDeck.Acesso
+{
+    /// <summary>
+    /// Entrada do jogo: carregamento (internet, servidores, cartas, recursos), login e home.
+    /// Com sessao salva ou jogando offline, o login nao aparece. A home so e ativada no final.
+    /// </summary>
+    public class AcessoFluxo : MonoBehaviour
+    {
+        const float Troca = 0.25f, TempoMinimo = 1.2f;
+        // Aberturas diretas (deck, replay, duelo) e testes que comecam na home.
+        static readonly string[] SemLogin = { "-j", "-d", "-r", "-s", "-semlogin", "-testehome", "-testeeconomia" };
+
+        GameObject prefabCarregamento, prefabLogin;
+        readonly CancellationTokenSource fechar = new CancellationTokenSource();
+        EventSystem eventos;
+        bool ativada;
+
+        public static AcessoFluxo Atual { get; private set; }
+        public CarregamentoTela Carregamento { get; private set; }
+        public LoginTela Login { get; private set; }
+        public bool EmLogin { get; private set; }
+
+        public static void Iniciar(GameObject carregamento, GameObject login)
+        {
+            var raiz = new GameObject("Acesso");
+            DontDestroyOnLoad(raiz);
+            Atual = raiz.AddComponent<AcessoFluxo>();
+            Atual.prefabCarregamento = carregamento;
+            Atual.prefabLogin = login;
+            Application.wantsToQuit += Atual.AoFechar;
+        }
+
+        async void Start()
+        {
+            try { await RodarAsync(fechar.Token); }
+            catch (OperationCanceledException) { }
+            catch (Exception e) { Debug.LogException(e); }
+        }
+
+        void OnDestroy()
+        {
+            Application.wantsToQuit -= AoFechar;
+            fechar.Cancel();
+        }
+
+        // Com a cena da home parada na espera, o Unity nunca termina de fechar. Aqui ainda nao ha nada do jogo a gravar.
+        bool AoFechar()
+        {
+            if (!ativada && !Application.isEditor)
+                System.Diagnostics.Process.GetCurrentProcess().Kill();
+            return true;
+        }
+
+        async Task RodarAsync(CancellationToken ct)
+        {
+            eventos = new GameObject("Eventos", typeof(EventSystem)).GetComponent<EventSystem>();
+            eventos.transform.SetParent(transform);
+            eventos.gameObject.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
+            AcessoAutoTeste.IniciarSePedido(gameObject);
+
+            var inicio = Time.realtimeSinceStartup;
+            Carregamento = Criar<CarregamentoTela>(prefabCarregamento);
+            Carregamento.Mostrar(0f, string.Empty);
+            await Task.Yield(); // a tela aparece antes do trabalho pesado
+            await Task.Yield();
+            Program.PrepararRecursos();
+            await Addressables.InitializeAsync().Task;
+            var arte = Carregamento.GetComponentInChildren<ArteHome>(true);
+            arte.Carregar();
+
+            var direto = Environment.GetCommandLineArgs().Any(a => SemLogin.Contains(a.ToLowerInvariant()));
+            var sincronizar = new EtapaSincronizar(this);
+            var recursos = new EtapaRecursos(() => arte.Pronta);
+            var servico = new ServicoCarregamento();
+            foreach (var faixa in Carregamento.etapas)
+                servico.Adicionar(faixa.id switch
+                {
+                    "conectar" => new EtapaConectar(),
+                    "sincronizar" => sincronizar,
+                    "recursos" => recursos,
+                    _ => new EtapaFinalizar(() => PrepararLoginAsync(arte))
+                }, faixa.inicio, faixa.fim);
+            Carregamento.Acompanhar(servico, () => sincronizar.Mensagem);
+
+            FalhaCarregamento falha;
+            while ((falha = await servico.ExecutarAsync(ct)) != null)
+                if (await Carregamento.FalharAsync(falha.Message, servico.Etapa is IEtapaDeRede, ct) == "jogar_offline")
+                    servico.SemRede = true;
+            while (!Carregamento.Cheia || Time.realtimeSinceStartup - inicio < TempoMinimo)
+            {
+                ct.ThrowIfCancellationRequested();
+                await Task.Yield();
+            }
+
+            Component aberta = Carregamento;
+            if (!direto && !servico.SemRede && sincronizar.Sessao != SessaoSalva.Valida)
+            {
+                EmLogin = true;
+                Login.gameObject.SetActive(true);
+                await Task.WhenAll(TrocarAsync(Login, 1f), Login.Aparecer());
+                Destroy(Carregamento.gameObject);
+                aberta = Login;
+                await Login.EsperarAsync(Contas.Atual, sincronizar.Sessao == SessaoSalva.Expirada ? Contas.Atual.Usuario : null, ct);
+                EmLogin = false;
+            }
+            else
+                Destroy(Login.gameObject);
+            Debug.Log($"[Acesso] entrando: conta {(Contas.Atual.Conectado ? "conectada" : "offline")}, {Time.realtimeSinceStartup - inicio:0.0} s desde a abertura");
+
+            // Esta tela fica por cima ate a home estar desenhada.
+            DestroyImmediate(eventos.gameObject);
+            var ativar = recursos.Ativar();
+            while (!ativar.isDone)
+                await Task.Yield();
+            ativada = true;
+            var limite = Time.realtimeSinceStartup + 8f;
+            while (Time.realtimeSinceStartup < limite && (Program.instance == null || Program.instance.menu == null || Program.instance.menu.Home == null || !Program.instance.menu.Home.Arte.Pronta))
+                await Task.Yield();
+            var (comPerfil, motivo) = direto ? (true, null) : await Perfil.PerfilDoJogador.EntrarAsync(ct);
+            await TrocarAsync(aberta, 0f);
+            Destroy(gameObject);
+            Program.instance.UnloadUnusedAssets();
+            if (direto)
+                return;
+            if (comPerfil)
+            {
+                Program.instance.menu.Home.Jogador.Atualizar();
+                AbrirPresente();
+            }
+            else
+                Program.instance.perfil.Abrir(motivo, AbrirPresente);
+        }
+
+        // O presente do dia se apresenta sozinho ao entrar, depois do perfil.
+        static void AbrirPresente()
+        {
+            if (!Economia.Recompensas.Pronta || !Program.instance.menu.showing)
+                return;
+            Program.instance.missoes.IrPara(Economia.TelaMissoes.AbaLogin);
+            Program.instance.ShiftToServant(Program.instance.missoes);
+        }
+
+        async Task PrepararLoginAsync(ArteHome arte)
+        {
+            if (Login != null)
+                return;
+            Login = Criar<LoginTela>(prefabLogin);
+            Login.GetComponentInChildren<ArteHome>(true).Copiar(arte);
+            Login.GetComponent<CanvasGroup>().alpha = 0f;
+            Login.gameObject.SetActive(false);
+            await Task.Yield();
+        }
+
+        T Criar<T>(GameObject prefab) where T : Component
+        {
+            var copia = Instantiate(prefab, transform);
+            var canvas = copia.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 1000 + transform.childCount;
+            if (!copia.TryGetComponent<CanvasGroup>(out _))
+                copia.AddComponent<CanvasGroup>();
+            return copia.GetComponent<T>();
+        }
+
+        static async Task TrocarAsync(Component tela, float alfa)
+        {
+            var grupo = tela.GetComponent<CanvasGroup>();
+            var pronto = false;
+            grupo.DOFade(alfa, Troca).SetUpdate(true).OnComplete(() => pronto = true);
+            while (!pronto)
+                await Task.Yield();
+        }
+    }
+}

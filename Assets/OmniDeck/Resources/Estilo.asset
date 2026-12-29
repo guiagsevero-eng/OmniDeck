@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a92cac88b3170db4ba8212677e4a9291, type: 3}
+  m_Name: Estilo
+  m_EditorClassIdentifier: Assembly-CSharp::OmniDeck.UI.EstiloOmni
+  titulo: {fileID: 11400000, guid: 19ffbfaea6d88ab4db2ac1b474742b72, type: 2}
+  forte: {fileID: 11400000, guid: 2f4b400cf2b78bf48b55745ee78cbd2c, type: 2}
+  texto: {fileID: 11400000, guid: 94ce3846912ca6643a79f3e8bcc24ad3, type: 2}
+  simbolo: {fileID: 21300000, guid: 3d5b1ab91a17382479846c6857d8e480, type: 3}
+  cartas: {fileID: 21300000, guid: 3051f48b528d89140852ad54ad65e707, type: 3}
+  seta: {fileID: 21300000, guid: 6c1e8d80b29138c4b90e250798a63be0, type: 3}

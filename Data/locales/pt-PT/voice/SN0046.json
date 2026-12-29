@@ -1,0 +1,2726 @@
+{
+  "_GRP_": "SN0046",
+  "_LNG_": "pt-BR",
+  "info": {
+    "V0046_02_00_00_0": {
+      "face": 9,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Duelo!"
+    },
+    "V0046_03_00_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Você está tão ferrado!"
+    },
+    "V0046_03_00_00_1": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Minha vez!"
+    },
+    "V0046_03_00_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Eu tenho uma vantagem enorme!"
+    },
+    "V0046_03_00_01_1": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "É minha vez!"
+    },
+    "V0046_03_00_02_0": {
+      "face": 9,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Aí vou eu!"
+    },
+    "V0046_03_00_02_1": {
+      "face": 9,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "É minha vez!"
+    },
+    "V0046_03_00_03_0": {
+      "face": 9,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Certo!"
+    },
+    "V0046_03_00_03_1": {
+      "face": 9,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Minha vez!"
+    },
+    "V0046_03_00_04_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Não era para ser assim..."
+    },
+    "V0046_03_00_04_1": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "É minha vez!"
+    },
+    "V0046_03_00_05_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Não pode ser..."
+    },
+    "V0046_03_00_05_1": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Minha vez!"
+    },
+    "V0046_04_00_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Hehe! Compro!"
+    },
+    "V0046_04_00_01_0": {
+      "face": 9,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Compro!"
+    },
+    "V0046_04_00_02_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Compro!"
+    },
+    "V0046_05_00_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Aqui é que dou a volta por cima!"
+    },
+    "V0046_05_00_00_1": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Compro!"
+    },
+    "V0046_06_01_00_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Você acha mesmo que isso vai funcionar?"
+    },
+    "V0046_06_01_01_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Essa é minha chance!"
+    },
+    "V0046_06_01_02_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Você não pode fugir de mim!"
+    },
+    "V0046_06_01_03_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Até parece!"
+    },
+    "V0046_07_00_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Da minha mão..."
+    },
+    "V0046_07_01_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Eu ativo uma magia!"
+    },
+    "V0046_07_02_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Eu ativo uma magia rápida!"
+    },
+    "V0046_07_03_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Eu ativo uma magia contínua!"
+    },
+    "V0046_07_04_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Eu ativo uma magia de equipamento!"
+    },
+    "V0046_07_05_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Eu ativo uma magia de ritual!"
+    },
+    "V0046_07_06_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Minha armadilha é ativada!"
+    },
+    "V0046_07_07_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Minha armadilha contínua é ativada!"
+    },
+    "V0046_07_08_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Minha armadilha de resposta é ativada!"
+    },
+    "V0046_07_09_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Viro meu card com face para baixo!"
+    },
+    "V0046_07_09_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Jogo meu card com face para baixo!"
+    },
+    "V0046_07_10_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo meu efeito de monstro!"
+    },
+    "V0046_07_11_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo uma magia de campo!"
+    },
+    "V0046_07_12_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo um efeito!"
+    },
+    "V0046_07_13_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Coloco a Escala de Pêndulo!"
+    },
+    "V0046_08_00_00_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4986
+      ],
+      "duelist": [],
+      "text": "Eu ativo meu card de armadilha!\nPresente da Elfa Mística!"
+    },
+    "V0046_08_00_01_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4683
+      ],
+      "duelist": [],
+      "text": "Está na hora de servir o seu almoço!"
+    },
+    "V0046_08_00_01_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo minha magia de ritual, Receita do Hambúrguer!"
+    },
+    "V0046_08_00_02_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        6860
+      ],
+      "duelist": [],
+      "text": "Hahaha!\nVocê caiu nessa, palerma!"
+    },
+    "V0046_08_00_02_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo minha armadilha!\nExplosão Troiana!"
+    },
+    "V0046_08_00_03_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4810
+      ],
+      "duelist": [],
+      "text": "Seto me deu esse card para acabar com você!"
+    },
+    "V0046_08_00_03_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Eu ativo o card de magia, A Flauta para Invocação de Dragões!"
+    },
+    "V0046_08_00_04_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        6995
+      ],
+      "duelist": [],
+      "text": "Você não vai gostar disso!"
+    },
+    "V0046_08_00_04_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo meu card de magia, Leis Antigas!"
+    },
+    "V0046_08_00_05_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4804
+      ],
+      "duelist": [],
+      "text": "Meu irmão mais velho me ensinou esse truque!"
+    },
+    "V0046_08_00_05_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "O card de armadilha, Negativação de Ataque!"
+    },
+    "V0046_09_00_00_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        6298
+      ],
+      "duelist": [],
+      "text": "O efeito de Kaibaman é ativado!"
+    },
+    "V0046_09_00_00_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Kaibaman pode invocar Dragão Branco de Olhos Azuis da minha mão!"
+    },
+    "V0046_09_00_01_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        6121
+      ],
+      "duelist": [],
+      "text": "O efeito de O Cavalo de Troia é ativado!"
+    },
+    "V0046_09_00_02_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4747
+      ],
+      "duelist": [],
+      "text": "O efeito de Senhor dos Dragões é ativado!"
+    },
+    "V0046_10_00_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Vai ser perfeito!"
+    },
+    "V0046_10_00_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Vou usar esse card!"
+    },
+    "V0046_10_00_02_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Este monstro vai te causar um ataque do coração!"
+    },
+    "V0046_10_00_03_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Velocidade total!"
+    },
+    "V0046_11_00_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invoco um monstro em posição de ataque!"
+    },
+    "V0046_11_01_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invoco um monstro em posição de defesa!"
+    },
+    "V0046_11_02_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço Invocação-Especial de um monstro!"
+    },
+    "V0046_11_03_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ofereço um monstro como tributo!"
+    },
+    "V0046_11_04_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço Invocação-Tributo de um monstro!"
+    },
+    "V0046_11_05_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço Invocação-Fusão de um monstro!"
+    },
+    "V0046_11_06_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço Invocação-Ritual de um monstro!"
+    },
+    "V0046_11_07_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço Invocação-Sincro de um monstro!"
+    },
+    "V0046_11_08_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço Invocação-Xyz de um monstro!"
+    },
+    "V0046_11_09_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço Invocação-Pêndulo de um monstro!"
+    },
+    "V0046_11_10_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço Invocação-Link de um monstro!"
+    },
+    "V0046_13_00_00_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4082
+      ],
+      "duelist": [],
+      "text": "Esse monstro é mal comportado!"
+    },
+    "V0046_13_00_00_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Krokodilus!"
+    },
+    "V0046_13_00_01_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 1,
+      "card": [
+        4008
+      ],
+      "duelist": [],
+      "text": "Vamos, Princesa Adena!"
+    },
+    "V0046_13_00_01_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Ou devo dizer, Elfa Mística!"
+    },
+    "V0046_13_00_02_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4388
+      ],
+      "duelist": [],
+      "text": "Os machados deste monstro são afiadíssimos!"
+    },
+    "V0046_13_00_02_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Kaiser Violento!"
+    },
+    "V0046_13_00_03_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4081
+      ],
+      "duelist": [],
+      "text": "Esse monstro vai transformar você em pó!"
+    },
+    "V0046_13_00_03_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Planta Devoradora de Homens!"
+    },
+    "V0046_13_00_04_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 2,
+      "card": [
+        4708
+      ],
+      "duelist": [],
+      "text": "Aqui tem um monstro para o lanche! Ou melhor dizendo, um monstro que vai lanchar você!"
+    },
+    "V0046_13_00_04_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 2,
+      "card": [],
+      "duelist": [],
+      "text": "Hambúrguer Esfomeado!"
+    },
+    "V0046_13_00_05_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 2,
+      "card": [
+        4007
+      ],
+      "duelist": [],
+      "text": "Não é qualquer um que pode usar o melhor card do meu irmão mais velho!"
+    },
+    "V0046_13_00_05_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 2,
+      "card": [],
+      "duelist": [],
+      "text": "Dragão Branco de Olhos Azuis!"
+    },
+    "V0046_13_00_06_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 2,
+      "card": [
+        6298
+      ],
+      "duelist": [],
+      "text": "Aí vem o super-herói mais maneiro de todos os tempos!"
+    },
+    "V0046_13_00_06_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 2,
+      "card": [],
+      "duelist": [],
+      "text": "Kaibaman!"
+    },
+    "V0046_13_00_07_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4410
+      ],
+      "duelist": [],
+      "text": "Tente a sorte!\nTatsunootoshigo!"
+    },
+    "V0046_13_00_08_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        6121
+      ],
+      "duelist": [],
+      "text": "Eu jogo este!\n!O Cavalo de Troia!"
+    },
+    "V0046_13_00_09_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 1,
+      "card": [
+        4544
+      ],
+      "duelist": [],
+      "text": "Se você quiser atravessar um deserto, é deste pássaro que você precisa!"
+    },
+    "V0046_13_00_09_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Niwatori!"
+    },
+    "V0046_13_00_10_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 1,
+      "card": [
+        4747
+      ],
+      "duelist": [],
+      "text": "Seto está sempre com esse monstro pronto para ajudar seus dragões!"
+    },
+    "V0046_13_00_10_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Senhor dos Dragões!"
+    },
+    "V0046_13_00_12_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        9863
+      ],
+      "duelist": [],
+      "text": "Aposto que você nunca viu esse dragão antes!"
+    },
+    "V0046_13_00_12_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Dragão de Alexandrita!"
+    },
+    "V0046_13_00_13_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5349
+      ],
+      "duelist": [],
+      "text": "Esse monstro vai te deixar sem forças!"
+    },
+    "V0046_13_00_13_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Dragão do Brilho nº 2!"
+    },
+    "V0046_13_00_14_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5644
+      ],
+      "duelist": [],
+      "text": "Esse monstro tem mais do que alguns pontos de ataque!"
+    },
+    "V0046_13_00_14_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Dragão do Brilho!"
+    },
+    "V0046_13_00_15_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4743
+      ],
+      "duelist": [],
+      "text": "Não deixe que as escamas dele te ceguem!"
+    },
+    "V0046_13_00_15_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Hyozanryu!"
+    },
+    "V0046_13_00_16_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        10732
+      ],
+      "duelist": [],
+      "text": "Hehehe...\nEu sei que você não vai gostar disso!"
+    },
+    "V0046_13_00_16_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Dragão Labradorite!"
+    },
+    "V0046_14_00_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Vamos batalhar!"
+    },
+    "V0046_14_00_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Hora de batalhar!"
+    },
+    "V0046_15_00_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Você não vai fugir de mim!"
+    },
+    "V0046_15_00_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Vai!\nAcabe com eles!"
+    },
+    "V0046_15_00_02_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Esmague-os!"
+    },
+    "V0046_17_00_00_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Meu monstro ataca!"
+    },
+    "V0046_17_00_01_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ataco com meu monstro!"
+    },
+    "V0046_17_00_02_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Atacar!"
+    },
+    "V0046_16_00_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Hahahahaha!"
+    },
+    "V0046_16_00_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Fim de jogo!"
+    },
+    "V0046_18_00_00_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Meu monstro ataca você diretamente!"
+    },
+    "V0046_18_00_01_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Eu ataco você diretamente!"
+    },
+    "V0046_19_00_00_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4082
+      ],
+      "duelist": [],
+      "text": "Krokodilus! Atacar!"
+    },
+    "V0046_19_00_01_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4008
+      ],
+      "duelist": [],
+      "text": "Meu Elfa Mística ataca!"
+    },
+    "V0046_19_00_02_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4388
+      ],
+      "duelist": [],
+      "text": "Kaiser Violento!"
+    },
+    "V0046_19_00_02_1": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Corte de antebraço!"
+    },
+    "V0046_19_00_03_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4081
+      ],
+      "duelist": [],
+      "text": "Meu Planta Devoradora de Homens vai devorar você!"
+    },
+    "V0046_19_00_03_1": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Deixe-os em pedacinhos!"
+    },
+    "V0046_19_00_04_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4708
+      ],
+      "duelist": [],
+      "text": "Não é estranho quando a comida devora você e não o contrário?"
+    },
+    "V0046_19_00_04_1": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Hambúrguer Esfomeado! Atacar!"
+    },
+    "V0046_19_00_05_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4007
+      ],
+      "duelist": [],
+      "text": "Vai, Dragão Branco de Olhos Azuis!"
+    },
+    "V0046_19_00_05_1": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Relâmpagos!"
+    },
+    "V0046_19_00_06_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        6298
+      ],
+      "duelist": [],
+      "text": "O herói sempre vence no final!"
+    },
+    "V0046_19_00_06_1": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Kaibaman!\nAcabe com o vilão!"
+    },
+    "V0046_19_00_07_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4410
+      ],
+      "duelist": [],
+      "text": "Ataque, Tatsunootoshigo!"
+    },
+    "V0046_19_00_08_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        6121
+      ],
+      "duelist": [],
+      "text": "O Cavalo de Troia!\nPise neles!"
+    },
+    "V0046_19_00_09_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4544
+      ],
+      "duelist": [],
+      "text": "Niwatori!"
+    },
+    "V0046_19_00_09_1": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Engula-os por inteiro!"
+    },
+    "V0046_19_00_10_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4747
+      ],
+      "duelist": [],
+      "text": "Senhor dos Dragões ataca!"
+    },
+    "V0046_19_00_12_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        9863
+      ],
+      "duelist": [],
+      "text": "Dragão de Alexandrita!\nMergulhe e ataque!"
+    },
+    "V0046_19_00_13_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5349
+      ],
+      "duelist": [],
+      "text": "Dragão do Brilho nº 2!"
+    },
+    "V0046_19_00_13_1": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Esmeralda da Chama, atacar!"
+    },
+    "V0046_19_00_14_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5644
+      ],
+      "duelist": [],
+      "text": "Dragão do Brilho ataca!"
+    },
+    "V0046_19_00_14_1": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Sopro de fogo!"
+    },
+    "V0046_19_00_15_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4743
+      ],
+      "duelist": [],
+      "text": "Hyozanryu! Atacar!"
+    },
+    "V0046_19_00_15_1": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Diamante devastador!"
+    },
+    "V0046_19_00_16_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        10732
+      ],
+      "duelist": [],
+      "text": "Dragão Labradorite! Atacar!"
+    },
+    "V0046_20_00_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Baixo um card!"
+    },
+    "V0046_20_00_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Estou baixando um card!"
+    },
+    "V0046_20_01_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Baixo um monstro!"
+    },
+    "V0046_20_01_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Estou baixando um monstro!"
+    },
+    "V0046_21_00_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Esse duelo está praticamente terminado!\nTermino meu turno!"
+    },
+    "V0046_21_00_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ha ha ha!\nEstou terminando meu turno!"
+    },
+    "V0046_21_00_02_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Por que isso está acontecendo...?\nTermino meu turno!"
+    },
+    "V0046_28_00_06_0": {
+      "face": 8,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        2,
+        301,
+        42
+      ],
+      "text": "Deixei você orgulhoso, Seto?"
+    },
+    "V0046_29_00_06_0": {
+      "face": 8,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        2,
+        301,
+        42
+      ],
+      "text": "Eu sabia que nunca o venceria, irmão!"
+    },
+    "V0046_30_00_02_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Do que adianta ter um cérebro se você não o usa para raciocinar?"
+    },
+    "V0046_31_00_00_0": {
+      "face": 4,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "O quê?!"
+    },
+    "V0046_31_00_01_0": {
+      "face": 4,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "De jeito nenhum!"
+    },
+    "V0046_33_00_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Aqui vai!"
+    },
+    "V0046_33_00_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Sorte é uma habilidade também!"
+    },
+    "V0046_33_00_02_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Vou vencer você e pronto!"
+    },
+    "V0046_34_00_00_0": {
+      "face": 4,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Era isso o que você estava planejando o tempo todo..."
+    },
+    "V0046_34_00_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Que lerdeza!"
+    },
+    "V0046_34_00_06_0": {
+      "face": 5,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ahhhh!\nSeto, que tal uma ajuda?"
+    },
+    "V0046_34_00_08_0": {
+      "face": 5,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Eu não posso continuar a contar com Seto. Tenho que me virar sozinho."
+    },
+    "V0046_32_00_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Yu-Gi-Oh! Duel Links"
+    },
+    "V0046_32_00_01_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Yu-Gi-Oh! Duel Links!"
+    },
+    "V0046_22_00_00_0": {
+      "face": 4,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ufa..."
+    },
+    "V0046_22_00_01_0": {
+      "face": 4,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ahh..."
+    },
+    "V0046_22_00_02_0": {
+      "face": 4,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ai!"
+    },
+    "V0046_26_00_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Isso ainda não acabou!"
+    },
+    "V0046_26_00_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Isso não foi nada!"
+    },
+    "V0046_26_00_02_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Por que você precisa ser tão cruel?"
+    },
+    "V0046_25_00_00_0": {
+      "face": 4,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Uhh!"
+    },
+    "V0046_25_00_01_0": {
+      "face": 4,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ahhhh!"
+    },
+    "V0046_25_00_02_0": {
+      "face": 4,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Uaaa!"
+    },
+    "V0046_27_00_00_0": {
+      "face": 5,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Você está de zoação com a minha cara!"
+    },
+    "V0046_27_00_01_0": {
+      "face": 5,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ai, não..."
+    },
+    "V0046_27_00_02_0": {
+      "face": 5,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Acabou para mim..."
+    },
+    "V0046_24_00_00_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Arghhhh..."
+    },
+    "V0046_23_00_00_0": {
+      "face": 4,
+      "frame": 1,
+      "cutin": 3,
+      "card": [],
+      "duelist": [],
+      "text": "Ahhhhhhhh!"
+    },
+    "V0046_36_00_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Hehe!\nVocê pode limpar o resto desse duelo!"
+    },
+    "V0046_36_00_01_0": {
+      "face": 9,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Não baixe a guarda! Nem mesmo por um segundo!"
+    },
+    "V0046_36_00_02_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Você tem que derrotá-los por mim! Por favor!"
+    },
+    "V0046_36_00_03_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        1,
+        331,
+        6,
+        303,
+        41,
+        57
+      ],
+      "text": "Yugi!\nEstou contando com você!"
+    },
+    "V0046_36_00_04_0": {
+      "face": 9,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        1,
+        331,
+        6,
+        303,
+        41,
+        57
+      ],
+      "text": "Yugi!\nCuidado!"
+    },
+    "V0046_36_00_05_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        1,
+        331,
+        6,
+        303,
+        41,
+        57
+      ],
+      "text": "Yugi!\nSe você não pode derrotá-los, quem pode?"
+    },
+    "V0046_36_00_06_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        2,
+        301,
+        42
+      ],
+      "text": "Hee hee!\nO turno de Seto será o seu último!"
+    },
+    "V0046_36_00_07_0": {
+      "face": 9,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        2,
+        301,
+        42
+      ],
+      "text": "Sei que sempre posso contar com você, irmão!"
+    },
+    "V0046_36_00_08_0": {
+      "face": 5,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        2,
+        301,
+        42
+      ],
+      "text": "Ergh...\nLamento, Seto..."
+    },
+    "V0046_01_00_08_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        9148
+      ],
+      "text": "Big Five!\nPagarão por trair meu irmão!"
+    },
+    "V0046_07_14_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo um Efeito de Pêndulo!"
+    },
+    "V0046_07_15_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Estou ativando uma Magia de Ritual!"
+    },
+    "V0046_11_04_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Tributo!"
+    },
+    "V0046_11_05_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Fusão!"
+    },
+    "V0046_11_06_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Ritual!"
+    },
+    "V0046_11_07_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Sincro!"
+    },
+    "V0046_11_08_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Xyz!"
+    },
+    "V0046_11_09_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Pêndulo!"
+    },
+    "V0046_11_10_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Link!"
+    },
+    "V0046_11_11_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Invocação Máxima de um monstro!"
+    },
+    "V0046_11_11_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação Máxima!"
+    },
+    "V0046_11_12_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Invocação-Fusão de um monstro!"
+    },
+    "V0046_11_12_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Fusão!"
+    },
+    "V0046_11_13_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Fusão de Contato de um monstro!"
+    },
+    "V0046_11_13_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Fusão de Contato!"
+    },
+    "V0046_11_14_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Invocação-Ritual de um monstro!"
+    },
+    "V0046_11_14_01_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Ritual!"
+    },
+    "V0046_21_00_03_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Levante a bandeira branca.\nVocê não vai me vencer."
+    },
+    "V0046_21_00_03_1": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Termino meu turno!"
+    },
+    "V0046_21_00_04_0": {
+      "face": 9,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Isso encerra meu turno!"
+    },
+    "V0046_21_00_05_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "O que eu devo fazer..."
+    },
+    "V0046_21_00_05_1": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Termino meu turno!"
+    },
+    "V0046_28_00_09_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        9148,
+        9149
+      ],
+      "text": "Ainda bem que não sou você!\nPorque vocês não passam de um bando de perdedores!"
+    },
+    "V0046_36_00_09_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        48
+      ],
+      "text": "É com você, Noah!"
+    },
+    "V0046_36_00_10_0": {
+      "face": 9,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        48
+      ],
+      "text": "É seu turno, Noah!"
+    },
+    "V0046_36_00_11_0": {
+      "face": 5,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        48
+      ],
+      "text": "O que vai fazer, Noah?"
+    },
+    "V0046_08_00_06_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        10121
+      ],
+      "duelist": [],
+      "text": "Estou ativando meu Card de Magia!\nDraconexão!"
+    },
+    "V0046_08_00_07_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        10561
+      ],
+      "duelist": [],
+      "text": "Meu Card de Armadilha Dragaocarnação!"
+    },
+    "V0046_08_00_08_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4837
+      ],
+      "duelist": [],
+      "text": "Ativo meu Card de Magia!\nPolimerização!"
+    },
+    "V0046_08_00_09_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        12332
+      ],
+      "duelist": [],
+      "text": "Ativo minha Magia de Equipamento!\nBaliza de Branco!"
+    },
+    "V0046_08_00_10_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5347
+      ],
+      "duelist": [],
+      "text": "Ativo meu Card de Armadilha Contínua!\nIra do Dragão!"
+    },
+    "V0046_08_00_11_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5550
+      ],
+      "duelist": [],
+      "text": "Aqui está o Card de Armadilha D. Tribo!"
+    },
+    "V0046_08_00_12_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5342
+      ],
+      "duelist": [],
+      "text": "Meu Card de Armadilha Contínua!\nA Conta do Dragão!"
+    },
+    "V0046_08_00_13_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5342
+      ],
+      "duelist": [],
+      "text": "Ativo o efeito de A Conta do Dragão!"
+    },
+    "V0046_08_00_14_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5345
+      ],
+      "duelist": [],
+      "text": "Estou jogando meu Card de Magia!\nDestruição com os Pés!"
+    },
+    "V0046_08_00_15_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        12337
+      ],
+      "duelist": [],
+      "text": "Ativo meu Card de Magia!\nPré-preparação de Ritos!"
+    },
+    "V0046_08_00_16_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        8492
+      ],
+      "duelist": [],
+      "text": "Ativo meu Card de Magia!\nPreparação de Ritos!"
+    },
+    "V0046_08_00_17_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        6272
+      ],
+      "duelist": [],
+      "text": "Ativo minha Magia de Equipamento!\nExecução De Um Contrato!"
+    },
+    "V0046_08_00_18_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5607
+      ],
+      "duelist": [],
+      "text": "A Magia Rápida Poção do Homem Velho!"
+    },
+    "V0046_08_00_19_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5979
+      ],
+      "duelist": [],
+      "text": "Ativo meu Card de Magia!\nRaio Explosivo de Destruição!"
+    },
+    "V0046_08_00_20_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        12570
+      ],
+      "duelist": [],
+      "text": "Ativo meu Card de Magia!\nRajada de Nêutron!"
+    },
+    "V0046_08_00_21_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        13844
+      ],
+      "duelist": [],
+      "text": "Lançarei a máquina de bingo suprema!"
+    },
+    "V0046_08_00_21_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Máquina de Bingo, Vai!!!!!!"
+    },
+    "V0046_08_00_22_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5343
+      ],
+      "duelist": [],
+      "text": "Estou ativando meu Card de Magia!\nBater de Asas do Dragão Gigante!"
+    },
+    "V0046_08_00_23_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        13642
+      ],
+      "duelist": [],
+      "text": "Ativo meu Card de Magia!\nRapsódia da Ressuscitação do Dragão!"
+    },
+    "V0046_08_00_24_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        7508
+      ],
+      "duelist": [],
+      "text": "Ativo meu Card de Magia!\nA Melodia do Despertar do Dragão!"
+    },
+    "V0046_09_00_03_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        16809
+      ],
+      "duelist": [],
+      "text": "Dragão Jato de Olhos Azuis ativa seu efeito!"
+    },
+    "V0046_09_00_04_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        21432
+      ],
+      "duelist": [],
+      "text": "Kaibaman, a Lenda ativa o efeito dele!"
+    },
+    "V0046_09_00_05_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        16810
+      ],
+      "duelist": [],
+      "text": "Ativo o efeito de Ditador dos Dragões!"
+    },
+    "V0046_09_00_06_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        13640
+      ],
+      "duelist": [],
+      "text": "Ativo o efeito de Real Senhor dos Dragões!"
+    },
+    "V0046_09_00_07_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        16619
+      ],
+      "duelist": [],
+      "text": "Elfa Mística - Relâmpago Branco!\nAtive seu efeito!"
+    },
+    "V0046_09_00_08_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        9648
+      ],
+      "duelist": [],
+      "text": "Draco Poki ativa seu efeito!"
+    },
+    "V0046_09_00_09_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        20207
+      ],
+      "duelist": [],
+      "text": "O efeito de Dora Dora é ativado!"
+    },
+    "V0046_09_00_10_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        10459
+      ],
+      "duelist": [],
+      "text": "Não me subestime!\nDragão-de-Kidmodo ativa seu efeito!"
+    },
+    "V0046_09_00_11_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        21440
+      ],
+      "duelist": [],
+      "text": "Chame o chef, pois estou ativando o efeito de Hambúrguer Furioso!"
+    },
+    "V0046_09_00_12_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        21440
+      ],
+      "duelist": [],
+      "text": "Ativo o efeito de Hambúrguer Furioso!\nAinda tem apetite?"
+    },
+    "V0046_09_00_13_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4930
+      ],
+      "duelist": [],
+      "text": "Tomate Místico ativa seu efeito!"
+    },
+    "V0046_09_00_14_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        18898
+      ],
+      "duelist": [],
+      "text": "O efeito de Batata Mística é ativado!"
+    },
+    "V0046_09_00_15_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4553
+      ],
+      "duelist": [],
+      "text": "Hahaha!\nO efeito de Griggle é ativado!"
+    },
+    "V0046_13_00_17_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 2,
+      "card": [
+        16809
+      ],
+      "duelist": [],
+      "text": "Estou voando rumo à vitória!\nDragão Jato de Olhos Azuis!"
+    },
+    "V0046_37_00_00_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4386
+      ],
+      "duelist": [],
+      "text": "Os três dragões mais fortes se unem em um só!"
+    },
+    "V0046_13_00_18_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 2,
+      "card": [
+        4386
+      ],
+      "duelist": [],
+      "text": "Dragão Definitivo de Olhos Azuis!"
+    },
+    "V0046_13_00_19_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 2,
+      "card": [
+        21432
+      ],
+      "duelist": [],
+      "text": "Lá vem a lenda que é um herói para mim e para você!"
+    },
+    "V0046_13_00_19_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 2,
+      "card": [],
+      "duelist": [],
+      "text": "Kaibaman, a Lenda!"
+    },
+    "V0046_13_00_20_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 1,
+      "card": [
+        16810
+      ],
+      "duelist": [],
+      "text": "Ditador dos Dragões!"
+    },
+    "V0046_13_00_21_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 1,
+      "card": [
+        13640
+      ],
+      "duelist": [],
+      "text": "Real Senhor dos Dragões!"
+    },
+    "V0046_13_00_22_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 1,
+      "card": [
+        16619
+      ],
+      "duelist": [],
+      "text": "Princesa Adena!\nPreciso da ajuda da sua ajuda!"
+    },
+    "V0046_13_00_22_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Elfa Mística - Relâmpago Branco!"
+    },
+    "V0046_13_00_23_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        9648
+      ],
+      "duelist": [],
+      "text": "Apareça, Draco Poki!"
+    },
+    "V0046_13_00_24_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        20207
+      ],
+      "duelist": [],
+      "text": "Vamos, Dora Dora!"
+    },
+    "V0046_13_00_25_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        10459
+      ],
+      "duelist": [],
+      "text": "Dragão-de-Kidmodo!"
+    },
+    "V0046_13_00_26_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        10059
+      ],
+      "duelist": [],
+      "text": "Senhora de D.!"
+    },
+    "V0046_13_00_27_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 2,
+      "card": [
+        21440
+      ],
+      "duelist": [],
+      "text": "Prepare-se para virar refeição da refeição!"
+    },
+    "V0046_13_00_27_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 2,
+      "card": [],
+      "duelist": [],
+      "text": "Hambúrguer Furioso!"
+    },
+    "V0046_13_00_28_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4020
+      ],
+      "duelist": [],
+      "text": "Jovem Touro Guerreiro!\nSua vez!"
+    },
+    "V0046_13_00_29_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4930
+      ],
+      "duelist": [],
+      "text": "Entre no Duelo, Tomate Místico!"
+    },
+    "V0046_13_00_30_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        18898
+      ],
+      "duelist": [],
+      "text": "Batata Mística!\nVenha cá!"
+    },
+    "V0046_13_00_31_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4301
+      ],
+      "duelist": [],
+      "text": "Mostre-se, Bioplanta!"
+    },
+    "V0046_13_00_32_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4553
+      ],
+      "duelist": [],
+      "text": "Venha cá, Griggle!"
+    },
+    "V0046_13_00_33_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 1,
+      "card": [
+        4198
+      ],
+      "duelist": [],
+      "text": "Earu, me guie!"
+    },
+    "V0046_13_00_33_1": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Cetro de Chave!"
+    },
+    "V0046_19_00_17_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        16809
+      ],
+      "duelist": [],
+      "text": "Dragão Jato de Olhos Azuis!\nAtacar!"
+    },
+    "V0046_19_00_18_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4386
+      ],
+      "duelist": [],
+      "text": "Dragão Definitivo de Olhos Azuis!\nVarra todos para longe!"
+    },
+    "V0046_19_00_18_1": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ataque Rajada de Nêutron!"
+    },
+    "V0046_19_00_19_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        21432
+      ],
+      "duelist": [],
+      "text": "Kaibaman, a Lenda!\nAtacar!"
+    },
+    "V0046_19_00_20_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        16810
+      ],
+      "duelist": [],
+      "text": "Ditador dos Dragões ataca!"
+    },
+    "V0046_19_00_21_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        13640
+      ],
+      "duelist": [],
+      "text": "Real Senhor dos Dragões ataca!"
+    },
+    "V0046_19_00_22_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        16619
+      ],
+      "duelist": [],
+      "text": "Elfa Mística - Relâmpago Branco!"
+    },
+    "V0046_19_00_23_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        9648
+      ],
+      "duelist": [],
+      "text": "Atacar, Draco Poki!"
+    },
+    "V0046_19_00_24_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        20207
+      ],
+      "duelist": [],
+      "text": "Dora Dora! Atacar!"
+    },
+    "V0046_19_00_25_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        10459
+      ],
+      "duelist": [],
+      "text": "Dragão-de-Kidmodo!\nAtacar!"
+    },
+    "V0046_19_00_26_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        10059
+      ],
+      "duelist": [],
+      "text": "Senhora de D.!\nAtacar!"
+    },
+    "V0046_19_00_27_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        21440
+      ],
+      "duelist": [],
+      "text": "Hambúrguer Furioso!\nAtacar!"
+    },
+    "V0046_19_00_28_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4020
+      ],
+      "duelist": [],
+      "text": "Perfure-os, Jovem Touro Guerreiro!"
+    },
+    "V0046_19_00_29_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4930
+      ],
+      "duelist": [],
+      "text": "Atacar, Tomate Místico!"
+    },
+    "V0046_19_00_30_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        18898
+      ],
+      "duelist": [],
+      "text": "Jante eles, Batata Mística!"
+    },
+    "V0046_19_00_31_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4301
+      ],
+      "duelist": [],
+      "text": "Bioplanta!\nAtacar!"
+    },
+    "V0046_19_00_32_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4553
+      ],
+      "duelist": [],
+      "text": "Griggle! Atacar!"
+    },
+    "V0046_19_00_33_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4198
+      ],
+      "duelist": [],
+      "text": "Cetro de Chave!\nAtacar!"
+    },
+    "V0046_48_00_00_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Isso aí!"
+    },
+    "V0046_48_01_00_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Prepare-se para acelerar!"
+    },
+    "V0046_51_00_00_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Mokuba Kaiba!"
+    },
+    "V0046_51_01_00_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Vamos pro Rush!"
+    },
+    "V0046_49_00_00_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Mal posso esperar para começar!"
+    },
+    "V0046_49_01_00_0": {
+      "face": 2,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Turbo Rush Duel!"
+    },
+    "V0046_01_00_12_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Eu disse que faria de tudo pelo Seto, não? Aí está a prova!"
+    },
+    "V0046_01_00_13_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Pare de olhar!"
+    },
+    "V0046_01_00_14_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "O traje é desconfortável mesmo..."
+    },
+    "V0046_01_00_15_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Oi. Sou a princesa Adena.\n...Sério! Sou ela!"
+    },
+    "V0046_01_00_16_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        2,
+        301,
+        42
+      ],
+      "text": "E-ei, Seto!\nJuro que tenho uma boa explicação."
+    },
+    "V0046_28_00_11_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Detesto admitir, mas pareço mesmo a princesa Adena."
+    },
+    "V0046_28_00_12_0": {
+      "face": 8,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Hahaha! Tome!\nDigo... agradeço pelo Duelo adorável!"
+    },
+    "V0046_28_00_13_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Você focou tanto no meu traje que se esqueceu de agir!"
+    },
+    "V0046_28_00_14_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Hahaha! Você não é nada!\n...Opa! Jogou de forma magistral!"
+    },
+    "V0046_29_00_09_0": {
+      "face": 5,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Por que decidiu se vestir assim?"
+    },
+    "V0046_29_00_10_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Agora tenho de me sacrificar ao dragão mítico... "
+    },
+    "V0046_29_00_10_1": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Espere!\nNão, não preciso!"
+    },
+    "V0046_29_00_11_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Eu teria vencido, não fosse esse traje ridículo!"
+    },
+    "V0046_29_00_12_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Perdão, Seto...\nNão sirvo para nada..."
+    },
+    "V0046_34_00_10_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Sou a princesa Adena! Sério!"
+    },
+    "V0046_34_00_11_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "O quê? Nunca viu uma princesa na vida?"
+    },
+    "V0046_34_00_12_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Chuif..."
+    },
+    "V0046_34_00_13_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Você carrega nos ombros o destino do nosso reino! Está bem?"
+    },
+    "V0046_34_00_14_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Esmague... digo... derrote o Dragão de Cinco Cabeças."
+    },
+    "V0046_34_00_15_0": {
+      "face": 9,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Você é incrív... ahem.\nEu quis dizer que vocês são verdadeiros heróis."
+    },
+    "V0046_35_00_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Sou a princesa Adena de Sin Lau.\nFoi bom?"
+    },
+    "V0046_35_00_01_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Argh... Só tenho de lembrar que minha motivação é o Seto!"
+    }
+  }
+}

@@ -1,0 +1,300 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a37072e673830646a3be641f1117f57, type: 3}
+  m_Name: PecasEditor
+  m_EditorClassIdentifier: Assembly-CSharp::OmniDeck.Decks.PecasEditor
+  layoutJson: {fileID: 4900000, guid: bd6cd2b191f622642a31d655e2236d87, type: 3}
+  economiaJson: {fileID: 4900000, guid: 18732d62e351c3b42b363ea2e822d0ad, type: 3}
+  aberturaJson: {fileID: 4900000, guid: a01b5b1ef8da94b43a2c76dd1d7d99e5, type: 3}
+  regular: {fileID: 11400000, guid: 94ce3846912ca6643a79f3e8bcc24ad3, type: 2}
+  semibold: {fileID: 11400000, guid: 2f4b400cf2b78bf48b55745ee78cbd2c, type: 2}
+  tema: {fileID: 2100000, guid: 03010302526204f49a3569bf301aa201, type: 2}
+  carta: {fileID: 2100000, guid: d1a1539bb5ee4d04e80f7d71b59d948d, type: 2}
+  cartaApagada: {fileID: 2100000, guid: 7f600136d40c77c46b60c0780b63a313, type: 2}
+  soma: {fileID: 2100000, guid: ad8f9a4365b72c1458614d821453f145, type: 2}
+  somaPelicula: {fileID: 2100000, guid: 60ccaa0aedb48fa47ade0c124d4e1766, type: 2}
+  folhaPacote: {fileID: 2800000, guid: adff9a277d5bd0249b88b8f3f297289b, type: 3}
+  itens:
+  - nome: pecas/aba_desligada
+    sprite: {fileID: 21300000, guid: b18dd6d311da66d45bd6e24382071bf8, type: 3}
+  - nome: pecas/aba_hover
+    sprite: {fileID: 21300000, guid: 7e826a43521cc5946a0e01ca973f14a9, type: 3}
+  - nome: pecas/aba_ligada
+    sprite: {fileID: 21300000, guid: c9be0382a62fa5641a7c2dde20b808be, type: 3}
+  - nome: pecas/botao_desativado
+    sprite: {fileID: 21300000, guid: 841647074a145ec478e8a5d0197af6a2, type: 3}
+  - nome: pecas/botao_hover
+    sprite: {fileID: 21300000, guid: bc8558c982d39af4a8c066d343a19127, type: 3}
+  - nome: pecas/botao_normal
+    sprite: {fileID: 21300000, guid: 237915dfd057c8b42b6fcb16e4511357, type: 3}
+  - nome: pecas/botao_pressionado
+    sprite: {fileID: 21300000, guid: 7bf2965b2a5e38346a94e041ae3f006c, type: 3}
+  - nome: pecas/campo_foco
+    sprite: {fileID: 21300000, guid: 1bc9dcbb93014564d85a356aea111c10, type: 3}
+  - nome: pecas/campo_normal
+    sprite: {fileID: 21300000, guid: 55b0620041e176b498fba346a1f08a13, type: 3}
+  - nome: pecas/carta_hover
+    sprite: {fileID: 21300000, guid: fce678e5d263709469b331da8c6d4a78, type: 3}
+  - nome: pecas/carta_selecionada
+    sprite: {fileID: 21300000, guid: 0f1a1dedcde998b4bba5d384624e50ca, type: 3}
+  - nome: pecas/chip_desligado
+    sprite: {fileID: 21300000, guid: 7bc0d9ae416edba4cbca03968a738c55, type: 3}
+  - nome: pecas/chip_hover
+    sprite: {fileID: 21300000, guid: b36a251437fb08045812f06b0013f8db, type: 3}
+  - nome: pecas/chip_ligado
+    sprite: {fileID: 21300000, guid: e2a8f3b6e3735c04e9dc9d087e9891b3, type: 3}
+  - nome: pecas/dica
+    sprite: {fileID: 21300000, guid: bad4e888900704d48b3b5756d12e5be6, type: 3}
+  - nome: pecas/faixa_secao
+    sprite: {fileID: 21300000, guid: 15d059349ce63b74681f0b4305c004b9, type: 3}
+  - nome: pecas/painel
+    sprite: {fileID: 21300000, guid: 010e44ab5ceb46b4288cfb19b8a3481e, type: 3}
+  - nome: pecas/primario_desativado
+    sprite: {fileID: 21300000, guid: f17d3c81213d6e44ea2bbc0dcacb4814, type: 3}
+  - nome: pecas/primario_hover
+    sprite: {fileID: 21300000, guid: 5fcf7657fcfaa24479e235a83b86d0c1, type: 3}
+  - nome: pecas/primario_normal
+    sprite: {fileID: 21300000, guid: e1b697d97610b4d4b8e7713fd40dfb8a, type: 3}
+  - nome: pecas/primario_pressionado
+    sprite: {fileID: 21300000, guid: 262179a6c72f1d7428e339984ce86916, type: 3}
+  - nome: pecas/rolagem_botao
+    sprite: {fileID: 21300000, guid: 810cc7d1469418441a4212ed3597d004, type: 3}
+  - nome: pecas/rolagem_trilho
+    sprite: {fileID: 21300000, guid: df6007b6a933dda47ae3077676e190d8, type: 3}
+  - nome: pecas/vaga_carta
+    sprite: {fileID: 21300000, guid: 9422ed99fcbf50c4f90896b616e1401c, type: 3}
+  - nome: pecas/zona_aceita
+    sprite: {fileID: 21300000, guid: 9fd4026210aefa0479f17c8df3db48ed, type: 3}
+  - nome: pecas/zona_recusa
+    sprite: {fileID: 21300000, guid: 63724e57a9b932547908385037cfd77a, type: 3}
+  - nome: icones/adicional
+    sprite: {fileID: 21300000, guid: 78e2c57326f63264884d4a555c61e99f, type: 3}
+  - nome: icones/alerta
+    sprite: {fileID: 21300000, guid: 8b52a55a0830ede44b17064c9f856f5f, type: 3}
+  - nome: icones/ampliar
+    sprite: {fileID: 21300000, guid: 632d0af6bcf222c4d8a28afbd3531ae3, type: 3}
+  - nome: icones/aparencia
+    sprite: {fileID: 21300000, guid: 92f244c166ceeaf4696f8fa74245883c, type: 3}
+  - nome: icones/ataque
+    sprite: {fileID: 21300000, guid: efddcb1a44ec7dd44aec924617ae2f4a, type: 3}
+  - nome: icones/buscar
+    sprite: {fileID: 21300000, guid: 955d05cb9010a674599d0d5f4bf8f700, type: 3}
+  - nome: icones/certo
+    sprite: {fileID: 21300000, guid: 72b8f17f16cd50144af620be17266b5b, type: 3}
+  - nome: icones/colecao
+    sprite: {fileID: 21300000, guid: bd31f3b3da635a24d89be056855363df, type: 3}
+  - nome: icones/copiar
+    sprite: {fileID: 21300000, guid: 0656a66ff35b63442920e3926ca71b87, type: 3}
+  - nome: icones/defesa
+    sprite: {fileID: 21300000, guid: ce6a764da69ccce4cbbfa32a539be373, type: 3}
+  - nome: icones/desfazer
+    sprite: {fileID: 21300000, guid: fbaab366a0e023043ad0550d01a5269e, type: 3}
+  - nome: icones/desmontar
+    sprite: {fileID: 21300000, guid: 0ba72b9c2f4369649989f0208d70644f, type: 3}
+  - nome: icones/editar
+    sprite: {fileID: 21300000, guid: 3dd9cefa5496afd4180d25ff18db9c0d, type: 3}
+  - nome: icones/embaralhar
+    sprite: {fileID: 21300000, guid: 35aed4ca6fd046249a55e36affc7a5ae, type: 3}
+  - nome: icones/estrela
+    sprite: {fileID: 21300000, guid: 6e1c4e50cec2f16429ecb039ca27d9ec, type: 3}
+  - nome: icones/estrela_xyz
+    sprite: {fileID: 21300000, guid: 0c6f892ecc099264fa345096cc22426d, type: 3}
+  - nome: icones/exportar
+    sprite: {fileID: 21300000, guid: 8198c6f211e397742882da8bc3090835, type: 3}
+  - nome: icones/fabricar
+    sprite: {fileID: 21300000, guid: b5c7c19cca135704db0f46c8ba2995b4, type: 3}
+  - nome: icones/favorito
+    sprite: {fileID: 21300000, guid: 37ebd27795105e643bceb9da08112225, type: 3}
+  - nome: icones/favorito_ligado
+    sprite: {fileID: 21300000, guid: 0cf6ec7ace0ee144aa9703e5bb176f88, type: 3}
+  - nome: icones/fechar
+    sprite: {fileID: 21300000, guid: 71a9ced4e730d644ca58b25718477a2f, type: 3}
+  - nome: icones/filtro
+    sprite: {fileID: 21300000, guid: 2da76007aa11d254cb06952cd95380f2, type: 3}
+  - nome: icones/grafico
+    sprite: {fileID: 21300000, guid: ac41bd43dcff63145930cd282bd77971, type: 3}
+  - nome: icones/importar
+    sprite: {fileID: 21300000, guid: a592d826e80794a40955465e4599174a, type: 3}
+  - nome: icones/info
+    sprite: {fileID: 21300000, guid: f45dccfc57f893d43bb7aca86bdb2b9b, type: 3}
+  - nome: icones/juntar
+    sprite: {fileID: 21300000, guid: 544b2a34caf03e746b05663d717f7b2d, type: 3}
+  - nome: icones/limpar
+    sprite: {fileID: 21300000, guid: d33254849bfbe2047b88eaa199a7b4bd, type: 3}
+  - nome: icones/lista
+    sprite: {fileID: 21300000, guid: d8d158c6fc9f5a449a643812e9cc5a78, type: 3}
+  - nome: icones/mais
+    sprite: {fileID: 21300000, guid: 6cde5593b57ba3148aa4e784803d7370, type: 3}
+  - nome: icones/mao
+    sprite: {fileID: 21300000, guid: 7a619d5b1b42e8f49992190ce8c63777, type: 3}
+  - nome: icones/menos
+    sprite: {fileID: 21300000, guid: 50de6f5eddba1464db950d839e267727, type: 3}
+  - nome: icones/menu
+    sprite: {fileID: 21300000, guid: 999ae840c3d344f46b3e9a4bbff28959, type: 3}
+  - nome: icones/nivel
+    sprite: {fileID: 21300000, guid: 31d12d44b72302048af36e4e31afffeb, type: 3}
+  - nome: icones/ordenar
+    sprite: {fileID: 21300000, guid: ed8d5a4677005c544a060204445946a7, type: 3}
+  - nome: icones/pacote
+    sprite: {fileID: 21300000, guid: 1f87d6a06f7b8b245bce99de57840c0e, type: 3}
+  - nome: icones/principal
+    sprite: {fileID: 21300000, guid: e62a664e22ea5df499999e0dd7587390, type: 3}
+  - nome: icones/proibida
+    sprite: {fileID: 21300000, guid: ff3355e540cb5054584ab47a6bee0797, type: 3}
+  - nome: icones/recentes
+    sprite: {fileID: 21300000, guid: 48e22cb1a395e1541a5e66a188e366ad, type: 3}
+  - nome: icones/refazer
+    sprite: {fileID: 21300000, guid: df258981d8efd054b827488244e5cb2c, type: 3}
+  - nome: icones/relacionadas
+    sprite: {fileID: 21300000, guid: 354c1b0fa2b72b748927e603b50c3c29, type: 3}
+  - nome: icones/salvar
+    sprite: {fileID: 21300000, guid: b13e5100f30a5ae418f672355883985a, type: 3}
+  - nome: icones/separar
+    sprite: {fileID: 21300000, guid: afeaa969d7257474ba508a92d55181ae, type: 3}
+  - nome: icones/seta_baixo
+    sprite: {fileID: 21300000, guid: 085889500e62c774aa0901b19bf7707e, type: 3}
+  - nome: icones/side
+    sprite: {fileID: 21300000, guid: ef8900c45416b5f4f95dfa4cf2ec5797, type: 3}
+  - nome: icones/voltar
+    sprite: {fileID: 21300000, guid: 477f992f02bd1644092380d61d246a5f, type: 3}
+  - nome: atributos/agua
+    sprite: {fileID: 21300000, guid: fb333a1edac687d45a5218b9a87187a3, type: 3}
+  - nome: atributos/armadilha
+    sprite: {fileID: 21300000, guid: a71facabf64390c41b460f567739f8ae, type: 3}
+  - nome: atributos/divino
+    sprite: {fileID: 21300000, guid: 6a4509f82e6eee94da30eda98d9504bc, type: 3}
+  - nome: atributos/fogo
+    sprite: {fileID: 21300000, guid: 28dd99d23c138b84882c8ac9d23e5e4f, type: 3}
+  - nome: atributos/luz
+    sprite: {fileID: 21300000, guid: e93ea2f714b77ef47b048478282e1825, type: 3}
+  - nome: atributos/magia
+    sprite: {fileID: 21300000, guid: 87564fb046f3e7a4ebcbb3207e7f63b0, type: 3}
+  - nome: atributos/terra
+    sprite: {fileID: 21300000, guid: a7af5e58b0b6a074aa219ce1aec2106a, type: 3}
+  - nome: atributos/trevas
+    sprite: {fileID: 21300000, guid: 4461068b40c0b0444b9cbdf290fb698b, type: 3}
+  - nome: atributos/vento
+    sprite: {fileID: 21300000, guid: 51b07c88d3763824e86d2564b796b91f, type: 3}
+  - nome: tipos/armadilha
+    sprite: {fileID: 21300000, guid: 536e8f11453227146808c113ceecd5e7, type: 3}
+  - nome: tipos/fusao
+    sprite: {fileID: 21300000, guid: 141da3013cf9f67469c30e385eb842a3, type: 3}
+  - nome: tipos/link
+    sprite: {fileID: 21300000, guid: 413410b69b6b7044abc2874814f15777, type: 3}
+  - nome: tipos/magia
+    sprite: {fileID: 21300000, guid: 1993c088184b20f4e8af8c1d5d119659, type: 3}
+  - nome: tipos/monstro
+    sprite: {fileID: 21300000, guid: 6859c7cb5bb172c489c2d7dbcfb2eb79, type: 3}
+  - nome: tipos/ritual
+    sprite: {fileID: 21300000, guid: 4e44887db6278594cbb0ec847851343b, type: 3}
+  - nome: tipos/sincro
+    sprite: {fileID: 21300000, guid: f8c566a8401f4bd4e835f4a8890bec96, type: 3}
+  - nome: tipos/xyz
+    sprite: {fileID: 21300000, guid: af5d3c95829f9e048adddbb1ce4f1d91, type: 3}
+  - nome: selos/copias
+    sprite: {fileID: 21300000, guid: 717c2ab5d01b79642aed205657f1d160, type: 3}
+  - nome: selos/faltando
+    sprite: {fileID: 21300000, guid: da55c7e70b1c4484b9414d4a4e65fda0, type: 3}
+  - nome: selos/limite_0
+    sprite: {fileID: 21300000, guid: f367b4ac09c3569488a399d2a7ec0769, type: 3}
+  - nome: selos/limite_1
+    sprite: {fileID: 21300000, guid: 0081cb0b2d80a834b9ded15557c0ce25, type: 3}
+  - nome: selos/limite_2
+    sprite: {fileID: 21300000, guid: c8e6cd8e66b023345971793317e0b4c3, type: 3}
+  - nome: selos/no_deck
+    sprite: {fileID: 21300000, guid: a52fc5aba133d854297373d0483ed881, type: 3}
+  - nome: selos/raridade
+    sprite: {fileID: 21300000, guid: 4f8aca8dd38f0b94da61d1551c181392, type: 3}
+  - nome: verso_carta
+    sprite: {fileID: 21300000, guid: f8d3a083ae9bf9e4e83019e46690528c, type: 3}
+  - nome: moeda
+    sprite: {fileID: 21300000, guid: 2de40e2fc500b4946889385f0642d94f, type: 3}
+  - nome: essencias/comum
+    sprite: {fileID: 21300000, guid: 3640db8ca3233674983ba4bdd29a233d, type: 3}
+  - nome: essencias/rara
+    sprite: {fileID: 21300000, guid: 80150bb153d16224682a298f5973880d, type: 3}
+  - nome: essencias/super
+    sprite: {fileID: 21300000, guid: b16c93e0ef694da44ae41865176ed621, type: 3}
+  - nome: essencias/ultra
+    sprite: {fileID: 21300000, guid: ff3ea7a96d2ef044687be8c25cd6657d, type: 3}
+  - nome: essencias/ultimate
+    sprite: {fileID: 21300000, guid: 1c2825f7e98cdd942b97ff1eaa175c86, type: 3}
+  - nome: essencias/secreta
+    sprite: {fileID: 21300000, guid: adcc73cb38146cc4296f23912bdd663b, type: 3}
+  - nome: essencias/prismatica
+    sprite: {fileID: 21300000, guid: 4fbfd842b10b4ef40a7c3480ab9027d0, type: 3}
+  - nome: essencias/quarter_century
+    sprite: {fileID: 21300000, guid: f0dc385de06c16845a09c8b85e9c4dc9, type: 3}
+  - nome: essencias/starlight
+    sprite: {fileID: 21300000, guid: 450dcabc2a889a24b9b34e1b37f9e699, type: 3}
+  - nome: essencias/grand_master
+    sprite: {fileID: 21300000, guid: 195523effba5a42459381c9fe133ef1c, type: 3}
+  - nome: pacote/aurora
+    sprite: {fileID: 21300000, guid: 1407cf1dde9cce942aec3cae11d5ac3a, type: 3}
+  - nome: pacote_aurora_corpo
+    sprite: {fileID: 21300000, guid: 478b844f58fed9d42bded8c821ceb4a3, type: 3}
+  - nome: pacote_aurora_tira
+    sprite: {fileID: 21300000, guid: 20c6ff14527719542a45b5ab9e8f5734, type: 3}
+  - nome: raios_abertura
+    sprite: {fileID: 21300000, guid: 4149bb6923adf8744bad088a7b3daffe, type: 3}
+  - nome: abertura/brilho_grand_master
+    sprite: {fileID: 21300000, guid: 7b28836e3548c294b9ba2e0760f4a7c7, type: 3}
+  - nome: abertura/brilho_prismatica
+    sprite: {fileID: 21300000, guid: 01647ea12f6a18e408f09d0026ff275f, type: 3}
+  - nome: abertura/brilho_quarter_century
+    sprite: {fileID: 21300000, guid: d9abeb0b41beb6a41b0b440e9c7bd87f, type: 3}
+  - nome: abertura/brilho_rara
+    sprite: {fileID: 21300000, guid: 300fb45de0d28b848b9344dd9f8c4e61, type: 3}
+  - nome: abertura/brilho_secreta
+    sprite: {fileID: 21300000, guid: acf1c870c72fe85429dbef3612c8049f, type: 3}
+  - nome: abertura/brilho_starlight
+    sprite: {fileID: 21300000, guid: 76025e4851a627f468598eefad05edc8, type: 3}
+  - nome: abertura/brilho_super
+    sprite: {fileID: 21300000, guid: 1bf546dc4a8c3f54b9c599c74d19b360, type: 3}
+  - nome: abertura/brilho_ultimate
+    sprite: {fileID: 21300000, guid: 4f221409f851d8f4896b3e746d5d8358, type: 3}
+  - nome: abertura/brilho_ultra
+    sprite: {fileID: 21300000, guid: d6d1476a62d24514f8b62e99f963b5ae, type: 3}
+  - nome: abertura/contorno_carta
+    sprite: {fileID: 21300000, guid: 88208636a987d8b4ea867c19aac9c101, type: 3}
+  - nome: abertura/guia_seta
+    sprite: {fileID: 21300000, guid: 17a4c129dfff7df47b49f24e9c610978, type: 3}
+  - nome: abertura/guia_tracejado
+    sprite: {fileID: 21300000, guid: db151cb9a4b210645a25e044efd39f8a, type: 3}
+  - nome: abertura/icone_pular
+    sprite: {fileID: 21300000, guid: bb75c55db9c15cd4f8a040041356a03c, type: 3}
+  - nome: abertura/luz_rasgo
+    sprite: {fileID: 21300000, guid: 0b0f7dd683e475541bcfb7bb6f2971a3, type: 3}
+  - nome: abertura/particula_cristal
+    sprite: {fileID: 21300000, guid: fccb336f5996eb5459e58d1c674d43d2, type: 3}
+  - nome: abertura/particula_estrela
+    sprite: {fileID: 21300000, guid: 28e6592d9cbde3b4c8fc85b14130d644, type: 3}
+  - nome: abertura/particula_losango
+    sprite: {fileID: 21300000, guid: d8f083f257fec2d44871794da47bd6b7, type: 3}
+  - nome: abertura/particula_luz
+    sprite: {fileID: 21300000, guid: 4a3104a671686b645977b47e1402bffa, type: 3}
+  - nome: abertura/particula_papel
+    sprite: {fileID: 21300000, guid: 2fceeb001c63d264386ddceae7a412cb, type: 3}
+  - nome: abertura/pelicula_cruzada
+    sprite: {fileID: 21300000, guid: f06161e905d0066449e077a024cb134d, type: 3}
+  - nome: abertura/pelicula_estrelas
+    sprite: {fileID: 21300000, guid: 8a92934ce92ba554caecf673c6694f30, type: 3}
+  - nome: abertura/pelicula_faixa
+    sprite: {fileID: 21300000, guid: 836e0513820dc79439b7b4db0eb516c2, type: 3}
+  - nome: abertura/pelicula_prisma
+    sprite: {fileID: 21300000, guid: a01e2f9132ce2294382c2a56dd5199e8, type: 3}
+  - nome: abertura/pelicula_relevo
+    sprite: {fileID: 21300000, guid: 16616b35186b2354693e53fd4677e10e, type: 3}
+  - nome: abertura/ponta_rasgo
+    sprite: {fileID: 21300000, guid: ae2563768022df842b30d9915e71ad98, type: 3}
+  - nome: icones/pular
+    sprite: {fileID: 21300000, guid: bb75c55db9c15cd4f8a040041356a03c, type: 3}

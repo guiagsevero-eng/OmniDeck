@@ -1,0 +1,591 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using MDPro3;
+using MDPro3.Net;
+using MDPro3.UI;
+using MDPro3.YGOSharp;
+using MDPro3.YGOSharp.OCGWrapper.Enums;
+using OmniDeck.Decks;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace OmniDeck.Economia
+{
+    // Parte "corrente": a fila de mensagens do duelo nao pode parar. Passos: fichas, erros, efeitos, real, duelos.
+    public partial class EconomiaAutoTeste
+    {
+        const int Leao = 72291078, FichaLeao = 72291079, Bode = 73915051, Raio = 12580477, Enterro = 81439173, Caveira = 70781052,
+            Aranha = 98978921, Jarro = 83968380, Buraco = 53129443, Elfa = 43096270; // Alexandrite Dragon
+        const int Mao = 2, Campo = 4, MagiaCampo = 8;
+
+        bool ensaiando;
+        int provocados;
+        readonly List<string> falhasVistas = new List<string>();
+
+        static T DoDuelo<T>(string nome) => (T)typeof(OcgCore).GetField(nome, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).GetValue(Program.instance.ocgcore);
+        static List<Package> Fila => DoDuelo<List<Package>>("packages");
+        static List<Package> Todas => DoDuelo<List<Package>>("allPackages");
+        static bool Visivel(GameCard c) => c.model != null && c.model.activeInHierarchy && !c.Animando;
+        static List<GameCard> Fichas(int dono) => Program.instance.ocgcore.cards.Where(c => c.p.controller == dono && c.p.location == Campo && c.GetData().HasType(CardType.Token)).ToList();
+        static GameCard NoCampo(int codigo) => Program.instance.ocgcore.cards.FirstOrDefault(c => c.p.location == Campo && c.GetData().Id == codigo);
+        static bool JanelaDeFalha => Program.instance.ocgcore.popup.Find("AvisoDeFalha") != null;
+
+        IEnumerator Corrente()
+        {
+            var passo = Argumento("-passo") ?? "fichas";
+            foreach (var lote in new[] { true, false })
+            {
+                Settings.Data.BatchMove = lote;
+                var modo = lote ? " (BatchMove ligado)" : " (BatchMove desligado)";
+                if (passo == "fichas")
+                {
+                    yield return Quebra("bodes" + (lote ? 1 : 0), Lua(0, Mao, Bode) + Lua(0, Mao, Raio, 1) + Lua(1, MagiaCampo, Bode, 0, 8), 5, 1, 0);
+                    Verificar("fichas do jogador entram" + modo, Fichas(0).Count == 4 && Fichas(0).All(Visivel), $"{Fichas(0).Count(Visivel)} visiveis");
+                    Verificar("fichas do oponente entram e a destruicao tira todas" + modo, Saiu(1, Bode + 1, 4) && Fichas(1).Count == 0, $"{Fichas(1).Count} no campo");
+                    yield return Sair();
+
+                    yield return Quebra("tributo" + (lote ? 1 : 0), Lua(0, Mao, Enterro) + Lua(0, Mao, Caveira, 1) + Lua(0, 1, Leao), 5, 0);
+                    Verificar("ficha do O-Leao do jogador e tributada" + modo, Entrou(FichaLeao) && Fichas(0).Count == 0 && NoCampo(Caveira) is GameCard cav && Visivel(cav), null);
+                    yield return Sair();
+
+                    yield return Quebra("material" + (lote ? 1 : 0), Lua(0, Mao, Enterro) + Lua(0, 1, Leao) + Lua(0, 0x40, Aranha, 0, 8), 5, 1);
+                    Verificar("ficha vira material" + modo, Entrou(FichaLeao) && Fichas(0).Count == 0 && NoCampo(Aranha) is GameCard ar && Visivel(ar), null);
+                    yield return Sair();
+
+                    yield return Quebra("leao" + (lote ? 1 : 0), Lua(0, Mao, Raio) + Lua(1, Campo, Leao), 5);
+                    Verificar("ficha do O-Leao do oponente entra" + modo, Entrou(FichaLeao) && Fichas(1).Count == 1 && Fichas(1).All(Visivel), $"{Fichas(1).Count(Visivel)} visivel");
+                    yield return Sair();
+                }
+                else if (passo == "erros")
+                {
+                    ensaiando = true;
+                    var quantos = 0;
+                    OcgCore.ensaio = m => { if (m == GameMessage.Move) { quantos++; throw new InvalidOperationException("erro de ensaio"); } };
+                    yield return Quebra("movimento" + (lote ? 1 : 0), Lua(0, Mao, Raio) + Lua(1, Campo, Leao), 5);
+                    OcgCore.ensaio = null;
+                    Verificar("erro em todo Move: a fila segue e as cartas ficam no lugar" + modo, quantos >= 3 && Fila.Count == 0 && Fichas(1).Count == 1 && Fichas(1).All(Visivel), $"{quantos} erros provocados, {Fichas(1).Count(Visivel)} ficha visivel");
+                    yield return Sair();
+                    ensaiando = false;
+                }
+            }
+            Settings.Data.BatchMove = true;
+            if (passo == "erros")
+                yield return Janelas();
+            else if (passo == "anuncios")
+                yield return AnunciosNoDuelo();
+            else if (passo == "efeitos")
+                yield return Efeitos();
+            else if (passo == "real")
+                yield return Real();
+            else if (passo == "duelos")
+                yield return Duelos();
+            Verificar("o vigia nao precisou agir", OcgCore.filasSoltas == (passo == "erros" ? 1 : 0), OcgCore.filasSoltas.ToString());
+            Linha($"maior espera da fila: {OcgCore.maiorEspera:0.0} s em {OcgCore.maiorEsperaEm}; erros provocados {provocados}");
+        }
+
+        #region Quebra-cabecas
+
+        static string Lua(int dono, int lugar, int codigo, int ordem = 0, int posicao = 1) => $"Debug.AddCard({codigo},{dono},{dono},{lugar},{ordem},{posicao})\n";
+
+        // Campo montado: tudo o que acontece depois passa pelas mesmas mensagens de um duelo comum.
+        IEnumerator Quebra(string nome, string cartas, params int[] ordem)
+        {
+            yield return Montar(nome, cartas);
+            yield return Jogar(ordem, 45f, () => false);
+            yield return Foto("corrente_" + nome);
+        }
+
+        IEnumerator Montar(string nome, string cartas)
+        {
+            var lua = new StringBuilder("Debug.SetAIName(\"Teste\")\nDebug.ReloadFieldBegin(DUEL_ATTACK_FIRST_TURN+DUEL_SIMPLE_AI,5)\nDebug.SetPlayerInfo(0,8000,0,0)\nDebug.SetPlayerInfo(1,8000,0,0)\n");
+            lua.Append(cartas);
+            for (var i = 0; i < 6; i++)
+                lua.Append(Lua(0, 1, Buraco, 0, 8)).Append(Lua(1, 1, Jarro, 0, 8));
+            lua.Append("Debug.ReloadFieldEnd()\n");
+            Directory.CreateDirectory(Program.tempFolder);
+            File.WriteAllText(Program.tempFolder + "corrente.lua", lua.ToString());
+            zonaRespondida = 0;
+            Program.instance.puzzle.StartPuzzle(Program.tempFolder + "corrente");
+            var ate = Time.realtimeSinceStartup + 25f;
+            while ((!Program.instance.ocgcore.showing || Todas.Count == 0 || Fila.Count > 0) && Time.realtimeSinceStartup < ate)
+                yield return null;
+            Verificar(nome + ": campo montado", Fila.Count == 0 && Todas.Count > 0, Todas.Count + " mensagens");
+        }
+
+        IEnumerator Sair()
+        {
+            OcgCore.ensaio = null;
+            OcgCore.janelasQuebradas = 0;
+            var duelo = Program.instance.ocgcore;
+            if (duelo.showing)
+            {
+                duelo.OnExit();
+                yield return new WaitForSecondsRealtime(2f);
+            }
+            File.Delete(Program.tempFolder + "corrente.lua");
+        }
+
+        // Responde como um jogador ate as opcoes de "ordem" acabarem. Fila parada por 20 s encerra e reprova.
+        IEnumerator Jogar(int[] ordem, float limite, Func<bool> parar)
+        {
+            var duelo = Program.instance.ocgcore;
+            var ate = Time.realtimeSinceStartup + limite;
+            var ultima = -1;
+            var andou = Time.realtimeSinceStartup;
+            var tamanho = 0;
+            while (Time.realtimeSinceStartup < ate && !parar())
+            {
+                yield return new WaitForSecondsRealtime(0.2f);
+                var todas = Todas;
+                if (Fila.Count != tamanho || Fila.Count == 0)
+                    andou = Time.realtimeSinceStartup;
+                tamanho = Fila.Count;
+                if (Time.realtimeSinceStartup - andou > 20f)
+                {
+                    Verificar("a fila nao para", false, $"{tamanho} mensagens depois de {duelo.lastMessage}");
+                    yield break;
+                }
+                if (Fila.Count > 0 || todas.Count == 0 || todas.Count - 1 == ultima)
+                    continue;
+                var quantas = todas.Count;
+                yield return new WaitForSecondsRealtime(0.5f); // o jogo responde sozinho parte das perguntas
+                if (todas.Count != quantas)
+                    continue;
+                ultima = quantas - 1;
+                var resposta = Resposta(todas[ultima], ordem);
+                if (resposta == null)
+                    yield break;
+                Enviar(resposta);
+            }
+        }
+
+        static void Enviar(byte[] resposta)
+        {
+            var duelo = Program.instance.ocgcore;
+            var janela = duelo.currentPopup;
+            duelo.SendReturn(resposta);
+            if (janela != null && duelo.currentPopup == janela)
+            {
+                janela.whenQuitDo = null;
+                janela.Hide();
+            }
+        }
+
+        // Nulo: acabaram as jogadas pedidas.
+        static byte[] Resposta(Package pacote, int[] ordem)
+        {
+            var r = pacote.Data.reader;
+            r.BaseStream.Seek(0, 0);
+            switch ((GameMessage)pacote.Function)
+            {
+                case GameMessage.SelectIdleCmd:
+                    r.ReadByte();
+                    var opcoes = new int[6];
+                    for (var i = 0; i < 6; i++)
+                    {
+                        opcoes[i] = r.ReadByte();
+                        r.ReadBytes(opcoes[i] * (i == 5 ? 11 : 7));
+                    }
+                    foreach (var tipo in ordem)
+                        if (tipo == 7 || opcoes[tipo] > 0)
+                            return Inteiro(tipo);
+                    return null;
+                case GameMessage.SelectChain:
+                    r.ReadByte();
+                    return Inteiro(r.ReadByte() > 0 ? 0 : -1);
+                case GameMessage.SelectEffectYn:
+                case GameMessage.SelectYesNo: return Inteiro(1);
+                case GameMessage.SelectPosition:
+                    r.ReadByte();
+                    r.ReadInt32();
+                    var lados = r.ReadByte();
+                    return Inteiro(lados & -lados);
+                case GameMessage.SelectUnselect:
+                    r.ReadByte();
+                    var pronto = r.ReadByte() != 0;
+                    r.ReadBytes(3);
+                    return pronto || r.ReadByte() == 0 ? Inteiro(-1) : new byte[] { 1, 0 };
+                default: return Responder(pacote, true);
+            }
+        }
+
+        static bool Entrou(int codigo) => Movimentos().Any(m => m.codigo == codigo && m.para.location == Campo && m.de.location == 0);
+        // O Bode Expiatorio cria quatro fichas com codigos seguidos.
+        static bool Saiu(int dono, int codigo, int quantas) => Movimentos().Count(m => m.codigo >= codigo && m.codigo < codigo + quantas && m.de.controller == dono && m.de.location == Campo && m.para.location != Campo) >= quantas;
+
+        static IEnumerable<(int codigo, GPS de, GPS para)> Movimentos()
+        {
+            foreach (var p in Todas.Where(p => p.Function == (int)GameMessage.Move).ToArray())
+            {
+                p.Data.reader.BaseStream.Seek(0, 0);
+                yield return (p.Data.reader.ReadInt32(), p.Data.reader.ReadGPS(), p.Data.reader.ReadGPS());
+            }
+        }
+
+        #endregion
+
+        #region Janelas que falham
+
+        IEnumerator Janelas()
+        {
+            var duelo = Program.instance.ocgcore;
+            var condicao = duelo.chainCondition;
+            ensaiando = true;
+
+            // Corrente de 3 elos: a ficha do O-Leao do oponente abre, o jogador responde no segundo e no terceiro.
+            foreach (var quebradas in new[] { 0, 1, 2 })
+            {
+                yield return Montar("elos" + quebradas, Lua(0, MagiaCampo, Jarro, 0, 8) + Lua(0, MagiaCampo, Jarro, 1, 8) + Lua(0, Mao, Raio) + Lua(1, Campo, Leao));
+                var respondidas = 0;
+                yield return AteAsJogadas();
+                if (Ultima() != GameMessage.SelectIdleCmd)
+                {
+                    yield return Sair();
+                    continue;
+                }
+                duelo.chainCondition = OcgCore.ChainCondition.All;
+                Enviar(Ativar(Raio));
+                yield return Ate(() =>
+                {
+                    Zona();
+                    if (Encadeou(Leao))
+                        return true;
+                    if (Ultima() == GameMessage.SelectChain && Todas.Count != respondidas && Perguntando)
+                    {
+                        respondidas = Todas.Count;
+                        Enviar(Inteiro(-1)); // ao proprio Raigeki, ninguem responde
+                    }
+                    return false;
+                }, 25f);
+                Verificar("o efeito do oponente abre a corrente", Encadeou(Leao), null);
+                OcgCore.janelasQuebradas = quebradas;
+                yield return Ate(() => Ultima() == GameMessage.SelectChain && (Perguntando || quebradas == 2 && OcgCore.janelasQuebradas == 0), 25f);
+                if (quebradas == 2)
+                {
+                    var antes = Todas.Count;
+                    yield return Ate(() => Fichas(1).Count == 1, 15f);
+                    Verificar("janela da corrente falhou duas vezes: responde que nao e o duelo segue", Todas.Count >= antes && Fichas(1).Count == 1 && !Encadeou(Jarro) && !JanelaDeFalha, null);
+                }
+                else
+                {
+                    Verificar(quebradas == 0 ? "janela da corrente abre" : "janela da corrente falhou uma vez e abriu na segunda", Perguntando, null);
+                    for (var elo = 2; elo <= 3; elo++)
+                    {
+                        yield return Ate(() => Perguntando && Anuncios.Elos == elo - 1, 12f);
+                        yield return new WaitForSecondsRealtime(0.8f);
+                        yield return Foto($"corrente_elo{elo}_{quebradas}");
+                        if (!Perguntando)
+                            break;
+                        if (elo == 2)
+                            Tocar(Anuncios.transform.Find("palco/vez/sua_vez/cartas/conteudo/carta0").gameObject);
+                        else
+                            Anuncios.EscolherPorNumero(0);
+                        Verificar("uma escolha fecha a pergunta", !Perguntando, "elo " + elo);
+                        yield return new WaitForSecondsRealtime(1.5f);
+                    }
+                    yield return Ate(() => Fichas(1).Count == 1 && Fila.Count == 0, 30f);
+                    var elos = Elos().SkipWhile(c => c != Leao).ToList();
+                    Verificar("corrente de 3 elos resolve ate o fim", elos.Count == 3 && Fichas(1).Count == 1, elos.Count + " elos");
+                    Verificar("a coluna resolveu na ordem 3, 2, 1", Anuncios.Resolvidos.SequenceEqual(new[] { 3, 2, 1 }), string.Join(",", Anuncios.Resolvidos));
+                    yield return new WaitForSecondsRealtime(1.2f);
+                    Verificar("a coluna fica limpa no fim da corrente", Anuncios.Elos == 0, Anuncios.Elos.ToString());
+                }
+                duelo.chainCondition = condicao;
+                yield return Sair();
+            }
+
+            // Escolha de carta: ninguem escolhe pelo jogador.
+            foreach (var encerrar in new[] { false, true })
+            {
+                yield return Montar("aviso" + (encerrar ? 1 : 0), Lua(0, Mao, Enterro) + Lua(0, 1, Leao) + Lua(0, 1, Leao));
+                yield return Ate(() => Ultima() == GameMessage.SelectIdleCmd, 10f);
+                OcgCore.janelasQuebradas = 2;
+                Enviar(Inteiro(5));
+                yield return Ate(() => Ultima() is GameMessage.SelectPlace, 6f);
+                if (Ultima() == GameMessage.SelectPlace && Fila.Count == 0)
+                    Enviar(Resposta(Todas[Todas.Count - 1], new int[0]));
+                yield return Ate(() => JanelaDeFalha, 15f);
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Foto("corrente_aviso");
+                var quantas = Todas.Count;
+                Verificar("escolha falhou duas vezes: mostra o aviso", JanelaDeFalha, null);
+                yield return new WaitForSecondsRealtime(2f);
+                Verificar("nenhuma carta escolhida pelo jogador", Todas.Count == quantas && !Movimentos().Any(m => m.codigo == Leao), null);
+                if (!JanelaDeFalha)
+                    break;
+                var botao = duelo.popup.Find("AvisoDeFalha/Painel/" + (encerrar ? "EncerrarDuelo" : "TentarDeNovo"));
+                yield return Clicar(botao.GetComponent<BotaoKit>());
+                if (encerrar)
+                {
+                    yield return Ate(() => !duelo.showing, 6f);
+                    Verificar("Encerrar duelo sai do duelo", !duelo.showing, null);
+                }
+                else
+                {
+                    yield return Ate(() => duelo.currentPopup is PopupDuelSelectCard, 6f);
+                    Verificar("Tentar de novo abre a escolha", duelo.currentPopup is PopupDuelSelectCard && !JanelaDeFalha, null);
+                    yield return Jogar(new int[0], 20f, () => false);
+                    Verificar("o duelo segue depois do aviso", Entrou(FichaLeao), null);
+                }
+                yield return Sair();
+            }
+
+            // Vigia: a fila fica presa de proposito.
+            yield return Montar("vigia", Lua(0, Mao, Raio) + Lua(1, Campo, Leao));
+            yield return Ate(() => Ultima() == GameMessage.SelectIdleCmd, 10f);
+            var prender = true;
+            OcgCore.ensaio = m =>
+            {
+                if (!prender || m != GameMessage.Chaining)
+                    return;
+                prender = false;
+                StartCoroutine(Prender());
+            };
+            var inicio = Time.realtimeSinceStartup;
+            Enviar(Inteiro(5));
+            yield return Ate(() => { Zona(); return OcgCore.filasSoltas > 0; }, 40f);
+            var demorou = Time.realtimeSinceStartup - inicio;
+            yield return Ate(() => Fichas(1).Count == 1 && Fila.Count == 0, 15f);
+            Verificar("vigia solta a fila presa e o duelo segue", OcgCore.filasSoltas == 1 && Fichas(1).Count == 1, $"{demorou:0.0} s");
+            yield return Sair();
+            ensaiando = false;
+        }
+
+        static List<int> Elos()
+        {
+            var elos = new List<int>();
+            foreach (var p in Todas.Where(p => p.Function == (int)GameMessage.Chaining).ToArray())
+            {
+                p.Data.reader.BaseStream.Seek(0, 0);
+                elos.Add(p.Data.reader.ReadInt32());
+            }
+            return elos;
+        }
+
+        static bool Encadeou(int codigo) => Elos().Contains(codigo);
+
+        // Resposta que ativa a carta pedida, na lista de jogadas do turno.
+        static byte[] Ativar(int codigo)
+        {
+            var r = Todas[Todas.Count - 1].Data.reader;
+            r.BaseStream.Seek(1, 0);
+            for (var i = 0; i < 5; i++)
+                r.ReadBytes(r.ReadByte() * 7);
+            var quantas = r.ReadByte();
+            for (var i = 0; i < quantas; i++)
+            {
+                if ((r.ReadInt32() & 0x7fffffff) == codigo)
+                    return Inteiro(i << 16 | 5);
+                r.ReadBytes(7);
+            }
+            throw new InvalidOperationException("carta fora da lista de ativacoes: " + codigo);
+        }
+
+        static IEnumerator Prender()
+        {
+            for (var t = 0f; t < 35f && OcgCore.filasSoltas == 0; t += Time.unscaledDeltaTime) // nada alem do vigia pode devolver a fila
+            {
+                OcgCore.messagePass = false;
+                yield return null;
+            }
+        }
+
+        static GameMessage Ultima() => Fila.Count > 0 || Todas.Count == 0 ? GameMessage.Waiting : (GameMessage)Todas[Todas.Count - 1].Function;
+        static void Tocar(GameObject g) => ExecuteEvents.Execute(g, Ponteiro(), ExecuteEvents.pointerClickHandler);
+        static OmniDeck.Duelo.AnunciosTela Anuncios => Program.instance.ocgcore.Anuncios;
+        static bool Perguntando => Anuncios != null && Anuncios.Perguntando;
+
+        int zonaRespondida;
+
+        // A zona da carta nao faz parte do que se testa: responde a primeira livre, uma vez por pergunta.
+        void Zona()
+        {
+            if (Ultima() != GameMessage.SelectPlace || Todas.Count == zonaRespondida)
+                return;
+            zonaRespondida = Todas.Count;
+            Enviar(Resposta(Todas[Todas.Count - 1], new int[0]));
+        }
+
+        // Recusa as perguntas da compra e da espera. As que o jogo responde sozinho nao podem ser respondidas de novo.
+        IEnumerator AteAsJogadas()
+        {
+            yield return Ate(() =>
+            {
+                Zona();
+                if (Perguntando)
+                    Anuncios.Passar();
+                return Ultima() == GameMessage.SelectIdleCmd;
+            }, 20f);
+            Verificar("chegou na lista de jogadas", Ultima() == GameMessage.SelectIdleCmd, Ultima().ToString());
+        }
+
+        static IEnumerator Ate(Func<bool> certo, float limite)
+        {
+            var ate = Time.realtimeSinceStartup + limite;
+            while (!certo() && Time.realtimeSinceStartup < ate)
+                yield return null;
+        }
+
+        #endregion
+
+        #region Efeitos
+
+        // O numero escrito na carta do campo tem de ser o que o motor calculou.
+        IEnumerator Efeitos()
+        {
+            var caminhos = Argumento("-caminhos");
+            if (caminhos != null)
+            {
+                var ausentes = File.ReadAllLines(caminhos).Where(c => c.Length > 0 && !ABLoader.Tem(c)).ToList();
+                Verificar("todo efeito visual citado no codigo existe", ausentes.Count == 0, string.Join(" ", ausentes));
+            }
+            const int Jammer = 33911264, Vice = 54343893, Ventoa = 2009101;
+            foreach (var (nome, cartas, ordem, codigo, atk, def) in new[]
+            {
+                ("disruptor", Lua(0, Mao, Jammer), new[] { 1 }, Jammer, 400, 1200),
+                ("vice", Lua(0, Mao, Vice) + Lua(1, Campo, Elfa), new[] { 1 }, Vice, 1000, 1200),
+                ("ventoa", Lua(0, Campo, Ventoa) + Lua(1, Campo, Elfa), new[] { 5 }, Elfa, 1000, 50)
+            })
+            {
+                yield return Quebra("metade_" + nome, cartas, ordem);
+                var carta = NoCampo(codigo);
+                var texto = carta == null ? "" : carta.model.GetComponent<YgomSystem.ElementSystem.ElementObjectManager>().GetElement<TextMeshPro>("TextPowerPoint").text;
+                var limpo = System.Text.RegularExpressions.Regex.Replace(texto, "<[^>]*>", "");
+                Verificar("ATK/DEF pela metade: " + nome, carta != null && carta.GetData().Attack == atk && carta.GetData().Defense == def && limpo == $"{atk}/{def}",
+                    carta == null ? "nao entrou" : $"dados {carta.GetData().Attack}/{carta.GetData().Defense}, na carta {limpo}");
+                Verificar("numero reduzido aparece em vermelho: " + nome, texto.Contains("#FF0000") && texto.Contains("#990000"), texto);
+                yield return Sair();
+            }
+        }
+
+        #endregion
+
+        #region Duelos com robo
+
+        int[] resultado;
+
+        IEnumerator Contra(string comando, string deckDoJogador, Func<bool> parar, float limite)
+        {
+            var arquivo = Program.deckPath + DeckDeTeste + Program.ydkExpansion;
+            File.WriteAllText(arquivo, deckDoJogador);
+            foreach (var id in new Deck(arquivo).Main)
+                Conta.Atual.cartas[id] = 3;
+            Colecao.Esquecer();
+            Config.Set("DeckInUse", DeckDeTeste);
+            Config.Set("AutoRPS", "1");
+            Program.instance.ShiftToServant(Program.instance.menu);
+            yield return new WaitForSecondsRealtime(1f);
+            Program.instance.menu.OnSolo();
+            yield return new WaitForSecondsRealtime(1f);
+            Program.instance.solo.Launch(comando, false, true, true);
+            var duelo = Program.instance.ocgcore;
+            var ate = Time.realtimeSinceStartup + limite;
+            while (!duelo.showing && Time.realtimeSinceStartup < ate)
+            {
+                yield return new WaitForSecondsRealtime(0.3f);
+                Confirmar();
+                if (!Program.instance.room.showing)
+                    continue;
+                if (Room.players[Room.selfType] != null && !Room.players[Room.selfType].ready)
+                    Program.instance.room.OnReady();
+                else if (Room.isHost && Room.players[0] != null && Room.players[1] != null && Room.players[0].ready && Room.players[1].ready)
+                    TcpHelper.CtosMessage_HsStart();
+            }
+            // O fim do duelo anterior continua marcado ate este comecar.
+            while (Time.realtimeSinceStartup < ate && (Todas.Count <= 4 || DoDuelo<bool>("duelEnded")))
+                yield return new WaitForSecondsRealtime(0.15f);
+            var ultima = -1;
+            var andou = Time.realtimeSinceStartup;
+            var tamanho = 0;
+            var travou = false;
+            while (Time.realtimeSinceStartup < ate && !parar() && !DoDuelo<bool>("duelEnded"))
+            {
+                yield return new WaitForSecondsRealtime(0.15f);
+                Confirmar();
+                var todas = Todas;
+                if (Fila.Count != tamanho || Fila.Count == 0)
+                    andou = Time.realtimeSinceStartup;
+                tamanho = Fila.Count;
+                if (Time.realtimeSinceStartup - andou > 20f)
+                {
+                    travou = true;
+                    break;
+                }
+                if (tamanho > 0 || todas.Count == 0 || todas.Count - 1 == ultima)
+                    continue;
+                var quantas = todas.Count;
+                yield return new WaitForSecondsRealtime(0.35f);
+                if (todas.Count != quantas)
+                    continue;
+                ultima = quantas - 1;
+                var resposta = Responder(todas[ultima], true);
+                if (resposta != null)
+                    Enviar(resposta);
+            }
+            resultado = new[] { travou ? 1 : 0, DoDuelo<bool>("duelEnded") ? 1 : 0, duelo.turns, Todas.Count, Fila.Count };
+        }
+
+        IEnumerator SairDoRobo()
+        {
+            yield return new WaitForSecondsRealtime(1.5f);
+            var duelo = Program.instance.ocgcore;
+            if (duelo.currentPopup != null)
+            {
+                duelo.currentPopup.whenQuitDo = null;
+                duelo.currentPopup.Hide();
+            }
+            if (duelo.showing)
+                duelo.OnExit();
+            yield return new WaitForSecondsRealtime(2.5f);
+            File.Delete(Program.deckPath + DeckDeTeste + Program.ydkExpansion);
+        }
+
+        static string DeckSimples() => "#main\n" + string.Concat(new[] { Elfa, 69140098, 11091375, 43096270 + 0, 76103675, 73134081, 8842266, 45311864, 46130346, 19523799, 70095154, 65367484, 45894482, 54343893, 33911264 }.Distinct().SelectMany(c => Enumerable.Repeat(c + "\n", 3))) + "#extra\n!side\n";
+
+        // O caso relatado: o Reciclador de Restolhos manda o O-Leao ao cemiterio e a ficha entra.
+        IEnumerator Real()
+        {
+            var original = File.ReadAllLines("Data/Windbot/Decks/AI_Level8.ydk").ToList();
+            var inicio = original.IndexOf("#main") + 1;
+            foreach (var c in new[] { "12213463", "26118970", "4334811" }) // na frente: o Reciclador sai na mao inicial
+                if (original.Remove(c))
+                    original.Insert(inicio, c);
+            var arquivo = Path.GetFullPath(Path.Combine(pasta, "AI_Level8_ordenado.ydk")).Replace('\\', '/');
+            File.WriteAllLines(arquivo, original);
+            var passivo = "#main\n" + string.Concat(new[] { 89631139, 46986414, 74677422, 39111158, 38999506, 70781052, 6368038, 5053103, 77585513, 66788016, 40044918, 89943723, 58932615, 21844576 }.Select(c => $"{c}\n{c}\n{c}\n")) + "#extra\n!side\n";
+            var chegou = false;
+            yield return Contra($"Name='Nível 8' Deck='Level VIII' DeckFile='{arquivo}' Dialog=Swordsman.PT", passivo, () => chegou = Fila.Count == 0 && Entrou(FichaLeao), 150f);
+            Verificar("caso real: a ficha do O-Leao entrou contra o Nivel 8", chegou, $"turno {resultado[2]}, {resultado[3]} mensagens, travou {resultado[0]}");
+            yield return Foto("corrente_real");
+            var antes = Todas.Count;
+            yield return Jogar(new[] { 7 }, 12f, () => Todas.Count > antes + 5 && Fila.Count == 0);
+            Verificar("caso real: o duelo segue depois da ficha", Todas.Count > antes, $"{Todas.Count - antes} mensagens novas");
+            yield return SairDoRobo();
+        }
+
+        IEnumerator Duelos()
+        {
+            var robos = new[] { "'Nível 8' Deck='Level VIII'", "'Rank 5' Deck='Rank V'", "'Horus' Deck='Horus'", "'Dragunidade' Deck='Dragunity'", "'Ladrao' Deck='TimeThief'",
+                "'Olhos Azuis' Deck='Blue-Eyes'", "'Forca' Deck='SkyStriker'", "'Mago' Deck='DarkMagician'", "'Zoodiac' Deck='Zoodiac'", "'Espadalma' Deck='Swordsoul'" };
+            var primeiro = int.Parse(Argumento("-de") ?? "0");
+            Program.instance.timeScale = float.Parse(Argumento("-ritmo") ?? "1", System.Globalization.CultureInfo.InvariantCulture);
+            for (var i = primeiro; i < Math.Min(robos.Length, primeiro + int.Parse(Argumento("-quantos") ?? "2")); i++)
+            {
+                yield return Contra($"Name={robos[i]} Dialog=Swordsman.PT", DeckSimples(), () => false, 600f);
+                Verificar($"duelo {i + 1} contra {robos[i]} chega ao fim", resultado[1] == 1 && resultado[0] == 0 && resultado[3] > 50, $"{resultado[2]} turnos, {resultado[3]} mensagens, {resultado[4]} na fila");
+                yield return Foto("corrente_duelo" + (i + 1));
+                yield return SairDoRobo();
+            }
+            Program.instance.timeScale = 1f;
+        }
+
+        #endregion
+    }
+}

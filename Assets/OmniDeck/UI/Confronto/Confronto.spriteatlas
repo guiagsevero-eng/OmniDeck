@@ -1,0 +1,124 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!687078895 &4343727234628468602
+SpriteAtlas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Confronto
+  m_EditorData:
+    serializedVersion: 2
+    textureSettings:
+      serializedVersion: 2
+      anisoLevel: 0
+      compressionQuality: 0
+      maxTextureSize: 0
+      textureCompression: 0
+      filterMode: 1
+      generateMipMaps: 1
+      readable: 0
+      crunchedCompression: 0
+      sRGB: 1
+    platformSettings: []
+    packingSettings:
+      serializedVersion: 2
+      padding: 4
+      blockOffset: 0
+      allowAlphaSplitting: 0
+      enableRotation: 0
+      enableTightPacking: 0
+      enableAlphaDilation: 0
+    secondaryTextureSettings: {}
+    variantMultiplier: 1
+    packables:
+    - {fileID: 21300000, guid: eeb9d01f64a92a34aba20a51bb9a78b4, type: 3}
+    - {fileID: 21300000, guid: 63171a762d60c064dbc58a4c882b321e, type: 3}
+    - {fileID: 21300000, guid: 79ba2d73149e59247a94f0d52c4ff0f0, type: 3}
+    - {fileID: 21300000, guid: 6d446e538f64029418c70f5093acf1ad, type: 3}
+    - {fileID: 21300000, guid: ac5b26f904d38764781014e45c9d6f40, type: 3}
+    - {fileID: 21300000, guid: 2650d480443671d469dcd4b31250afe1, type: 3}
+    - {fileID: 21300000, guid: 4dcc460f67b38d04aaf600be6d623185, type: 3}
+    - {fileID: 21300000, guid: 9d68972d0e0b6484fa4ebafdba748e96, type: 3}
+    - {fileID: 21300000, guid: c8274d5f682ec3240a0dd635d8024074, type: 3}
+    - {fileID: 21300000, guid: 321c00641460e114587c14503f9f2fb1, type: 3}
+    - {fileID: 21300000, guid: 790f9bbbbe2777048aef4c8bf922e708, type: 3}
+    - {fileID: 21300000, guid: 76b894b9094e35c44a9603aba6748c1a, type: 3}
+    - {fileID: 21300000, guid: 072c544235a057248bf59c17655a57ab, type: 3}
+    - {fileID: 21300000, guid: 530997ca61f26064590421f6463aabba, type: 3}
+    - {fileID: 21300000, guid: f4c1b25d8bae0564a8ddb9b35a7c9de0, type: 3}
+    - {fileID: 21300000, guid: b7dbef18355f1a74eabe877a8a44224e, type: 3}
+    - {fileID: 21300000, guid: 7723ab57a6e09f543969c76d2ee7a9ad, type: 3}
+    - {fileID: 21300000, guid: e213a631aabda464bb99dd0d877283f9, type: 3}
+    - {fileID: 21300000, guid: a8e45cb404050dd48b02c892269a424e, type: 3}
+    - {fileID: 21300000, guid: 81ded24a8b4305d4599a4d3503de168a, type: 3}
+    bindAsDefault: 1
+    isAtlasV2: 0
+    cachedData: {fileID: 0}
+    packedSpriteRenderDataKeys:
+    - 2650d480443671d469dcd4b31250afe1: 21300000
+    - e213a631aabda464bb99dd0d877283f9: 21300000
+    - 072c544235a057248bf59c17655a57ab: 21300000
+    - 6d446e538f64029418c70f5093acf1ad: 21300000
+    - 79ba2d73149e59247a94f0d52c4ff0f0: 21300000
+    - 321c00641460e114587c14503f9f2fb1: 21300000
+    - a8e45cb404050dd48b02c892269a424e: 21300000
+    - 63171a762d60c064dbc58a4c882b321e: 21300000
+    - 7723ab57a6e09f543969c76d2ee7a9ad: 21300000
+    - b7dbef18355f1a74eabe877a8a44224e: 21300000
+    - 76b894b9094e35c44a9603aba6748c1a: 21300000
+    - ac5b26f904d38764781014e45c9d6f40: 21300000
+    - 81ded24a8b4305d4599a4d3503de168a: 21300000
+    - 530997ca61f26064590421f6463aabba: 21300000
+    - 790f9bbbbe2777048aef4c8bf922e708: 21300000
+    - 9d68972d0e0b6484fa4ebafdba748e96: 21300000
+    - f4c1b25d8bae0564a8ddb9b35a7c9de0: 21300000
+    - 4dcc460f67b38d04aaf600be6d623185: 21300000
+    - eeb9d01f64a92a34aba20a51bb9a78b4: 21300000
+    - c8274d5f682ec3240a0dd635d8024074: 21300000
+  m_MasterAtlas: {fileID: 0}
+  m_PackedSprites:
+  - {fileID: 21300000, guid: 2650d480443671d469dcd4b31250afe1, type: 3}
+  - {fileID: 21300000, guid: e213a631aabda464bb99dd0d877283f9, type: 3}
+  - {fileID: 21300000, guid: 072c544235a057248bf59c17655a57ab, type: 3}
+  - {fileID: 21300000, guid: 6d446e538f64029418c70f5093acf1ad, type: 3}
+  - {fileID: 21300000, guid: 79ba2d73149e59247a94f0d52c4ff0f0, type: 3}
+  - {fileID: 21300000, guid: 321c00641460e114587c14503f9f2fb1, type: 3}
+  - {fileID: 21300000, guid: a8e45cb404050dd48b02c892269a424e, type: 3}
+  - {fileID: 21300000, guid: 63171a762d60c064dbc58a4c882b321e, type: 3}
+  - {fileID: 21300000, guid: 7723ab57a6e09f543969c76d2ee7a9ad, type: 3}
+  - {fileID: 21300000, guid: b7dbef18355f1a74eabe877a8a44224e, type: 3}
+  - {fileID: 21300000, guid: 76b894b9094e35c44a9603aba6748c1a, type: 3}
+  - {fileID: 21300000, guid: ac5b26f904d38764781014e45c9d6f40, type: 3}
+  - {fileID: 21300000, guid: 81ded24a8b4305d4599a4d3503de168a, type: 3}
+  - {fileID: 21300000, guid: 530997ca61f26064590421f6463aabba, type: 3}
+  - {fileID: 21300000, guid: 790f9bbbbe2777048aef4c8bf922e708, type: 3}
+  - {fileID: 21300000, guid: 9d68972d0e0b6484fa4ebafdba748e96, type: 3}
+  - {fileID: 21300000, guid: f4c1b25d8bae0564a8ddb9b35a7c9de0, type: 3}
+  - {fileID: 21300000, guid: 4dcc460f67b38d04aaf600be6d623185, type: 3}
+  - {fileID: 21300000, guid: eeb9d01f64a92a34aba20a51bb9a78b4, type: 3}
+  - {fileID: 21300000, guid: c8274d5f682ec3240a0dd635d8024074, type: 3}
+  m_PackedSpriteNamesToIndex:
+  - nivel_ligado
+  - trocar
+  - dado
+  - cartao_selecionado
+  - cartao_normal
+  - caixa_verde
+  - trofeu
+  - cartao_hover
+  - segundo
+  - relogio
+  - bot
+  - nivel_desligado
+  - vida
+  - primeiro
+  - caixa_vermelha
+  - caixa_dourada
+  - regras
+  - caixa_azul
+  - cartao_fundo
+  - caixa_roxa
+  m_RenderDataMap: {}
+  m_Tag: Confronto
+  m_IsVariant: 0

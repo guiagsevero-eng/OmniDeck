@@ -1,0 +1,1011 @@
+{
+ "versao": 1,
+ "origem": "bot.conf (pt-PT) lido em 28/12/2026",
+ "categorias": [
+  {
+   "id": "1",
+   "nome": "Muito fácil",
+   "flag": "AI_LV1"
+  },
+  {
+   "id": "2",
+   "nome": "Fácil",
+   "flag": "AI_LV2"
+  },
+  {
+   "id": "3",
+   "nome": "Normal",
+   "flag": "AI_LV3"
+  },
+  {
+   "id": "4",
+   "nome": "Difícil",
+   "flag": "AI_LV4"
+  },
+  {
+   "id": "5",
+   "nome": "Extremo",
+   "flag": "AI_LV5"
+  },
+  {
+   "id": "A",
+   "nome": "Antimeta",
+   "flag": "AI_ANTI_META"
+  },
+  {
+   "id": "S",
+   "nome": "Selvagem",
+   "flag": "AI_WILD"
+  },
+  {
+   "id": "R",
+   "nome": "Rush",
+   "flag": "AI_RD"
+  }
+ ],
+ "oponentes": [
+  {
+   "id": "mokeymokey",
+   "deckBot": "MokeyMokey",
+   "nome": "Mokey Mokey",
+   "categorias": [
+    "1"
+   ],
+   "dificuldade": 1,
+   "estilo": "Treino",
+   "texto": "Quase não reage. Bom para testar combos sem interrupção.",
+   "cor": "#7a5cf0",
+   "retrato": "mokeymokey.png"
+  },
+  {
+   "id": "mokeymokeyking",
+   "deckBot": "MokeyMokeyKing",
+   "nome": "Rei Mokey Mokey",
+   "categorias": [
+    "1"
+   ],
+   "dificuldade": 1,
+   "estilo": "Treino",
+   "texto": "Igual ao Mokey Mokey, com um rei que ajuda pouco.",
+   "cor": "#e08a1e",
+   "retrato": "mokeymokeyking.png"
+  },
+  {
+   "id": "burn",
+   "deckBot": "Burn",
+   "nome": "Burn",
+   "categorias": [
+    "1"
+   ],
+   "dificuldade": 1,
+   "estilo": "Dano direto",
+   "texto": "Tira seus pontos de vida com efeitos, sem atacar.",
+   "cor": "#ee5520",
+   "retrato": "burn.png"
+  },
+  {
+   "id": "frog",
+   "deckBot": "Frog",
+   "nome": "Sapos",
+   "categorias": [
+    "1"
+   ],
+   "dificuldade": 1,
+   "estilo": "Básico",
+   "texto": "Deck simples de sapos, para quem está começando.",
+   "cor": "#5aa848",
+   "retrato": "frog.png"
+  },
+  {
+   "id": "horus",
+   "deckBot": "Horus",
+   "nome": "Horus",
+   "categorias": [
+    "1"
+   ],
+   "dificuldade": 1,
+   "estilo": "Básico",
+   "texto": "Dragões da velha guarda.",
+   "cor": "#d02f4c",
+   "retrato": "horus.png"
+  },
+  {
+   "id": "st1732",
+   "deckBot": "ST1732",
+   "nome": "Ciberso",
+   "categorias": [
+    "1"
+   ],
+   "dificuldade": 1,
+   "estilo": "Básico",
+   "texto": "Monstros Ciberso de decks iniciais.",
+   "cor": "#7a5cf0",
+   "retrato": "st1732.png"
+  },
+  {
+   "id": "oldschool",
+   "deckBot": "OldSchool",
+   "nome": "Deck clássico",
+   "categorias": [
+    "1"
+   ],
+   "dificuldade": 1,
+   "estilo": "Clássico",
+   "texto": "Monstros, Magias e Armadilhas da primeira geração.",
+   "cor": "#e08a1e",
+   "retrato": "oldschool.png"
+  },
+  {
+   "id": "dragunity",
+   "deckBot": "Dragunity",
+   "nome": "Dragunidade",
+   "categorias": [
+    "2"
+   ],
+   "dificuldade": 2,
+   "estilo": "Sincro",
+   "texto": "Equipa dragões para chegar rápido aos monstros Sincro.",
+   "cor": "#22b083",
+   "retrato": "dragunity.png"
+  },
+  {
+   "id": "level-viii",
+   "deckBot": "Level VIII",
+   "nome": "Nível 8",
+   "categorias": [
+    "2"
+   ],
+   "dificuldade": 2,
+   "estilo": "Sincro",
+   "texto": "Junta monstros menores para invocar Sincros de nível 8.",
+   "cor": "#f08a1a",
+   "retrato": "level-viii.png"
+  },
+  {
+   "id": "rank-v",
+   "deckBot": "Rank V",
+   "nome": "Classe 5",
+   "categorias": [
+    "2"
+   ],
+   "dificuldade": 2,
+   "estilo": "Xyz",
+   "texto": "Enche o campo com monstros Xyz de Classe 5.",
+   "cor": "#f08a1a",
+   "retrato": "rank-v.png"
+  },
+  {
+   "id": "zexal-weapons",
+   "deckBot": "Zexal Weapons",
+   "nome": "Armas ZEXAL",
+   "categorias": [
+    "2"
+   ],
+   "dificuldade": 2,
+   "estilo": "Xyz",
+   "texto": "Invoca Xyz de Classe 4 e os equipa com armas.",
+   "cor": "#e08a1e",
+   "retrato": "zexal-weapons.png"
+  },
+  {
+   "id": "rainbow",
+   "deckBot": "Rainbow",
+   "nome": "Arco-íris",
+   "categorias": [
+    "2"
+   ],
+   "dificuldade": 2,
+   "estilo": "Variado",
+   "texto": "Usa monstros de todos os atributos, Xyz e Sincro.",
+   "cor": "#dc5cac",
+   "retrato": "rainbow.png"
+  },
+  {
+   "id": "timethief",
+   "deckBot": "TimeThief",
+   "nome": "Ladrão do Tempo",
+   "categorias": [
+    "2"
+   ],
+   "dificuldade": 2,
+   "estilo": "Xyz",
+   "texto": "Usa as suas cartas como matéria dos Xyz dele.",
+   "cor": "#d06a34",
+   "retrato": "timethief.png"
+  },
+  {
+   "id": "purewinds",
+   "deckBot": "PureWinds",
+   "nome": "Vento Puro",
+   "categorias": [
+    "2"
+   ],
+   "dificuldade": 2,
+   "estilo": "Sincro",
+   "texto": "Só monstros de VENTO, com invocações em sequência.",
+   "cor": "#22b083",
+   "retrato": "purewinds.png"
+  },
+  {
+   "id": "chaos408",
+   "deckBot": "Chaos408",
+   "nome": "Caos (2004)",
+   "categorias": [
+    "2"
+   ],
+   "dificuldade": 2,
+   "estilo": "Clássico",
+   "texto": "O deck de Caos que dominou 2004.",
+   "cor": "#8a50e0",
+   "retrato": "chaos408.png"
+  },
+  {
+   "id": "herobeat1103",
+   "deckBot": "HeroBeat1103",
+   "nome": "HERÓI Beat (2011)",
+   "categorias": [
+    "2"
+   ],
+   "dificuldade": 2,
+   "estilo": "Clássico",
+   "texto": "HERÓIS que atacam cedo e protegem o ataque.",
+   "cor": "#d02f4c",
+   "retrato": "herobeat1103.png"
+  },
+  {
+   "id": "monarch506",
+   "deckBot": "Monarch506",
+   "nome": "Monarca (2007)",
+   "categorias": [
+    "2"
+   ],
+   "dificuldade": 2,
+   "estilo": "Clássico",
+   "texto": "Invoca por Tributo e destrói uma carta a cada vez.",
+   "cor": "#e08a1e",
+   "retrato": "monarch506.png"
+  },
+  {
+   "id": "toadally-awesome",
+   "deckBot": "Toadally Awesome",
+   "nome": "Rãalmente Demais",
+   "categorias": [
+    "3"
+   ],
+   "dificuldade": 3,
+   "estilo": "Controle",
+   "texto": "Nega suas jogadas e trava o duelo.",
+   "cor": "#5aa848",
+   "retrato": "toadally-awesome.png"
+  },
+  {
+   "id": "blue-eyes",
+   "deckBot": "Blue-Eyes",
+   "nome": "Olhos Azuis",
+   "categorias": [
+    "3"
+   ],
+   "dificuldade": 3,
+   "estilo": "Sincro e Xyz",
+   "texto": "Dragões de ataque alto, com apoio de Sincro e Xyz.",
+   "cor": "#7a5cf0",
+   "retrato": "blue-eyes.png"
+  },
+  {
+   "id": "skystriker",
+   "deckBot": "SkyStriker",
+   "nome": "Força Celeste",
+   "categorias": [
+    "3"
+   ],
+   "dificuldade": 3,
+   "estilo": "Magias",
+   "texto": "Um monstro por vez e muitas Magias de resposta.",
+   "cor": "#d02f4c",
+   "retrato": "skystriker.png"
+  },
+  {
+   "id": "orcust",
+   "deckBot": "Orcust",
+   "nome": "Orcust",
+   "categorias": [
+    "3"
+   ],
+   "dificuldade": 3,
+   "estilo": "Cemitério",
+   "texto": "Invoca pelo Cemitério e nega um efeito por turno.",
+   "cor": "#e08a1e",
+   "retrato": "orcust.png"
+  },
+  {
+   "id": "salamangreat",
+   "deckBot": "Salamangreat",
+   "nome": "Salamangrande",
+   "categorias": [
+    "3"
+   ],
+   "dificuldade": 3,
+   "estilo": "Link",
+   "texto": "Fogo que volta do Cemitério e invoca Link sobre Link.",
+   "cor": "#ee5520",
+   "retrato": "salamangreat.png"
+  },
+  {
+   "id": "lightswornshaddoldinosour",
+   "deckBot": "LightswornShaddoldinosour",
+   "nome": "Luminoso 60",
+   "categorias": [
+    "3"
+   ],
+   "dificuldade": 3,
+   "estilo": "Cemitério",
+   "texto": "60 cartas que enchem o Cemitério muito rápido.",
+   "cor": "#e08a1e",
+   "retrato": "lightswornshaddoldinosour.png"
+  },
+  {
+   "id": "darkmagician",
+   "deckBot": "DarkMagician",
+   "nome": "Mago Negro",
+   "categorias": [
+    "3"
+   ],
+   "dificuldade": 3,
+   "estilo": "Magias",
+   "texto": "Magias e Armadilhas que apoiam o Mago Negro.",
+   "cor": "#8a50e0",
+   "retrato": "darkmagician.png"
+  },
+  {
+   "id": "blueeyesmaxdragon",
+   "deckBot": "BlueEyesMaxDragon",
+   "nome": "Chaos MAX",
+   "categorias": [
+    "3"
+   ],
+   "dificuldade": 3,
+   "estilo": "Ritual",
+   "texto": "Junta forças para um único dragão Ritual gigante.",
+   "cor": "#7a5cf0",
+   "retrato": "blueeyesmaxdragon.png"
+  },
+  {
+   "id": "lightsworn",
+   "deckBot": "Lightsworn",
+   "nome": "Luminoso",
+   "categorias": [
+    "3"
+   ],
+   "dificuldade": 3,
+   "estilo": "Cemitério",
+   "texto": "Envia o próprio Deck ao Cemitério para ganhar força.",
+   "cor": "#e08a1e",
+   "retrato": "lightsworn.png"
+  },
+  {
+   "id": "mathmech",
+   "deckBot": "MathMech",
+   "nome": "Mechamático",
+   "categorias": [
+    "3"
+   ],
+   "dificuldade": 3,
+   "estilo": "Sincro e Xyz",
+   "texto": "Ciberso que chega ao ataque final em um turno.",
+   "cor": "#6affea",
+   "retrato": "mathmech.png"
+  },
+  {
+   "id": "voiceless",
+   "deckBot": "Voiceless",
+   "nome": "Voz Silenciosa",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Ritual",
+   "texto": "Ritual de LUZ que nega e protege o próprio campo.",
+   "cor": "#f08a1a",
+   "retrato": "voiceless.png"
+  },
+  {
+   "id": "zoodiac",
+   "deckBot": "Zoodiac",
+   "nome": "Zoodíaco",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Xyz",
+   "texto": "Um monstro só vira vários Xyz no mesmo turno.",
+   "cor": "#ee5520",
+   "retrato": "zoodiac.png"
+  },
+  {
+   "id": "trickstar",
+   "deckBot": "Trickstar",
+   "nome": "Trapestrela",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Dano direto",
+   "texto": "Dá dano a cada carta que você compra.",
+   "cor": "#f08a1a",
+   "retrato": "trickstar.png"
+  },
+  {
+   "id": "altergeist",
+   "deckBot": "Altergeist",
+   "nome": "Altergeist",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Armadilhas",
+   "texto": "Responde com Armadilhas e devolve suas cartas.",
+   "cor": "#22b083",
+   "retrato": "altergeist.png"
+  },
+  {
+   "id": "labrynth",
+   "deckBot": "Labrynth",
+   "nome": "Labrinto",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Armadilhas",
+   "texto": "Armadilhas normais que destroem e repõem recursos.",
+   "cor": "#d02f4c",
+   "retrato": "labrynth.png"
+  },
+  {
+   "id": "yubel",
+   "deckBot": "Yubel",
+   "nome": "Yubel",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Link",
+   "texto": "Destrói as próprias cartas para ganhar vantagem.",
+   "cor": "#8a50e0",
+   "retrato": "yubel.png"
+  },
+  {
+   "id": "malissocg",
+   "deckBot": "MalissOCG",
+   "nome": "Maliss OCG",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Link",
+   "texto": "Bane as próprias cartas e invoca de novo. Lista OCG.",
+   "cor": "#dc5cac",
+   "retrato": "malissocg.png"
+  },
+  {
+   "id": "maliss",
+   "deckBot": "Maliss",
+   "nome": "Maliss MD",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Link",
+   "texto": "Bane as próprias cartas e invoca de novo. Lista Master Duel.",
+   "cor": "#dc5cac",
+   "retrato": "maliss.png"
+  },
+  {
+   "id": "ryzeal",
+   "deckBot": "Ryzeal",
+   "nome": "Ryzeal",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Xyz",
+   "texto": "Xyz de Classe 4 com muitas respostas.",
+   "cor": "#7a5cf0",
+   "retrato": "ryzeal.png"
+  },
+  {
+   "id": "dragun",
+   "deckBot": "Dragun",
+   "nome": "Dragun",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Fusão",
+   "texto": "Uma Fusão difícil de remover, que nega e destrói.",
+   "cor": "#d02f4c",
+   "retrato": "dragun.png"
+  },
+  {
+   "id": "brave",
+   "deckBot": "Brave",
+   "nome": "Brave",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Fichas",
+   "texto": "Uma ficha de herói abre o campo com respostas prontas.",
+   "cor": "#e08a1e",
+   "retrato": "brave.png"
+  },
+  {
+   "id": "witchcraft",
+   "deckBot": "Witchcraft",
+   "nome": "Witchcraft",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Magias",
+   "texto": "60 cartas de Magias que voltam a cada turno.",
+   "cor": "#8a50e0",
+   "retrato": "witchcraft.png"
+  },
+  {
+   "id": "exosister",
+   "deckBot": "Exosister",
+   "nome": "Exosister",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Xyz",
+   "texto": "Pune quem mexe no Cemitério e bane suas cartas.",
+   "cor": "#7a5cf0",
+   "retrato": "exosister.png"
+  },
+  {
+   "id": "swordsoul",
+   "deckBot": "Swordsoul",
+   "nome": "Espadalma",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Sincro",
+   "texto": "Sincros fortes já no primeiro turno.",
+   "cor": "#f08a1a",
+   "retrato": "swordsoul.png"
+  },
+  {
+   "id": "dogmatika",
+   "deckBot": "Dogmatika",
+   "nome": "Dogmatika",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Ritual",
+   "texto": "Ataca o seu Deck Adicional antes do duelo começar.",
+   "cor": "#e08a1e",
+   "retrato": "dogmatika.png"
+  },
+  {
+   "id": "albaz",
+   "deckBot": "Albaz",
+   "nome": "Albaz",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Fusão",
+   "texto": "Usa os seus monstros como matéria de Fusão.",
+   "cor": "#d06a34",
+   "retrato": "albaz.png"
+  },
+  {
+   "id": "kashtira",
+   "deckBot": "Kashtira",
+   "nome": "Kashtira",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Banimento",
+   "texto": "Bane seu Deck virado para baixo e bloqueia zonas.",
+   "cor": "#d02f4c",
+   "retrato": "kashtira.png"
+  },
+  {
+   "id": "zefra",
+   "deckBot": "Zefra",
+   "nome": "Zefra",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Pêndulo",
+   "texto": "60 cartas de Pêndulo com invocações enormes.",
+   "cor": "#e08a1e",
+   "retrato": "zefra.png"
+  },
+  {
+   "id": "superheavysamurai",
+   "deckBot": "SuperheavySamurai",
+   "nome": "Samurai Superpesado",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Pêndulo",
+   "texto": "Ataca em Posição de Defesa e quase não usa Magias.",
+   "cor": "#d06a34",
+   "retrato": "superheavysamurai.png"
+  },
+  {
+   "id": "apophis",
+   "deckBot": "Apophis",
+   "nome": "Apophis",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Armadilhas",
+   "texto": "Armadilhas que viram monstros.",
+   "cor": "#e08a1e",
+   "retrato": "apophis.png"
+  },
+  {
+   "id": "be2025",
+   "deckBot": "BE2025",
+   "nome": "Olhos Azuis 2025",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Sincro",
+   "texto": "A versão moderna, com Sincros que negam efeitos.",
+   "cor": "#7a5cf0",
+   "retrato": "be2025.png"
+  },
+  {
+   "id": "sacredbeast",
+   "deckBot": "SacredBeast",
+   "nome": "Bestas Sagradas",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Fusão",
+   "texto": "Três monstros gigantes que resistem a quase tudo.",
+   "cor": "#d02f4c",
+   "retrato": "sacredbeast.png"
+  },
+  {
+   "id": "neko",
+   "deckBot": "Neko",
+   "nome": "Yummy",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Sincro",
+   "texto": "Sincros de nível baixo que se repetem sem parar.",
+   "cor": "#dc5cac",
+   "retrato": "neko.png"
+  },
+  {
+   "id": "tearlaments",
+   "deckBot": "Tearlaments",
+   "nome": "Lagrimentiara",
+   "categorias": [
+    "4",
+    "S"
+   ],
+   "dificuldade": 4,
+   "estilo": "Fusão",
+   "texto": "Faz Fusões quando as cartas caem no Cemitério.",
+   "cor": "#8a50e0",
+   "retrato": "tearlaments.png"
+  },
+  {
+   "id": "archfiend",
+   "deckBot": "Archfiend",
+   "nome": "Arquidemônio",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Demônio",
+   "texto": "Demônios que destroem o campo dos dois lados.",
+   "cor": "#ee5520",
+   "retrato": "archfiend.png"
+  },
+  {
+   "id": "ashtra",
+   "deckBot": "Ashtra",
+   "nome": "Ashtra",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Recente",
+   "texto": "Deck recente. Descubra jogando.",
+   "cor": "#22b083",
+   "retrato": "ashtra.png"
+  },
+  {
+   "id": "enneacraft",
+   "deckBot": "Enneacraft",
+   "nome": "Enneacraft",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Recente",
+   "texto": "Deck recente. Descubra jogando.",
+   "cor": "#d06a34",
+   "retrato": "enneacraft.png"
+  },
+  {
+   "id": "pumpking",
+   "deckBot": "Pumpking",
+   "nome": "Rei Abóbora",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Recente",
+   "texto": "Deck recente. Descubra jogando.",
+   "cor": "#5aa848",
+   "retrato": "pumpking.png"
+  },
+  {
+   "id": "rank8",
+   "deckBot": "Rank8",
+   "nome": "Classe 8",
+   "categorias": [
+    "4"
+   ],
+   "dificuldade": 4,
+   "estilo": "Xyz",
+   "texto": "Xyz de Classe 8 com ataque muito alto.",
+   "cor": "#e08a1e",
+   "retrato": "rank8.png"
+  },
+  {
+   "id": "chaosritual",
+   "deckBot": "ChaosRitual",
+   "nome": "Ritual da Luz e das Trevas",
+   "categorias": [
+    "5"
+   ],
+   "dificuldade": 5,
+   "estilo": "Ritual",
+   "texto": "Rituais de LUZ e TREVAS com respostas no seu turno.",
+   "cor": "#f0e0ff",
+   "retrato": "chaosritual.png"
+  },
+  {
+   "id": "elfnote",
+   "deckBot": "Elfnote",
+   "nome": "Elfnote",
+   "categorias": [
+    "5"
+   ],
+   "dificuldade": 5,
+   "estilo": "Recente",
+   "texto": "Um dos mais difíceis. Deck recente.",
+   "cor": "#f08a1a",
+   "retrato": "elfnote.png"
+  },
+  {
+   "id": "radianttyphoon",
+   "deckBot": "RadiantTyphoon",
+   "nome": "Tufão Radiante",
+   "categorias": [
+    "5"
+   ],
+   "dificuldade": 5,
+   "estilo": "Magias",
+   "texto": "Um dos mais difíceis. Magias Rápidas em sequência.",
+   "cor": "#22b083",
+   "retrato": "radianttyphoon.png"
+  },
+  {
+   "id": "thecrimsonking",
+   "deckBot": "TheCrimsonKing",
+   "nome": "O Rei Carmesim",
+   "categorias": [
+    "5"
+   ],
+   "dificuldade": 5,
+   "estilo": "Sincro",
+   "texto": "Um dos mais difíceis. Sincros que destroem tudo.",
+   "cor": "#d02f4c",
+   "retrato": "thecrimsonking.png"
+  },
+  {
+   "id": "thunderdragon",
+   "deckBot": "ThunderDragon",
+   "nome": "Dragão do Trovão",
+   "categorias": [
+    "S"
+   ],
+   "dificuldade": 5,
+   "estilo": "Fusão",
+   "texto": "Impede que você adicione cartas do Deck à mão.",
+   "cor": "#f08a1a",
+   "retrato": "thunderdragon.png"
+  },
+  {
+   "id": "yosenju",
+   "deckBot": "Yosenju",
+   "nome": "Yosenju",
+   "categorias": [
+    "A"
+   ],
+   "dificuldade": 4,
+   "estilo": "Devolver",
+   "texto": "Ataca, volta para a mão e devolve as suas cartas.",
+   "cor": "#d02f4c",
+   "retrato": "yosenju.png"
+  },
+  {
+   "id": "qliphort",
+   "deckBot": "Qliphort",
+   "nome": "Qliphort",
+   "categorias": [
+    "A"
+   ],
+   "dificuldade": 4,
+   "estilo": "Travas",
+   "texto": "Limita suas invocações e ataca com Tributos.",
+   "cor": "#e08a1e",
+   "retrato": "qliphort.png"
+  },
+  {
+   "id": "familiarpossessed",
+   "deckBot": "FamiliarPossessed",
+   "nome": "Espírito-Possuído",
+   "categorias": [
+    "A"
+   ],
+   "dificuldade": 4,
+   "estilo": "Travas",
+   "texto": "Poucos monstros e muitos efeitos que travam o duelo.",
+   "cor": "#22b083",
+   "retrato": "familiarpossessed.png"
+  },
+  {
+   "id": "phantasm",
+   "deckBot": "Phantasm",
+   "nome": "Phantasm",
+   "categorias": [
+    "A"
+   ],
+   "dificuldade": 4,
+   "estilo": "Armadilhas",
+   "texto": "Quase só Armadilhas. Ataque com cuidado.",
+   "cor": "#7a5cf0",
+   "retrato": "phantasm.png"
+  },
+  {
+   "id": "chainburn",
+   "deckBot": "ChainBurn",
+   "nome": "Chain Burn",
+   "categorias": [
+    "A"
+   ],
+   "dificuldade": 4,
+   "estilo": "Dano direto",
+   "texto": "Encadeia Armadilhas até zerar seus pontos de vida.",
+   "cor": "#ee5520",
+   "retrato": "chainburn.png"
+  },
+  {
+   "id": "grenmajuthunderboarder",
+   "deckBot": "GrenMajuThunderBoarder",
+   "nome": "Gren Maju",
+   "categorias": [
+    "A"
+   ],
+   "dificuldade": 4,
+   "estilo": "Banimento",
+   "texto": "Bane o próprio Deck para um monstro de ataque enorme.",
+   "cor": "#ee5520",
+   "retrato": "grenmajuthunderboarder.png"
+  },
+  {
+   "id": "busterblader",
+   "deckBot": "BusterBlader",
+   "nome": "Buster Blader",
+   "categorias": [
+    "R"
+   ],
+   "dificuldade": 3,
+   "estilo": "Tributo",
+   "texto": "Espadas e dragões com Tributos fortes.",
+   "cor": "#e08a1e",
+   "retrato": "busterblader.png"
+  },
+  {
+   "id": "dinocarriagedynarmix",
+   "deckBot": "DinocarriageDynarmix",
+   "nome": "Dinocarriage Dynarmix",
+   "categorias": [
+    "R"
+   ],
+   "dificuldade": 3,
+   "estilo": "Tributo",
+   "texto": "Dinossauros que crescem com Tributos.",
+   "cor": "#d06a34",
+   "retrato": "dinocarriagedynarmix.png"
+  },
+  {
+   "id": "saikyobattleflag",
+   "deckBot": "SaikyoBattleFlag",
+   "nome": "Saikyo Battle Flag",
+   "categorias": [
+    "R"
+   ],
+   "dificuldade": 3,
+   "estilo": "Agressivo",
+   "texto": "Máquinas que pressionam em batalha.",
+   "cor": "#d02f4c",
+   "retrato": "saikyobattleflag.png"
+  },
+  {
+   "id": "excutie",
+   "deckBot": "Excutie",
+   "nome": "Excutie",
+   "categorias": [
+    "R"
+   ],
+   "dificuldade": 3,
+   "estilo": "Ritmo",
+   "texto": "Monstros de nível 6 com mudanças de ritmo.",
+   "cor": "#dc5cac",
+   "retrato": "excutie.png"
+  },
+  {
+   "id": "obsidianmagical",
+   "deckBot": "ObsidianMagical",
+   "nome": "Obsidian Magical",
+   "categorias": [
+    "R"
+   ],
+   "dificuldade": 3,
+   "estilo": "Magias",
+   "texto": "Magos sombrios que reciclam Magias.",
+   "cor": "#8a50e0",
+   "retrato": "obsidianmagical.png"
+  },
+  {
+   "id": "thelegend",
+   "deckBot": "TheLegend",
+   "nome": "The Legend",
+   "categorias": [
+    "R"
+   ],
+   "dificuldade": 3,
+   "estilo": "Variado",
+   "texto": "Uma pilha de monstros famosos e Magias fortes.",
+   "cor": "#e08a1e",
+   "retrato": "thelegend.png"
+  },
+  {
+   "id": "mituzi",
+   "deckBot": "Mituzi",
+   "nome": "Mituzi",
+   "categorias": [
+    "R"
+   ],
+   "dificuldade": 3,
+   "estilo": "Controle",
+   "texto": "Controle estável, bom para aprender o formato Rush.",
+   "cor": "#5aa848",
+   "retrato": "mituzi.png"
+  }
+ ]
+}

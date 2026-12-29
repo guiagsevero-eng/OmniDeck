@@ -1,0 +1,1883 @@
+{
+  "_GRP_": "SN0828",
+  "_LNG_": "pt-BR",
+  "info": {
+    "V0828_01_00_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Sou Gurimo.\nDerrotarei você!\nPela Doma e pelo Mestre Rafael!"
+    },
+    "V0828_01_00_01_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Você não tem escolha a não ser me encarar em um Duelo!"
+    },
+    "V0828_01_00_02_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Você possui algo que desejo.\nSua alma!"
+    },
+    "V0828_01_00_03_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Hehehehe.\nVamos ver o que você sabe fazer."
+    },
+    "V0828_01_00_04_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        1,
+        41
+      ],
+      "text": "Estive esperando por você, Yugi Muto."
+    },
+    "V0828_01_00_04_1": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ou devo dizer: o Faraó!"
+    },
+    "V0828_01_00_05_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        1,
+        41,
+        6
+      ],
+      "text": "Você controla poderes antigos, mas eu também!"
+    },
+    "V0828_01_00_06_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        7
+      ],
+      "text": "Weevil Underwood...\nQuod valedico vestrum animus. "
+    },
+    "V0828_01_00_07_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        8
+      ],
+      "text": "Quod valedico vestrum animus, Rex Raptor."
+    },
+    "V0828_01_00_08_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        49,
+        50,
+        51,
+        52
+      ],
+      "text": "O que quer que queira de mim, ofereço de bom grado."
+    },
+    "V0828_02_00_00_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ao Duelo!"
+    },
+    "V0828_03_00_00_0": {
+      "face": 8,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Em breve, oferecerei sua alma à Grande Besta!"
+    },
+    "V0828_03_00_00_1": {
+      "face": 8,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "É meu turno!"
+    },
+    "V0828_03_00_01_0": {
+      "face": 8,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Seus ataques são fracos demais para me ferir!"
+    },
+    "V0828_03_00_01_1": {
+      "face": 8,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Meu turno!"
+    },
+    "V0828_04_00_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Compro!"
+    },
+    "V0828_03_00_02_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Bem, então..."
+    },
+    "V0828_03_00_02_1": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "É meu turno!"
+    },
+    "V0828_03_00_03_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Meu turno!"
+    },
+    "V0828_04_00_01_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Compro!"
+    },
+    "V0828_03_00_04_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Argh..."
+    },
+    "V0828_03_00_04_1": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "É meu turno!"
+    },
+    "V0828_03_00_05_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Impressionante.\nMas longe de me intimidar!"
+    },
+    "V0828_03_00_05_1": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Meu turno!"
+    },
+    "V0828_04_00_02_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Compro!"
+    },
+    "V0828_05_00_00_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Veja a imensidão das minhas habilidades!"
+    },
+    "V0828_05_00_00_1": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Eu cooompro!"
+    },
+    "V0828_06_01_00_0": {
+      "face": 1,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Eis o que vou fazer!"
+    },
+    "V0828_06_01_01_0": {
+      "face": 1,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Agora é a hora."
+    },
+    "V0828_06_01_02_0": {
+      "face": 1,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Nada que você possui pode me deter!"
+    },
+    "V0828_06_01_03_0": {
+      "face": 1,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Veja!"
+    },
+    "V0828_07_00_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Da minha mão..."
+    },
+    "V0828_07_01_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo um Card de Magia!"
+    },
+    "V0828_07_02_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo uma Magia Rápida!"
+    },
+    "V0828_07_03_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo uma Magia Contínua!"
+    },
+    "V0828_07_04_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo uma Magia de Equipamento!"
+    },
+    "V0828_07_05_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo uma Magia de Ritual!"
+    },
+    "V0828_07_06_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo minha Armadilha!"
+    },
+    "V0828_07_07_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo minha Armadilha Contínua!"
+    },
+    "V0828_07_08_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo uma Armadilha de Resposta!"
+    },
+    "V0828_07_09_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Viro o card que Baixei!"
+    },
+    "V0828_07_09_01_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Meu card Baixado!"
+    },
+    "V0828_07_10_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo o efeito do meu monstro!"
+    },
+    "V0828_07_11_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo uma Magia de Campo!"
+    },
+    "V0828_07_12_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo um efeito!"
+    },
+    "V0828_07_13_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Baixo a Escala de Pêndulo!"
+    },
+    "V0828_07_14_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo um Efeito de Pêndulo!"
+    },
+    "V0828_07_15_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo uma Magia de Ritual!"
+    },
+    "V0828_10_00_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Apareça!"
+    },
+    "V0828_10_00_01_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Revele-se!"
+    },
+    "V0828_10_00_02_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Olhe bem para isto!"
+    },
+    "V0828_10_00_03_0": {
+      "face": 8,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Hahahahaha!"
+    },
+    "V0828_11_00_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invoco um monstro!"
+    },
+    "V0828_11_01_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invoco um monstro em Posição de Defesa!"
+    },
+    "V0828_11_02_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Invocação-Especial de um monstro!"
+    },
+    "V0828_11_03_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ofereço um monstro como Tributo!"
+    },
+    "V0828_11_04_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Invocação-Tributo de um monstro!"
+    },
+    "V0828_11_04_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Tributo!"
+    },
+    "V0828_11_05_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Invocação-Fusão de um monstro!"
+    },
+    "V0828_11_05_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Fusão!"
+    },
+    "V0828_11_06_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Invocação-Ritual de um monstro!"
+    },
+    "V0828_11_06_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Ritual!"
+    },
+    "V0828_11_07_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Invocação-Sincro de um monstro!"
+    },
+    "V0828_11_07_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Sincro!"
+    },
+    "V0828_11_08_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Invocação-Xyz de um monstro!"
+    },
+    "V0828_11_08_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Xyz!"
+    },
+    "V0828_11_09_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Invocação-Pêndulo de um monstro!"
+    },
+    "V0828_11_09_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Pêndulo!"
+    },
+    "V0828_11_10_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Invocação-Link de um monstro!"
+    },
+    "V0828_11_10_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Link!"
+    },
+    "V0828_11_11_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Invocação-Máxima de um monstro!"
+    },
+    "V0828_11_11_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Máxima!"
+    },
+    "V0828_11_12_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Invocação-Fusão de um monstro!"
+    },
+    "V0828_11_12_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Fusão!"
+    },
+    "V0828_11_13_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Fusão de Contato de um monstro!"
+    },
+    "V0828_11_13_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Fusão de Contato!"
+    },
+    "V0828_11_14_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Faço a Invocação-Ritual de um monstro!"
+    },
+    "V0828_11_14_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Invocação-Ritual!"
+    },
+    "V0828_14_00_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Batalhar!"
+    },
+    "V0828_14_00_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Pronto para a batalha?"
+    },
+    "V0828_15_00_00_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Vamos!"
+    },
+    "V0828_15_00_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Vá embora!"
+    },
+    "V0828_15_00_02_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Seu fracote não pode fazer nada contra mim!"
+    },
+    "V0828_17_00_00_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Meu monstro ataca!"
+    },
+    "V0828_17_00_01_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ataco com meu monstro!"
+    },
+    "V0828_17_00_02_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Hora de atacar!"
+    },
+    "V0828_16_00_00_0": {
+      "face": 8,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Hahahaha!"
+    },
+    "V0828_16_00_01_0": {
+      "face": 8,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Seu destino está selado!"
+    },
+    "V0828_18_00_00_0": {
+      "face": 8,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ataque direto!"
+    },
+    "V0828_18_00_01_0": {
+      "face": 8,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Meu monstro faz um ataque direto!"
+    },
+    "V0828_20_00_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Vou Baixar um card."
+    },
+    "V0828_20_00_01_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Estou Baixando um card."
+    },
+    "V0828_20_01_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Vou Baixar um monstro."
+    },
+    "V0828_20_01_01_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Baixo um monstro."
+    },
+    "V0828_21_00_00_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Hehehehe.\nVocê está sem opções."
+    },
+    "V0828_21_00_00_1": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Termino meu turno!"
+    },
+    "V0828_21_00_01_0": {
+      "face": 8,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Se não fizer alguma coisa, sua alma deixará de existir!"
+    },
+    "V0828_21_00_01_1": {
+      "face": 8,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Termino meu turno!"
+    },
+    "V0828_21_00_02_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Isso encerra meu turno!"
+    },
+    "V0828_21_00_03_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ah. Você conseguiu sobreviver.\nPor enquanto."
+    },
+    "V0828_21_00_03_1": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Termino meu turno!"
+    },
+    "V0828_21_00_04_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Argh..."
+    },
+    "V0828_21_00_04_1": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Estou terminando meu turno!"
+    },
+    "V0828_21_00_05_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Este Duelo ainda não acabou!"
+    },
+    "V0828_21_00_05_1": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Termino meu turno!"
+    },
+    "V0828_28_00_00_0": {
+      "face": 38,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Sua alma agora se tornará oferenda à Grande Besta!"
+    },
+    "V0828_28_00_01_0": {
+      "face": 38,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Nem os Deuses Egípcios podem resistir a Orichalcos!"
+    },
+    "V0828_28_00_02_0": {
+      "face": 38,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Orichalcos torna meus monstros invencíveis!"
+    },
+    "V0828_28_00_03_0": {
+      "face": 38,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Só o vencedor pode sair do selo!\nVocê nunca conseguirá escapar!"
+    },
+    "V0828_28_00_04_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        49,
+        50,
+        51,
+        52
+      ],
+      "text": "Todo mérito desta vitória pertence à Grande Besta..."
+    },
+    "V0828_29_00_00_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Você deve ter travado tantas batalhas quanto eu..."
+    },
+    "V0828_29_00_01_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Mestre Rafael...\nFalhei com você..."
+    },
+    "V0828_29_00_02_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Agh...\nAhhhhhhh!"
+    },
+    "V0828_29_00_03_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Não é possível...\nComo Orichalcos pôde falhar?"
+    },
+    "V0828_29_00_04_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        1,
+        41,
+        6
+      ],
+      "text": "Vejo porque você é conhecido como Rei dos Jogos."
+    },
+    "V0828_29_00_05_0": {
+      "face": 5,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        49
+      ],
+      "text": "Impressionante como sempre, Mestre Rafael."
+    },
+    "V0828_29_00_06_0": {
+      "face": 5,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        50,
+        51,
+        52
+      ],
+      "text": "É só questão de tempo até a Grande Besta despertar."
+    },
+    "V0828_31_00_00_0": {
+      "face": 4,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "O quê?!"
+    },
+    "V0828_31_00_01_0": {
+      "face": 4,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Não pode ser!"
+    },
+    "V0828_33_00_00_0": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Esta força sagrada agora é toda minha!"
+    },
+    "V0828_33_00_01_0": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Ofereço a você o poder de Orichalcos!"
+    },
+    "V0828_33_00_02_0": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Contemple a força que nasceu das profundezas das trevas!"
+    },
+    "V0828_30_00_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Você não é qualquer Duelista."
+    },
+    "V0828_30_00_01_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Capturarei sua alma!"
+    },
+    "V0828_30_00_02_0": {
+      "face": 38,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Nós dois não podemos sair destas fronteiras sagradas!"
+    },
+    "V0828_34_00_00_0": {
+      "face": 38,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "O Selo de Orichalcos desafia todos os Duelistas!"
+    },
+    "V0828_34_00_01_0": {
+      "face": 38,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Até o Duelo acabar, ninguém entra ou sai do Selo!"
+    },
+    "V0828_34_00_02_0": {
+      "face": 38,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Só o vencedor pode atravessar a fronteira do Selo!"
+    },
+    "V0828_34_00_03_0": {
+      "face": 38,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "A alma do perdedor ficará em cárcere para sempre!"
+    },
+    "V0828_34_00_04_0": {
+      "face": 38,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "No Orichalcos, Itens do Milênio não passam de brinquedos!"
+    },
+    "V0828_34_00_05_0": {
+      "face": 38,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Com o poder de Orichalcos, posso fazer o impossível!"
+    },
+    "V0828_34_00_06_0": {
+      "face": 38,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Orichalcos liberta o poder sombrio dos meus monstros!"
+    },
+    "V0828_34_00_07_0": {
+      "face": 38,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Permita que Orichalcos acolha e fortaleça você!"
+    },
+    "V0828_34_00_08_0": {
+      "face": 8,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Veja por conta própria se consigo controlar este card."
+    },
+    "V0828_34_00_09_0": {
+      "face": 8,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Você enlouqueceu?\nÉ uma estratégia insana."
+    },
+    "V0828_32_00_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Yu-Gi-Oh! Duel Links"
+    },
+    "V0828_32_00_01_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Yu-Gi-Oh! Duel Links!\nQuem põe os pés neste mundo tem de provar que sabe Duelar!"
+    },
+    "V0828_35_00_00_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Sou Gurimo.\nAquele que serve ao Mestre Rafael da Doma."
+    },
+    "V0828_35_00_01_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Estou aqui para capturar sua alma!"
+    },
+    "V0828_36_00_00_0": {
+      "face": 8,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Mostre a eles o quão poderoso você é!"
+    },
+    "V0828_36_00_01_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "É seu turno."
+    },
+    "V0828_36_00_02_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Argh...\nDeixo este Duelo para você."
+    },
+    "V0828_36_00_03_0": {
+      "face": 5,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        49
+      ],
+      "text": "Mestre Rafael, este Duelo é nosso."
+    },
+    "V0828_36_00_04_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        49
+      ],
+      "text": "Mostre a eles sua força, Mestre Rafael."
+    },
+    "V0828_36_00_05_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        49
+      ],
+      "text": "Imploro o seu perdão, Mestre Rafael..."
+    },
+    "V0828_36_00_06_0": {
+      "face": 5,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        50,
+        51,
+        52
+      ],
+      "text": "Capture as almas deles!"
+    },
+    "V0828_36_00_07_0": {
+      "face": 1,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        50,
+        51,
+        52
+      ],
+      "text": "Sei que você encerrará este Duelo."
+    },
+    "V0828_36_00_08_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [
+        50,
+        51,
+        52
+      ],
+      "text": "Peço perdão..."
+    },
+    "V0828_08_00_00_0": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 1,
+      "card": [
+        10327
+      ],
+      "duelist": [],
+      "text": "A magia deste card já existia muito antes do Egito Antigo!"
+    },
+    "V0828_08_00_00_1": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Com mais poder do que todos os três Deuses Egípcios!"
+    },
+    "V0828_08_00_00_2": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Ativo O Selo de Orichalcos!"
+    },
+    "V0828_08_00_01_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4842
+      ],
+      "duelist": [],
+      "text": "Revivo um monstro com a Magia Reviver Monstro!"
+    },
+    "V0828_08_00_02_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5330
+      ],
+      "duelist": [],
+      "text": "Ativo meu Card de Magia!\nO Regresso do Guerreiro Vivo!"
+    },
+    "V0828_08_00_03_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5327
+      ],
+      "duelist": [],
+      "text": "Ativo a Magia Contínua A Força A.!"
+    },
+    "V0828_08_00_04_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5479
+      ],
+      "duelist": [],
+      "text": "O Card de Magia Card da Santidade!"
+    },
+    "V0828_08_00_05_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5328
+      ],
+      "duelist": [],
+      "text": "Ativo meu Card de Magia Reforço do Exército!"
+    },
+    "V0828_08_00_06_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        10187
+      ],
+      "duelist": [],
+      "text": "Ativo o Card de Magia Livro de Magia dos Segredos!"
+    },
+    "V0828_08_00_07_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5490
+      ],
+      "duelist": [],
+      "text": "Ativo meu Card de Armadilha!\nSoldados Escondidos!"
+    },
+    "V0828_09_00_00_0": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4998
+      ],
+      "duelist": [],
+      "text": "Ativo o efeito de Obelisco, o Atormentador!"
+    },
+    "V0828_09_00_00_1": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Punho da Fúria!"
+    },
+    "V0828_09_00_01_0": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4998
+      ],
+      "duelist": [],
+      "text": "Ativo o efeito Obelisco Sombrio!"
+    },
+    "V0828_09_00_01_1": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Punho da Fúria!"
+    },
+    "V0828_09_00_02_0": {
+      "face": 1,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4998
+      ],
+      "duelist": [],
+      "text": "Já não tenho mais força para controlar este Deus Egípcio."
+    },
+    "V0828_09_00_03_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5316
+      ],
+      "duelist": [],
+      "text": "Freed, o General sem Igual ativa o efeito dele!"
+    },
+    "V0828_09_00_04_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5824
+      ],
+      "duelist": [],
+      "text": "Ativo o efeito de Freed, o Caminhante Corajoso!"
+    },
+    "V0828_09_00_05_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5285
+      ],
+      "duelist": [],
+      "text": "Makyura, o Destruidor ativa seu efeito!"
+    },
+    "V0828_09_00_06_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5318
+      ],
+      "duelist": [],
+      "text": "Capitão Saqueador tem um efeito muito especial!"
+    },
+    "V0828_09_00_07_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5325
+      ],
+      "duelist": [],
+      "text": "Ativando o efeito de Manipuladora Sombria!"
+    },
+    "V0828_09_00_08_0": {
+      "face": 33,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        7798
+      ],
+      "duelist": [],
+      "text": "Freed, General das Trevas ativa o efeito dele!"
+    },
+    "V0828_09_00_09_0": {
+      "face": 33,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        7561
+      ],
+      "duelist": [],
+      "text": "Grepher Negro ativa o efeito dele!"
+    },
+    "V0828_09_00_10_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        15780
+      ],
+      "duelist": [],
+      "text": "Ativo o efeito de Grepher Caótico!"
+    },
+    "V0828_13_00_00_0": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 1,
+      "card": [
+        4998
+      ],
+      "duelist": [],
+      "text": "Mostre-se!\nObelisco, o Atormentador!"
+    },
+    "V0828_13_00_00_1": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 1,
+      "card": [],
+      "duelist": [],
+      "text": "Hahaha!\nHaaaaaahahahaha!"
+    },
+    "V0828_13_00_01_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5316
+      ],
+      "duelist": [],
+      "text": "Freed, o General sem Igual!"
+    },
+    "V0828_13_00_02_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5824
+      ],
+      "duelist": [],
+      "text": "Freed, o Caminhante Corajoso!"
+    },
+    "V0828_13_00_03_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5017
+      ],
+      "duelist": [],
+      "text": "Cavaleiro Comando!"
+    },
+    "V0828_13_00_04_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5285
+      ],
+      "duelist": [],
+      "text": "Das sombras mais profundas surge Makyura, o Destruidor!"
+    },
+    "V0828_13_00_05_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5320
+      ],
+      "duelist": [],
+      "text": "Guerreiro Dai Grepher!"
+    },
+    "V0828_13_00_06_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5318
+      ],
+      "duelist": [],
+      "text": "Capitão Saqueador!"
+    },
+    "V0828_13_00_07_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5325
+      ],
+      "duelist": [],
+      "text": "Manipuladora Sombria!"
+    },
+    "V0828_13_00_08_0": {
+      "face": 33,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        7798
+      ],
+      "duelist": [],
+      "text": "O Monstro Sombrio, Freed, General das Trevas!"
+    },
+    "V0828_13_00_09_0": {
+      "face": 33,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        7561
+      ],
+      "duelist": [],
+      "text": "Vislumbre as trevas mais sombrias!\nGrepher Negro!"
+    },
+    "V0828_13_00_10_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        15780
+      ],
+      "duelist": [],
+      "text": "Grepher Caótico!"
+    },
+    "V0828_19_00_00_0": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4998
+      ],
+      "duelist": [],
+      "text": "Obelisco, o Atormentador!\nAtacar!"
+    },
+    "V0828_19_00_00_1": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Punho do Destino!"
+    },
+    "V0828_19_00_01_0": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        4998
+      ],
+      "duelist": [],
+      "text": "Obelisco Sombrio ataca!"
+    },
+    "V0828_19_00_01_1": {
+      "face": 38,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Punho do Destino!"
+    },
+    "V0828_19_00_02_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5316
+      ],
+      "duelist": [],
+      "text": "Freed, o General sem Igual!\nAtacar!"
+    },
+    "V0828_19_00_03_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5824
+      ],
+      "duelist": [],
+      "text": "Atacar, Freed, o Caminhante Corajoso!"
+    },
+    "V0828_19_00_04_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5017
+      ],
+      "duelist": [],
+      "text": "Cavaleiro Comando!\nAtacar!"
+    },
+    "V0828_19_00_05_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5285
+      ],
+      "duelist": [],
+      "text": "Makyura, o Destruidor!\nAtacar!"
+    },
+    "V0828_19_00_05_1": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Corte das Três Garras!"
+    },
+    "V0828_19_00_06_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5320
+      ],
+      "duelist": [],
+      "text": "Guerreiro Dai Grepher!\nAtacar!"
+    },
+    "V0828_19_00_07_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5318
+      ],
+      "duelist": [],
+      "text": "Atacar, Capitão Saqueador!"
+    },
+    "V0828_19_00_08_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        5325
+      ],
+      "duelist": [],
+      "text": "Manipuladora Sombria!\nPegue seu chicote!"
+    },
+    "V0828_19_00_09_0": {
+      "face": 33,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        7798
+      ],
+      "duelist": [],
+      "text": "Freed, General das Trevas!\nAtacar!"
+    },
+    "V0828_19_00_10_0": {
+      "face": 33,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        7561
+      ],
+      "duelist": [],
+      "text": "Grepher Negro ataca!"
+    },
+    "V0828_19_00_11_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [
+        15780
+      ],
+      "duelist": [],
+      "text": "Grepher Caótico!\nAtacar!"
+    },
+    "V0828_48_00_00_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Vamos começar!"
+    },
+    "V0828_48_01_00_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Prepare-se para acelerar!"
+    },
+    "V0828_51_00_00_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Gurimo da Doma!"
+    },
+    "V0828_51_01_00_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Vamos pro Rush!"
+    },
+    "V0828_49_00_00_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Aceito este desafio!"
+    },
+    "V0828_49_01_00_0": {
+      "face": 3,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Turbo Rush Duel!"
+    },
+    "V0828_22_00_00_0": {
+      "face": 4,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ah!"
+    },
+    "V0828_22_00_01_0": {
+      "face": 4,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Argh!"
+    },
+    "V0828_22_00_02_0": {
+      "face": 4,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Aah!"
+    },
+    "V0828_26_00_00_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ergh..."
+    },
+    "V0828_26_00_01_0": {
+      "face": 3,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Não foi nada!"
+    },
+    "V0828_26_00_02_0": {
+      "face": 2,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Tudo que você faz é inútil!"
+    },
+    "V0828_25_00_00_0": {
+      "face": 4,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Ahhhh!"
+    },
+    "V0828_25_00_01_0": {
+      "face": 4,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Aaaaah!"
+    },
+    "V0828_25_00_02_0": {
+      "face": 4,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Aaagh!"
+    },
+    "V0828_27_00_00_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Agh..."
+    },
+    "V0828_27_00_01_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Você não vai escapar impune..."
+    },
+    "V0828_27_00_02_0": {
+      "face": 7,
+      "frame": 0,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Impossível..."
+    },
+    "V0828_24_00_00_0": {
+      "face": 7,
+      "frame": 1,
+      "cutin": 0,
+      "card": [],
+      "duelist": [],
+      "text": "Aaaaaagh..."
+    },
+    "V0828_23_00_00_0": {
+      "face": 4,
+      "frame": 1,
+      "cutin": 3,
+      "card": [],
+      "duelist": [],
+      "text": "Aaaaaaaaaaargh!"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Um programa so: fora da pasta do jogo ele instala; dentro dela, atualiza e abre o jogo. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <DebugType>none</DebugType>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <AssemblyName>OmniDeck-Setup</AssemblyName>
+    <AssemblyTitle>OmniDeck</AssemblyTitle>
+    <Product>OmniDeck</Product>
+    <Company>OmniDeck</Company>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="Exists('omnideck.ico')">omnideck.ico</ApplicationIcon>
+    <BaseIntermediateOutputPath>$(TEMP)\omnideck-instalador$(Saida)\obj\</BaseIntermediateOutputPath>
+    <OutputPath>$(TEMP)\omnideck-instalador$(Saida)\bin\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Comum\*.cs" />
+    <Reference Include="Microsoft.CSharp" />
+    <EmbeddedResource Include="chave-publica.xml" LogicalName="chave" />
+    <EmbeddedResource Include="fonte.txt" LogicalName="fonte" />
+    <EmbeddedResource Include="nomes.gz" LogicalName="nomes" />
+    <Resource Include="arte\*.*" />
+  </ItemGroup>
+</Project>
