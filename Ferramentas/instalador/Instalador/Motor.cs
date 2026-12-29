@@ -191,14 +191,13 @@ namespace OmniDeck.Entrega
             Interlocked.Exchange(ref aBaixar, destinos.Keys.Sum(b => (long)nova.Blocos[b].Gravado));
             Escolheu(mudaram);
 
-            foreach (var a in mudaram)
+            // Cada arquivo nasce quando o primeiro pedaco dele chega: criar os 41 mil antes parava um disco mecanico por minutos.
+            foreach (var d in mudaram.Select(a => Path.GetDirectoryName(NoNovo(a.Caminho))).Distinct(StringComparer.OrdinalIgnoreCase))
+                Directory.CreateDirectory(d);
+            foreach (var a in mudaram.Where(a => a.Blocos.Length == 0))
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(NoNovo(a.Caminho)));
-                using (var f = new FileStream(NoNovo(a.Caminho), FileMode.OpenOrCreate, FileAccess.Write))
-                    if (f.Length != a.Tamanho)
-                        f.SetLength(a.Tamanho);
-                if (a.Blocos.Length == 0)
-                    Completou(a, NoNovo(a.Caminho));
+                File.WriteAllBytes(NoNovo(a.Caminho), new byte[0]);
+                Completou(a, NoNovo(a.Caminho));
             }
             void Contar(int b)
             {
@@ -221,8 +220,10 @@ namespace OmniDeck.Entrega
                 void Guardar(int b, byte[] dados)
                 {
                     foreach (var d in destinos[b])
-                        using (var f = new FileStream(NoNovo(d.arquivo.Caminho), FileMode.Open, FileAccess.Write, FileShare.ReadWrite, 4096))
+                        using (var f = new FileStream(NoNovo(d.arquivo.Caminho), FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite, 4096))
                         {
+                            if (f.Length != d.arquivo.Tamanho)
+                                f.SetLength(d.arquivo.Tamanho);
                             f.Position = d.inicio;
                             f.Write(dados, 0, dados.Length);
                         }

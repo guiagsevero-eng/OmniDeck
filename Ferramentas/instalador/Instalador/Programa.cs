@@ -103,6 +103,28 @@ namespace OmniDeck.Entrega
                 throw new IOException("Essa pasta já tem arquivos. Escolha uma pasta vazia ou nova.");
         }
 
+        /// <summary>A pasta livre mais proxima da escolhida: nunca o disco inteiro nem uma pasta com arquivos de outra coisa.</summary>
+        public static string Sugerir(string pasta)
+        {
+            pasta = pasta.Trim().Trim('"');
+            if (pasta.Length == 2 && pasta[1] == ':')
+                pasta += "\\";
+            if (!Path.IsPathRooted(pasta))
+                return pasta;
+            var raiz = Path.GetPathRoot(pasta).TrimEnd('\\').Equals(pasta.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            if (!raiz && Livre(pasta))
+                return pasta;
+            if (raiz || !Path.GetFileName(pasta.TrimEnd('\\')).Equals("OmniDeck", StringComparison.OrdinalIgnoreCase))
+                pasta = Path.Combine(pasta, "OmniDeck");
+            pasta = pasta.TrimEnd('\\');
+            var nome = pasta;
+            for (var n = 2; !Livre(nome); n++)
+                nome = pasta + " " + n;
+            return nome;
+        }
+
+        static bool Livre(string pasta) => !File.Exists(pasta) && (!Directory.Exists(pasta) || Directory.Exists(Path.Combine(pasta, Motor.PastaPropria)) || !Directory.EnumerateFileSystemEntries(pasta).Any());
+
         /// <summary>Desligado so na captura de telas: ali nada pode ficar no Windows.</summary>
         internal static bool Registra = true;
 

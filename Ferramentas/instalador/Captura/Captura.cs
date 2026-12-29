@@ -37,11 +37,33 @@ namespace OmniDeck.Entrega
                     j.Comecar();
                     await Task.Delay(2500);
                     Foto("1_convite");
+                    string Campo() => Peca<TextBox>("campo").Text;
+                    foreach (var b in ((Panel)j.FindName("discos")).Children)
+                        if (b != Peca<Button>("escolher"))
+                        {
+                            ((Button)b).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                            Console.WriteLine(((Button)b).Content + " -> " + Campo());
+                        }
+                    // Pasta de outra coisa: propoe um nome livre e espera confirmar.
+                    var ocupada = Path.Combine(a[2], "ocupada", "OmniDeck");
+                    Directory.CreateDirectory(ocupada);
+                    File.WriteAllText(Path.Combine(ocupada, "foto.txt"), "x");
+                    foreach (var escrita in new[] { ocupada, Path.GetDirectoryName(ocupada), "D:\\", "D:" })
+                    {
+                        Peca<TextBox>("campo").Text = escrita;
+                        Clicar("principal");
+                        Console.WriteLine(escrita + " -> " + Campo() + " | " + Peca<TextBlock>("titulo").Text + " | " + Peca<TextBlock>("linha").Text);
+                    }
+                    await Task.Delay(300);
+                    Foto("1_disco_d");
+                    Directory.Delete(Path.GetDirectoryName(ocupada), true);
                     Peca<TextBox>("campo").Text = a[1];
                     Peca<CheckBox>("atalho").IsChecked = false;
                     Peca<CheckBox>("abrir").IsChecked = false;
                     Clicar("principal");
-                    await Task.Delay(1500);
+                    // Pela internet a consulta e a preparacao das pastas demoram mais que com arquivos locais.
+                    for (var i = 0; i < 140 && (Peca<TextBlock>("porcento").Text is "" or "0%"); i++)
+                        await Task.Delay(500);
                     Foto("2_comeco");
                     await Task.Delay(3500);
                     Foto("3_meio");
@@ -52,7 +74,7 @@ namespace OmniDeck.Entrega
                     Clicar("principal");
                     await Task.Delay(1500);
                     Console.WriteLine("parou em " + antes + ", voltou em " + Peca<TextBlock>("porcento").Text);
-                    for (var i = 0; i < 80 && Peca<TextBlock>("titulo").Text == "Baixando o OmniDeck"; i++)
+                    for (var i = 0; i < int.Parse(a.Length > 3 ? a[3] : "80") && Peca<TextBlock>("titulo").Text == "Baixando o OmniDeck"; i++)
                         await Task.Delay(500);
                     await Task.Delay(700);
                     Foto("5_pronto");

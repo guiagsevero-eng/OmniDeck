@@ -93,6 +93,7 @@ namespace OmniDeck.Entrega
             campo.Text = pasta;
             campo.TextChanged += (s, e) => MostrarLivre();
             escolher.Click += (s, e) => Escolher();
+            Discos();
             principal.Click += (s, e) => aoClicar?.Invoke();
             segundo.Click += (s, e) => aoSegundo?.Invoke();
             fechar.Click += (s, e) => Close();
@@ -304,7 +305,7 @@ namespace OmniDeck.Entrega
             else if (fase.StartsWith("Sem internet"))
                 linha.Text = fase;
             else
-                linha.Text = $"{Motor.Tamanho(feito)} de {Motor.Tamanho(total)}" + (porSegundo > 1024 ? $" · {Motor.Tamanho((long)porSegundo)}/s · faltam {Motor.Tempo(TimeSpan.FromSeconds((total - feito) / porSegundo))}" : "");
+                linha.Text = $"{Motor.Tamanho(feito)} de {Motor.Tamanho(total)}" + (porSegundo > 100 * 1024 ? $" · {Motor.Tamanho((long)porSegundo)}/s · faltam {Motor.Tempo(TimeSpan.FromSeconds((total - feito) / porSegundo))}" : "");
 
             foreach (var p in partes)
             {
@@ -371,7 +372,36 @@ namespace OmniDeck.Entrega
         {
             using (var d = new System.Windows.Forms.FolderBrowserDialog { Description = "Onde instalar o OmniDeck", SelectedPath = Directory.Exists(campo.Text) ? campo.Text : "" })
                 if (d.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                    campo.Text = d.SelectedPath.TrimEnd('\\').EndsWith("OmniDeck", StringComparison.OrdinalIgnoreCase) ? d.SelectedPath : Path.Combine(d.SelectedPath, "OmniDeck");
+                    Usar(d.SelectedPath.TrimEnd('\\').EndsWith("OmniDeck", StringComparison.OrdinalIgnoreCase) ? d.SelectedPath : Path.Combine(d.SelectedPath, "OmniDeck"));
+        }
+
+        void Usar(string escolhida)
+        {
+            aviso.Text = "";
+            try
+            {
+                campo.Text = Programa.Sugerir(escolhida);
+            }
+            catch (Exception e)
+            {
+                aviso.Text = Programa.Explicar(e);
+            }
+        }
+
+        // Com mais de um disco, trocar entre eles e um clique.
+        void Discos()
+        {
+            var padrao = pasta;
+            var fixos = DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady).ToList();
+            if (fixos.Count < 2)
+                return;
+            foreach (var d in fixos)
+            {
+                var letra = d.Name;
+                var b = new System.Windows.Controls.Button { Content = "Disco " + letra.TrimEnd('\\'), Height = 38, FontSize = 15, Margin = new Thickness(0, 0, 10, 8), Padding = new Thickness(14, 0, 14, 0) };
+                b.Click += (s, e) => Usar(letra.Equals(Path.GetPathRoot(padrao), StringComparison.OrdinalIgnoreCase) ? padrao : letra);
+                discos.Children.Add(b);
+            }
         }
 
         void MostrarLivre()
@@ -416,10 +446,16 @@ namespace OmniDeck.Entrega
 
         async void Instalar()
         {
-            pasta = campo.Text.Trim();
             aviso.Text = "";
             try
             {
+                pasta = Programa.Sugerir(campo.Text);
+                if (!pasta.Equals(campo.Text.Trim(), StringComparison.OrdinalIgnoreCase))
+                {
+                    campo.Text = pasta;
+                    Dizer("Esse lugar já tem arquivos. Separei uma pasta nova: confira abaixo e clique em Instalar.", true);
+                    return;
+                }
                 Programa.Aceitar(pasta);
             }
             catch (Exception e)
