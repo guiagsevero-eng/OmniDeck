@@ -23,7 +23,7 @@ namespace MDPro3
         public bool BatchMove;
         public string DiySymbol;
 
-        private const string Canal = "https://github.com/guilhermesevero-ai/OmniDeck/releases/download/cartas-novas/";
+        private const string Canal = "https://github.com/guiagsevero-eng/OmniDeck-Cartas/releases/download/cartas-novas/";
         public SettingData()
         {
             FinalAttackBlueEyes = new int[]
@@ -97,7 +97,7 @@ namespace MDPro3
     public static class Settings
     {
         private const string JsonPath = "Data/Settings.json";
-        private const string CanalAntigo = "moecube.com:444/ygopro-super-pre";
+        private static readonly string[] CanaisAntigos = { "moecube.com:444/ygopro-super-pre", "guilhermesevero-ai/OmniDeck/releases/download/cartas-novas" };
         private static SettingData _data;
         public static SettingData Data
         {
@@ -182,8 +182,8 @@ namespace MDPro3
                 data.PrereleasePackVersionUrl = defau.PrereleasePackVersionUrl;
                 needOverwrite = true;
             }
-            // Instalacoes antigas guardaram o endereco do MyCard; agora as cartas novas vem do OmniDeck.
-            if (data.PrereleasePackUrl.Contains(CanalAntigo) || data.PrereleasePackVersionUrl.Contains(CanalAntigo))
+            // Instalacoes antigas guardaram outro endereco; agora as cartas novas vem do OmniDeck-Cartas.
+            if (System.Array.Exists(CanaisAntigos, c => data.PrereleasePackUrl.Contains(c) || data.PrereleasePackVersionUrl.Contains(c)))
             {
                 data.PrereleasePackUrl = defau.PrereleasePackUrl;
                 data.PrereleasePackVersionUrl = defau.PrereleasePackVersionUrl;
