@@ -15,6 +15,8 @@ namespace OmniDeck.Entrega
         readonly ConcurrentDictionary<string, (Uri onde, DateTime ate)> desvios = new ConcurrentDictionary<string, (Uri, DateTime)>();
         /// <summary>So para teste: milissegundos parados a cada leitura, para ver o andamento com uma pasta local.</summary>
         internal static int Freio;
+        /// <summary>A rede falhou mais de uma vez seguida e o download esta esperando ela voltar.</summary>
+        public event Action Esperando;
 
         public Fonte(string raiz)
         {
@@ -70,10 +72,13 @@ namespace OmniDeck.Entrega
                         }
                     return dados;
                 }
-                catch (Exception e) when ((e is WebException || e is IOException) && !(e is FileNotFoundException) && tentativa < 6)
+                catch (Exception e) when ((e is WebException || e is IOException) && !(e is FileNotFoundException) && tentativa < (web ? 15 : 6))
                 {
                     andou(-lidos);
-                    if (parar.WaitHandle.WaitOne(1000 * tentativa * tentativa))
+                    // Uma internet que cai e volta nao pode perder a instalacao: insiste por uns cinco minutos.
+                    if (tentativa > 1)
+                        Esperando?.Invoke();
+                    if (parar.WaitHandle.WaitOne(Math.Min(30000, 1000 * tentativa * tentativa)))
                         parar.ThrowIfCancellationRequested();
                 }
             }
@@ -111,9 +116,10 @@ namespace OmniDeck.Entrega
             {
                 resposta = (HttpWebResponse)pedido.GetResponse();
             }
-            catch (WebException)
+            catch (WebException e)
             {
-                desvios.TryRemove(nome, out _); // venceu ou saiu do ar: a proxima tentativa pergunta de novo
+                if (e.Response != null)
+                    desvios.TryRemove(nome, out _); // venceu: a proxima tentativa pergunta de novo
                 throw;
             }
             if (resposta.ResponseUri.Scheme != "https")
@@ -122,7 +128,7 @@ namespace OmniDeck.Entrega
                 throw new InvalidOperationException("O servidor desviou para um endereço sem proteção.");
             }
             if (trecho.HasValue && !conhecido)
-                desvios[nome] = (resposta.ResponseUri, DateTime.UtcNow.AddMinutes(3));
+                desvios[nome] = (resposta.ResponseUri, DateTime.UtcNow.AddMinutes(30));
             return resposta;
         }
     }

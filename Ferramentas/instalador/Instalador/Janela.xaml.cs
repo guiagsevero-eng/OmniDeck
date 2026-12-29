@@ -301,6 +301,8 @@ namespace OmniDeck.Entrega
             var porSegundo = passou > 1 ? (feito - medidas.Peek().quanto) / passou : 0;
             if (tudoAqui)
                 linha.Text = fase.StartsWith("Baixando") ? "Conferindo o que chegou…" : fase + (daFase >= 0 ? $" {Math.Floor(daFase * 100)}%" : "");
+            else if (fase.StartsWith("Sem internet"))
+                linha.Text = fase;
             else
                 linha.Text = $"{Motor.Tamanho(feito)} de {Motor.Tamanho(total)}" + (porSegundo > 1024 ? $" · {Motor.Tamanho((long)porSegundo)}/s · faltam {Motor.Tempo(TimeSpan.FromSeconds((total - feito) / porSegundo))}" : "");
 

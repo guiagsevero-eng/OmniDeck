@@ -38,6 +38,7 @@ namespace OmniDeck.Entrega
             propria = raiz + PastaPropria + "\\";
             novos = propria + "novo\\";
             this.fonte = fonte;
+            fonte.Esperando += () => Progresso("Sem internet. Tentando de novo…", -1);
             chave = chavePublica;
         }
 
