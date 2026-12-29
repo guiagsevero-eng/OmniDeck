@@ -29,13 +29,22 @@ namespace OmniDeck.Entrega
         {
             if (!web)
                 return File.ReadAllBytes(Path.Combine(raiz, nome));
-            using (var r = Pedir(nome, espera, null))
-            using (var s = r.GetResponseStream())
-            using (var m = new MemoryStream())
-            {
-                s.CopyTo(m);
-                return m.ToArray();
-            }
+            for (var tentativa = 1; ; tentativa++)
+                try
+                {
+                    using (var r = Pedir(nome, espera, null))
+                    using (var s = r.GetResponseStream())
+                    using (var m = new MemoryStream())
+                    {
+                        s.CopyTo(m);
+                        return m.ToArray();
+                    }
+                }
+                // Quem ja tem o jogo consulta com espera curta e, sem internet, abre logo a versao que tem.
+                catch (Exception e) when ((e is WebException || e is IOException) && espera >= 15000 && tentativa < 4)
+                {
+                    Thread.Sleep(2000 * tentativa);
+                }
         }
 
         /// <summary>Um trecho de um pacote. Tenta de novo quando a rede falha.</summary>
