@@ -77,6 +77,8 @@ namespace OmniDeck.Decks
             var lista = Editor.Lista;
             var maximo = L.regras.maximoCopias;
             var economia = pecas.Economia;
+            if (Filtro.Decks != FiltroDecks.Nao)
+                dados.NosDecks = contexto.NosDecks;
             dados.Limite = raiz => lista.Limite(raiz, maximo);
             dados.OrdemRaridade = id => economia.De(id).Ordem;
             if (!Application.isPlaying)
@@ -264,7 +266,15 @@ namespace OmniDeck.Decks
             var soTenho = p.Botao(areaControles, "so_tenho", "chip", 0f, 162f, 36f, null, T("Só as que tenho"), () => { Filtro.SoTenho = !Filtro.SoTenho; Procurar(); }, tamanho: 17f, margem: 15f, ligado: Filtro.SoTenho);
             ((RectTransform)soTenho.transform).anchoredPosition = new Vector2(w - ((RectTransform)soTenho.transform).sizeDelta.x, -162f);
 
-            var y = 212f + FiltrosAtivos(212f, w);
+            float xDecks = 0f;
+            foreach (var (qual, nome, rotulo) in new[] { (FiltroDecks.Faltam, "decks_faltam", "Faltam para os decks"), (FiltroDecks.Usadas, "decks_usadas", "Usadas nos decks") })
+            {
+                var botao = p.Botao(areaControles, nome, "chip", xDecks, 210f, 36f, null, T(rotulo), () => { Filtro.Decks = Filtro.Decks == qual ? FiltroDecks.Nao : qual; Filtro.Aba = AbaColecao.Colecao; Procurar(); },
+                    tamanho: 17f, margem: 15f, ligado: Filtro.Decks == qual);
+                xDecks += ((RectTransform)botao.transform).sizeDelta.x + 10f;
+            }
+
+            var y = 254f + FiltrosAtivos(254f, w);
             var total = achadas.Count.ToString();
             p.Texto(areaControles, "total", 0f, y, 80f, 28f, total, 16f, Color.white, true);
             p.Texto(areaControles, "contagem", p.Largura(total, 16f, true) + 8f, y, 260f, 28f, achadas.Count == 1 ? T("carta, [?] na coleção", tenhoDasAchadas) : T("cartas, [?] na coleção", tenhoDasAchadas), 16f, p.Do("textoApoio"));
@@ -317,12 +327,15 @@ namespace OmniDeck.Decks
             return linha - y + 40f;
         }
 
+        /// <summary>Copias que os decks salvos pedem, enquanto o filtro deles esta ligado.</summary>
+        int PrecisaNosDecks(int raiz) => Filtro.Decks != FiltroDecks.Nao && contexto.NosDecks.TryGetValue(raiz, out var n) ? n : 0;
+
         void SemResultado(Transform janela, float w, float h)
         {
             var icone = Filtro.Aba == AbaColecao.Colecao ? "buscar" : Filtro.Aba == AbaColecao.Favoritas ? "favorito" : "recentes";
             var y = h / 2f - 90f;
             p.Imagem(janela, "icones/" + icone, w / 2f - 27f, y, 54f, 54f, 0.6f);
-            p.Paragrafo(janela, "texto", 30f, y + 70f, w - 60f, 54f, !Filtro.Vazio ? T("Nenhuma carta com essa busca e esses filtros.")
+            p.Paragrafo(janela, "texto", 30f, y + 70f, w - 60f, 54f, Filtro.Decks == FiltroDecks.Faltam ? T("Você tem todas as cartas dos seus decks salvos.") : !Filtro.Vazio ? T("Nenhuma carta com essa busca e esses filtros.")
                 : Filtro.Aba == AbaColecao.Favoritas ? T("Nenhuma favorita aqui. Marque cartas com “Favoritar”.") : T("As cartas que você abrir aparecem aqui."),
                 19f, 26f, Cor("#cfe0f5"), false, HorizontalAlignmentOptions.Center);
             if (Filtro.Vazio)

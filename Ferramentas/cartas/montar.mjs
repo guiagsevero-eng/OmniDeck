@@ -1,4 +1,5 @@
 // Monta a atualizacao das cartas em uma pasta separada. Nao altera o jogo.
+// Depois, rodar artes.mjs com o artes.txt atual em <saida>/Data: os codigos das artes nao podem mudar.
 // Uso: node montar.mjs <novo: idiomas do mycard/ygopro-database> <en.json do YGOPRODeck> <konami.json: [cid,nome]> <Data do jogo> <scripts novos> <scripts atuais> <saida>
 import {DatabaseSync} from 'node:sqlite';import fs from 'fs';import path from 'path';
 const [,,novo,api,konami,jogo,repo,atuais,saida]=process.argv;const hoje=new Date().toISOString().slice(0,10);
@@ -17,6 +18,8 @@ for(const l of fs.readdirSync(jogo+'/locales')){const de=novo+'/'+(l==='en-US'?'
 // grupos de codigos da mesma carta
 const porNome=new Map();for(const x of banco.values())if(!x.alias||!porNome.has(N(x.name)))porNome.set(N(x.name),x.id);
 const linhas=[];for(const c of en){if(/Skill/.test(c.type))continue;const g=new Set([c.id]);const b=c.misc_info?.[0]?.beta_id;if(b)g.add(b);const n=porNome.get(N(c.name));if(n&&!banco.has(c.id))g.add(n);if(g.size>1)linhas.push([...g].join(' '))}
+// mesma arte, codigo diferente na lista mundial (comparadas a olho)
+for(const l of ['27847700 24094654','36996508 46986416','61307543 61307542']){const i=linhas.findIndex(x=>x.split(' ').includes(l.split(' ')[0]));if(i>=0)linhas.splice(i,1);linhas.push(l)}
 fs.writeFileSync(saida+'/Data/codigos.txt','# Codigos da mesma carta: oficial, provisorio e de outros sites. Gerado por tools/cartas/montar.mjs\n'+linhas.join('\n')+'\n');console.log('grupos de codigos',linhas.length);
 // scripts: so os que faltam, e a base de que eles dependem
 fs.mkdirSync(saida+'/script',{recursive:true});const tem=new Set(fs.readdirSync(atuais));const idn=ler(saida+'/Data/locales/pt-PT/cards.cdb');let s=0;

@@ -21,6 +21,8 @@ namespace OmniDeck.Decks
         void Vista(int raiz);
         /// <summary>Duelos ja jogados com o deck, do mais antigo ao mais novo.</summary>
         IReadOnlyList<DueloJogado> Duelos(string deck);
+        /// <summary>Por raiz, quantas copias pede o deck salvo que mais usa a carta.</summary>
+        IReadOnlyDictionary<int, int> NosDecks { get; }
     }
 
     /// <summary>Editor de deck. So desenha o estado e envia comandos; as regras ficam em EditorDeck e ColecaoConsulta.</summary>
@@ -331,8 +333,14 @@ namespace OmniDeck.Decks
 
             var arte = p.Vazio(areaCarta, "imagem", null, 0f, 72f, 192f, 280f, () => Pedir("ampliar", c.Id));
             contexto.Arte(Arte(arte.transform, 192f, 280f, pecas.carta), c.Id);
-            if (c.SoEm != null)
-                SeloRegiao(arte.transform, T(c.SoEm == "TCG" ? "Só no TCG" : "Só no OCG"), 16f, 40f, c.SoEm);
+            var artes = banco.Todas.Where(x => x.Raiz == c.Raiz).OrderBy(x => x.Id).Select(x => x.Id).ToList();
+            if (artes.Count > 1)
+            {
+                var qual = artes.IndexOf(c.Id);
+                var trocar = p.Botao(arte.transform, "trocar_arte", "chip", 0f, 238f, 34f, null, T("Arte [?] de [?]", qual + 1, artes.Count), () => TrocarArte(c.Id, artes[(qual + 1) % artes.Count]), tamanho: 15f, margem: 12f, ligado: true);
+                trocar.Direito = () => TrocarArte(c.Id, artes[(qual + artes.Count - 1) % artes.Count]);
+                ((RectTransform)trocar.transform).anchoredPosition = new Vector2((192f - ((RectTransform)trocar.transform).sizeDelta.x) / 2f, -238f);
+            }
 
             var y = 72f;
             void Dado(string icone, string valor, string rotulo, Color? cor = null)
@@ -361,6 +369,8 @@ namespace OmniDeck.Decks
             Dado("colecao", tenho > 0 ? T("Você tem [?]", tenho) : T("Você não tem"), null, tenho > 0 ? (Color?)null : p.Do("aviso"));
             if (!c.DoAdicional)
                 p.Botao(areaCarta, "iniciadora", "chip", 204f, y, 36f, null, T("Iniciadora"), () => Editor.AlternarIniciadora(c.Id), tamanho: 17f, margem: 12f, ligado: Editor.Iniciadora(c.Id));
+            if (Editor.Contar(c.Id) > 0)
+                p.Botao(areaCarta, "previa", "chip", 204f, c.DoAdicional ? y : y + 40f, 36f, null, T("Prévia do deck"), () => NaPrevia(c.Id), tamanho: 16f, margem: 10f, ligado: Editor.NaCapa(c.Id));
 
             var desenho = Desenho(c);
             var faixa = Pincel.SemTema(p.Forma(areaCarta, "tipo", 0f, 362f, w, 36f, Cor(CorDoTipo[desenho]), 0f));
@@ -370,15 +380,17 @@ namespace OmniDeck.Decks
             // De baixo para cima; o texto da carta fica com o que sobrar.
             var rarY = h - 126f;
             var acoesY = rarY - 10f - 58f;
-            var fim = acoesY;
+            var fim = acoesY - 50f;
+            p.Botao(areaCarta, "boosters", "botao", 0f, fim, 40f, "pacote", T("Ver nos boosters"), () => Pedir("boosters", c.Id), w, tamanho: 17f, ladoIcone: 22f);
+            var topo = 410f;
             if (c.Arquetipos.Length > 0)
             {
-                fim -= 46f;
-                p.Botao(areaCarta, "arquetipo", "chip", 0f, fim, 36f, "buscar", c.Arquetipos[0], () => Filtrar(f => f.Arquetipos.Add(c.Arquetipos[0])), tamanho: 17f, margem: 15f, ladoIcone: 18f);
+                Arquetipos(c, 404f, w);
+                topo = 440f;
             }
-            var rolavel = TextoRolavel(areaCarta, "texto", 4f, 410f, w - 8f, fim - 10f - 410f, c.Texto, 19f, 27f, texto);
+            var rolavel = TextoRolavel(areaCarta, "texto", 4f, topo, w - 8f, fim - 10f - topo, c.Texto, 19f, 27f, texto);
             // Na janela que rola, o botao fica nela mesma: por cima, ele tomaria a roda do mouse.
-            var descricao = rolavel != null ? rolavel.gameObject.AddComponent<BotaoEditor>() : p.Vazio(areaCarta, "copiar_texto", null, 0f, 402f, w, fim - 2f - 402f, null);
+            var descricao = rolavel != null ? rolavel.gameObject.AddComponent<BotaoEditor>() : p.Vazio(areaCarta, "copiar_texto", null, 0f, topo - 8f, w, fim + 6f - topo, null);
             descricao.Direito = () => Copiar(c.Texto, T("Descrição copiada."));
 
             var terco = (w - 24f) / 3f;
@@ -394,6 +406,42 @@ namespace OmniDeck.Decks
             }
 
             PintarRaridade(c, rarY, w, tenho);
+        }
+
+        // "Arquétipo: Anjoléquia". Cada nome mostra as cartas dele; os que nao cabem na linha ficam de fora.
+        void Arquetipos(Carta c, float y, float w)
+        {
+            var titulo = T(c.Arquetipos.Length > 1 ? "Arquétipos:" : "Arquétipo:");
+            p.Texto(areaCarta, "arquetipo_titulo", 4f, y, w, 28f, titulo, 17f, p.Do("textoApoio"));
+            var x = 4f + p.Largura(titulo, 17f, false) + 7f;
+            for (var i = 0; i < c.Arquetipos.Length; i++)
+            {
+                var nome = c.Arquetipos[i];
+                var texto = i < c.Arquetipos.Length - 1 ? nome + "," : nome;
+                var largura = p.Largura(texto, 17f, true) + 1f;
+                if (i > 0 && x + largura > w)
+                    return;
+                largura = Mathf.Min(largura, w - x);
+                var botao = p.Vazio(areaCarta, "arquetipo", null, x, y, largura, 28f, () => Filtrar(f => f.Arquetipos.Add(nome)));
+                p.Texto(botao.transform, "texto", 0f, 0f, largura, 28f, texto, 17f, p.Do("destaque"), true).overflowMode = TextOverflowModes.Ellipsis;
+                x += largura + 7f;
+            }
+        }
+
+        // No deck, todas as copias com esta arte trocam juntas.
+        void TrocarArte(int de, int para)
+        {
+            var zona = ZonaSelecionada;
+            Editor.TrocarArte(de, para);
+            Ver(para, zona);
+        }
+
+        void NaPrevia(int id)
+        {
+            if (!Editor.AlternarCapa(id))
+                Recado(T("A prévia já tem 3 cartas. Tire uma antes."));
+            else
+                Recado(Editor.Deck.Capa.Count == 0 ? T("Prévia automática.") : T("[?] de 3 escolhidas. As outras são automáticas.", Editor.Deck.Capa.Count));
         }
 
         void Copiar(string texto, string aviso)
@@ -655,14 +703,13 @@ namespace OmniDeck.Decks
             return p.Imagem(selo, "essencias/" + raridade, (lado - icone) / 2f, (lado - icone) / 2f, icone, icone);
         }
 
-        // Azul e TCG, vermelho e OCG. Fica na borda da carta, abaixo do selo de limite.
-        Image SeloRegiao(Transform carta, string texto, float tamanho, float y, string regiao = null)
+        // Azul e TCG, vermelho e OCG. Fica no canto de cima, a direita; carta que saiu nos dois nao tem selo.
+        Image SeloRegiao(Transform carta, string regiao, float tamanho, float w)
         {
-            regiao ??= texto;
-            float largura = p.Largura(texto, tamanho, true) + tamanho * 0.75f, altura = Mathf.Round(tamanho * 1.45f);
-            var selo = p.Forma(carta, "so_" + regiao, 0f, y, largura, altura, regiao == "TCG" ? new Color32(22, 92, 200, 245) : new Color32(186, 40, 52, 245), new Vector4(0f, 5f, 5f, 0f));
+            float largura = p.Largura(regiao, tamanho, true) + tamanho * 0.75f, altura = Mathf.Round(tamanho * 1.45f);
+            var selo = p.Forma(carta, "so_" + regiao, w - largura, 0f, largura, altura, regiao == "TCG" ? new Color32(22, 92, 200, 245) : new Color32(186, 40, 52, 245), new Vector4(0f, 5f, 0f, 5f));
             Pincel.SemTema(selo);
-            p.Texto(selo.transform, "texto", 0f, 0f, largura, altura, texto, tamanho, Color.white, true, HorizontalAlignmentOptions.Center);
+            p.Texto(selo.transform, "texto", 0f, 0f, largura, altura, regiao, tamanho, Color.white, true, HorizontalAlignmentOptions.Center);
             return selo;
         }
 

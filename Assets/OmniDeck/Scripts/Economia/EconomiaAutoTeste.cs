@@ -920,13 +920,13 @@ namespace OmniDeck.Economia
             // Varios arquivos de uma vez: um bom, um com nome repetido e codigo provisorio, um que nao e deck.
             var varios = new[] { "Varios A.ydk", "Meu Deck.ydk", "nada.ydk" }.Select(n => Path.Combine(pasta, n)).ToArray();
             File.Copy(ydk, varios[0], true);
-            File.WriteAllText(varios[1], "#main\n89631139\n101402041\n#extra\n89913287\n!side\n999999999\n");
+            File.WriteAllText(varios[1], "#main\n89631139\n101402041\n#extra\n89913287\n78135091\n!side\n999999999\n");
             File.WriteAllText(varios[2], "isto nao e um deck");
             yield return lista.ImportarVarios(varios);
             yield return new WaitForSecondsRealtime(1.5f);
             Verificar("importa varios de uma vez", File.Exists(Caminho("Varios A")) && File.Exists(Caminho("Meu Deck (2)")) && !File.Exists(Caminho("nada")), null);
             var provisorio = new Deck(Caminho("Meu Deck (2)"));
-            Verificar("codigos antigos viram os atuais", provisorio.Main.Count == 1 && provisorio.Extra.Count == 2 && provisorio.Extra.All(c => c == 89813287), string.Join(",", provisorio.Main.Concat(provisorio.Extra)));
+            Verificar("codigos antigos viram os atuais", provisorio.Main.Count == 1 && provisorio.Extra.Count == 3 && provisorio.Extra.Count(c => c == 89813287) == 2 && provisorio.Extra.Contains(78135071), string.Join(",", provisorio.Main.Concat(provisorio.Extra)));
             Verificar("os importados aparecem na lista", lista.superScrollView.items.Any(i => i.args[0] == "Varios A") && lista.superScrollView.items.Any(i => i.args[0] == "Meu Deck (2)"), null);
             yield return Foto("decks_varios");
             Verificar("resumo fecha no OK", Program.instance.ui_.popup.GetComponentsInChildren<SelectionButton>(false).All(b => b.GetButtonText() == "OK"), null);
@@ -1017,6 +1017,19 @@ namespace OmniDeck.Economia
             yield return Foto("inicio_decks");
             Verificar("lista mostra o que falta", Program.instance.selectDeck.Pendencia("Incompleto") != null && Program.instance.selectDeck.Pendencia("Destiny HERO") == null, Program.instance.selectDeck.Pendencia("Incompleto") + " | " + Program.instance.selectDeck.Pendencia("Destiny HERO"));
 
+            var ladrilho = FindObjectsByType<MDPro3.UI.SelectionToggle_Deck>(FindObjectsSortMode.None).First(d => d.deckName == "Destiny HERO");
+            ladrilho.ShowPickup(true);
+            var capa = Decks.BancoDoJogo.Capa(Program.instance.selectDeck.decks["Destiny HERO"]);
+            var cartasDaPrevia = Enumerable.Range(0, 3).Select(i => ladrilho.GetComponent<YgomSystem.ElementSystem.ElementObjectManager>().GetElement<UnityEngine.UI.RawImage>("CardImage" + i)).ToList();
+            var esperar = Time.realtimeSinceStartup + 20f;
+            while ((!capa.IsCompleted || cartasDaPrevia.Any(c => c.texture == null)) && Time.realtimeSinceStartup < esperar)
+                yield return null;
+            var fichas = Decks.BancoDoJogo.Obter().Result;
+            Verificar("previa automatica: 3 monstros do adicional, todos do tema", capa.Result.Distinct().Count() == 3 && capa.Result.All(id => fichas.De(id).DoAdicional && fichas.De(id).Arquetipos.Any(a => a.Contains("Destino"))) && cartasDaPrevia.All(c => c.texture != null),
+                string.Join(", ", capa.Result.Select(id => fichas.De(id)?.Nome)));
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Foto("inicio_previa");
+
             Config.Set("DeckInUse", "Incompleto");
             yield return AbrirEditor("Incompleto");
             var editor = Program.instance.editorOmni;
@@ -1025,6 +1038,34 @@ namespace OmniDeck.Economia
             tela.Ver(89631139, null);
             yield return new WaitForSecondsRealtime(1f);
             yield return Foto("inicio_editor");
+            var (carta, zona) = (tela.Selecionada, tela.ZonaSelecionada);
+            tela.Editor.Adicionar(ComArteNossa, Decks.Zona.Principal);
+            tela.Ver(ComArteNossa, Decks.Zona.Principal);
+            yield return null;
+            // A carta pode ter outras artes antes da nossa.
+            for (var vez = 0; vez < 5 && !Decks.Codigos.ArteNossa(tela.Selecionada); vez++)
+            {
+                yield return Apertar("trocar_arte");
+                yield return null;
+            }
+            yield return new WaitForSecondsRealtime(1.5f);
+            var nossa = tela.Selecionada;
+            Verificar("troca para a arte internacional", nossa != ComArteNossa && Decks.Codigos.ArteNossa(nossa) && Decks.Codigos.Oficial(nossa) == ComArteNossa && tela.Editor.Deck.Principal.Contains(nossa) && !tela.Editor.Deck.Principal.Contains(ComArteNossa)
+                && File.Exists(Program.artPath + nossa + Program.jpgExpansion), nossa.ToString());
+            Verificar("quem recebe o deck ve o codigo comum", Decks.ArquivoDeck.Ydk(tela.Editor.Deck).Contains(ComArteNossa.ToString()) && !Decks.ArquivoDeck.Ydk(tela.Editor.Deck).Contains(nossa.ToString()), null);
+            yield return Foto("inicio_arte");
+            while (tela.Editor.PodeDesfazer)
+                tela.Editor.Desfazer();
+            tela.Ver(carta, zona);
+            yield return Apertar("decks_faltam");
+            yield return new WaitForSecondsRealtime(1f);
+            Verificar("filtro mostra so o que falta para os decks", !tela.Buscando && tela.Achadas.Select(c => c.Raiz).OrderBy(r => r).SequenceEqual(new[] { 55144522, 89631139 }), string.Join(",", tela.Achadas.Select(c => c.Id)));
+            yield return Foto("inicio_faltam");
+            yield return Apertar("decks_usadas");
+            yield return new WaitForSecondsRealtime(1f);
+            Verificar("e todas as usadas neles", !tela.Buscando && tela.Achadas.Count > 20 && tela.Achadas.Any(c => c.Raiz == 89631139), tela.Achadas.Count.ToString());
+            yield return Apertar("decks_usadas");
+            yield return new WaitForSecondsRealtime(1f);
             Verificar("da para por card que nao tem", tela.Editor.Adicionar(70095154, Decks.Zona.Principal), tela.Editor.MotivoRecusa(70095154, Decks.Zona.Principal));
             yield return Apertar("fabricar");
             Verificar("sem essencia mostra onde conseguir", tela.JanelaAberta, null);
@@ -1034,9 +1075,19 @@ namespace OmniDeck.Economia
             var loja = Program.instance.loja;
             Verificar("abre a loja no booster", loja.showing && loja.CamadaAberta, null);
             yield return Imagens(loja);
-            yield return Foto("inicio_loja");
+            string Primeira() => loja.Botoes.First(b => b.name.StartsWith("Carta_")).name;
+            Verificar("a carta procurada vem primeiro", Primeira() == "Carta_89631139", Primeira());
+            yield return Conferir(loja, "inicio_loja");
+            yield return Clicar(loja.Botoes.First(b => b.name == "Proxima"));
+            yield return Imagens(loja);
+            Verificar("outras cartas do booster na pagina seguinte", Primeira() != "Carta_89631139" && loja.Botoes.Count(b => b.name.StartsWith("Carta_")) == 21, Primeira());
+            yield return Foto("inicio_loja_2");
             Program.instance.ExitCurrentServant();
-            yield return new WaitForSecondsRealtime(0.8f);
+            yield return new WaitForSecondsRealtime(2f);
+            Verificar("fechar o booster volta para o deck", editor.showing && !loja.showing, null);
+            yield return Apertar("boosters");
+            yield return new WaitForSecondsRealtime(2f);
+            Verificar("botao da carta leva aos boosters", loja.showing && loja.CamadaAberta, null);
             Program.instance.ExitCurrentServant();
             yield return new WaitForSecondsRealtime(2f);
             Verificar("volta para o editor como estava", editor.showing && editor.Pronta && tela.Editor.TemAlteracoes && tela.Editor.Deck.Principal.Contains(70095154), null);
@@ -1293,8 +1344,14 @@ namespace OmniDeck.Economia
         #region Duelo
 
         /// <summary>Joga um duelo inteiro contra a IA pelo servidor local, respondendo no lugar do jogador.</summary>
+        // Gemini Elf: tem arte internacional que so o OmniDeck conhece.
+        const int ComArteNossa = 69140098;
+
         IEnumerator Duelo(bool soFotos = false, bool janelas = false, bool opcoes = false)
         {
+            var banco = Decks.BancoDoJogo.Obter();
+            while (!banco.IsCompleted)
+                yield return null;
             var deck = new StringBuilder("#main\n");
             // Deck dentro da lista: a sala recusa carta proibida e mais de 3 copias.
             var usados = new[] { 70095154, 54343893, 33911264, 69140098, 43096270 } // Cyber Dragon, Vice Dragon, Solar Wind Jammer, Gemini Elf, Alexandrite Dragon
@@ -1308,7 +1365,7 @@ namespace OmniDeck.Economia
                 deck.Append(id).Append('\n');
             foreach (var id in usados)
                 for (var i = primeiras.Count(p => p == id); i < (opcoes && id == 8842266 ? 2 : 3); i++)
-                    deck.Append(id).Append('\n');
+                    deck.Append(id == ComArteNossa && i == 0 ? Decks.BancoDoJogo.Obter().Result.Todas.First(c => c.Raiz == id && c.ArteExtra).Id : id).Append('\n');
             var arquivo = Program.deckPath + DeckDeTeste + Program.ydkExpansion;
             File.WriteAllText(arquivo, deck + "#extra\n!side\n");
             foreach (var id in usados)

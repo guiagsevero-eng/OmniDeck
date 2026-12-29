@@ -33,7 +33,7 @@ namespace OmniDeck.EditorTools
         public static void Build()
         {
             BuildFonts();
-            BuildAtlas(Pasta + "Icones.spriteatlas", Sprites, "ic_*.png", "etapa_*.png", "caixa_*.png", "marca_*.png");
+            BuildAtlas(Pasta + "Icones.spriteatlas", Sprites, "ic_*.png", "caixa_*.png", "marca_*.png");
             var layout = JObject.Parse(File.ReadAllText(LayoutPath));
             Mount(LoginPath, Sprites, root => Login(root, layout));
             Mount(CarregamentoPath, Sprites, root => Carregamento(root, layout));
@@ -367,9 +367,14 @@ namespace OmniDeck.EditorTools
             tela.mensagem = Texto(palco, dados["mensagem"], traduzir: false);
             tela.porcentagem = Texto(palco, dados["porcentagem"], traduzir: false);
             tela.corMensagem = Parse(dados["mensagem"]["cor"]);
+            tela.corErro = Parse("#ff7a86");
 
             Barra(palco, dados["barra"], tela);
-            Etapas(palco, dados, tela, size);
+            tela.etapas = dados["etapas"].Select(item => new CarregamentoTela.Etapa
+            {
+                id = (string)item["id"], mensagem = (string)item["mensagem"], inicio = (float)item["inicio"], fim = (float)item["fim"]
+            }).ToArray();
+            tela.pontos = Enumerable.Range(0, 3).Select(i => Texto(palco, Com(dados["mensagem"], ("id", "ponto_" + i), ("texto", ".")), traduzir: false)).ToArray();
 
             JToken tentar = dados["tentarDeNovo"];
             tela.tentar = Acao(palco, tentar, (string)tentar["acao"]);
@@ -414,42 +419,6 @@ namespace OmniDeck.EditorTools
             Need<Mask>(mascara.gameObject).showMaskGraphic = false;
             tela.janela = mascara.rectTransform;
             tela.reflexo = Placed(tela.janela, "reflexo", Caixa((string)barra["reflexo"]["arquivo"], x, y, (float)barra["reflexo"]["w"], (float)barra["reflexo"]["h"])).rectTransform;
-        }
-
-        static void Etapas(RectTransform palco, JToken dados, CarregamentoTela tela, Vector2 size)
-        {
-            JToken circulo = dados["circulo"], icone = dados["icone"], conector = dados["conector"], rotulo = dados["rotulo"];
-            var estados = new[] { "pendente", "ativa", "concluida", "erro" };
-            tela.circulos = estados.Select(e => Desenho(circulo["estados"][e])).ToArray();
-            tela.cores = estados.Select(e => Parse(rotulo["cores"][e])).ToArray();
-            tela.iconeConcluida = Desenho(icone["concluida"]);
-            tela.iconeErro = Desenho(icone["erro"]);
-            tela.opacidadePendente = (float)icone["opacidadePendente"];
-            tela.conectorConcluido = Desenho(conector["concluida"]);
-            tela.conectorPendente = Desenho(conector["pendente"]);
-
-            float lado = (float)circulo["tamanhoArquivo"], ladoIcone = (float)icone["tamanhoArquivo"], centroY = (float)circulo["centroY"];
-            var anterior = 0f;
-            tela.etapas = dados["etapas"].Select((item, i) =>
-            {
-                var x = (float)item["centroX"];
-                var grupo = Group(palco, "etapa_" + item["id"], size);
-                var etapa = new CarregamentoTela.Etapa
-                {
-                    id = (string)item["id"], mensagem = (string)item["mensagem"], inicio = (float)item["inicio"], fim = (float)item["fim"],
-                    desenho = Desenho(item["icone"])
-                };
-                if (i > 0)
-                {
-                    float folga = (float)conector["folga"], altura = (float)conector["h"];
-                    etapa.conector = Placed(grupo, "conector", Caixa((string)conector["pendente"], anterior + folga, (float)conector["y"] - altura / 2f, x - anterior - folga * 2f, altura));
-                }
-                etapa.circulo = Placed(grupo, "circulo", Caixa((string)circulo["estados"]["pendente"], x - lado / 2f, centroY - lado / 2f, lado, lado), true);
-                etapa.icone = Placed(grupo, "icone", Caixa((string)item["icone"], x - ladoIcone / 2f, centroY - ladoIcone / 2f, ladoIcone, ladoIcone), true);
-                etapa.rotulo = Texto(grupo, Com(rotulo, ("id", "rotulo"), ("x", x), ("espacamento", 0), ("cor", rotulo["cores"]["pendente"])), (string)item["rotulo"]);
-                anterior = x;
-                return etapa;
-            }).ToArray();
         }
     }
 }

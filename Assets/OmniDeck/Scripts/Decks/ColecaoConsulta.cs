@@ -12,6 +12,9 @@ namespace OmniDeck.Decks
     public enum FiltroTipo { Todas, Monstro, Magia, Armadilha, Adicional }
     public enum OrdemColecao { Nome, Nivel, Atk, Def, Quantidade, Raridade }
 
+    /// <summary>Cartas dos decks salvos: todas, ou so as que faltam para montar todos eles.</summary>
+    public enum FiltroDecks { Nao, Usadas, Faltam }
+
     public sealed class FiltroColecao
     {
         public string Busca = string.Empty;
@@ -19,6 +22,7 @@ namespace OmniDeck.Decks
         public FiltroTipo Tipo;
         public OrdemColecao Ordem;
         public bool SoTenho;
+        public FiltroDecks Decks;
         /// <summary>Raiz da carta de "Relacionadas" sem arquetipo. Zero desliga.</summary>
         public int ParecidasCom;
         public readonly HashSet<Atributo> Atributos = new HashSet<Atributo>();
@@ -27,12 +31,12 @@ namespace OmniDeck.Decks
         public readonly HashSet<string> Arquetipos = new HashSet<string>(), Raridades = new HashSet<string>();
 
         public int Ativos => Atributos.Count + Niveis.Count + Limites.Count + Subtipos.Count + Arquetipos.Count + Raridades.Count + (ParecidasCom != 0 ? 1 : 0);
-        public bool Vazio => string.IsNullOrWhiteSpace(Busca) && Tipo == FiltroTipo.Todas && !SoTenho && Ativos == 0;
+        public bool Vazio => string.IsNullOrWhiteSpace(Busca) && Tipo == FiltroTipo.Todas && !SoTenho && Decks == FiltroDecks.Nao && Ativos == 0;
 
         /// <summary>Copia para buscar em outra thread enquanto a tela muda o original.</summary>
         public FiltroColecao Copiar()
         {
-            var copia = new FiltroColecao { Busca = Busca, Aba = Aba, Tipo = Tipo, Ordem = Ordem, SoTenho = SoTenho, ParecidasCom = ParecidasCom };
+            var copia = new FiltroColecao { Busca = Busca, Aba = Aba, Tipo = Tipo, Ordem = Ordem, SoTenho = SoTenho, Decks = Decks, ParecidasCom = ParecidasCom };
             copia.Atributos.UnionWith(Atributos);
             copia.Niveis.UnionWith(Niveis);
             copia.Limites.UnionWith(Limites);
@@ -47,6 +51,7 @@ namespace OmniDeck.Decks
             Busca = string.Empty;
             Tipo = FiltroTipo.Todas;
             SoTenho = false;
+            Decks = FiltroDecks.Nao;
             ParecidasCom = 0;
             Atributos.Clear();
             Niveis.Clear();
@@ -63,6 +68,8 @@ namespace OmniDeck.Decks
         public IReadOnlyDictionary<int, int> Copias = new Dictionary<int, int>(); // por raiz
         public ICollection<int> Favoritas = Array.Empty<int>();                   // por raiz
         public IReadOnlyList<int> Recentes = Array.Empty<int>();                  // por raiz, mais nova primeiro
+        /// <summary>Por raiz, quantas copias os decks salvos pedem.</summary>
+        public IReadOnlyDictionary<int, int> NosDecks = new Dictionary<int, int>();
         public Func<string, int> OrdemRaridade = _ => 0;
         public Func<int, int> Limite = _ => 3;
 
@@ -131,6 +138,9 @@ namespace OmniDeck.Decks
             {
                 if ((++vistas & 255) == 0)
                     cancelar.ThrowIfCancellationRequested();
+                // Nos decks, artes alternativas sao a mesma carta: aparece uma vez so.
+                if (filtro.Decks != FiltroDecks.Nao && porRaiz[item.Carta.Raiz] != item)
+                    continue;
                 if (!Passa(item.Carta, filtro, dados, parecida?.Carta) || !comparacoes.All(c => Compara(item.Carta, c)))
                     continue;
                 if (codigo > 0 && item.Carta.Id == codigo || palavras.All(p => item.Nome.Contains(p) || item.Resto.Contains(p)))
@@ -179,6 +189,7 @@ namespace OmniDeck.Decks
             if (f.Tipo == FiltroTipo.Adicional ? !c.DoAdicional : f.Tipo != FiltroTipo.Todas && (c.DoAdicional || (int)c.Categoria != (int)f.Tipo - 1))
                 return false;
             if (f.SoTenho && dados.Tem(c.Raiz) == 0
+                || f.Decks != FiltroDecks.Nao && !(dados.NosDecks.TryGetValue(c.Raiz, out var pedem) && (f.Decks == FiltroDecks.Usadas || pedem > dados.Tem(c.Raiz)))
                 || f.Atributos.Count > 0 && !f.Atributos.Contains(c.Atributo)
                 || f.Niveis.Count > 0 && !(c.Categoria == Categoria.Monstro && f.Niveis.Contains(c.Nivel))
                 || f.Subtipos.Count > 0 && !f.Subtipos.Any(s => (c.Subtipos & s) != 0)

@@ -36,6 +36,10 @@ namespace OmniDeck.Acesso
         public float Progresso { get; private set; }
         public bool SemRede { get; set; }
         public IEtapaCarregamento Etapa => atual < etapas.Count ? etapas[atual].etapa : null;
+        /// <summary>Onde a etapa atual termina na barra.</summary>
+        public float Fim => atual < etapas.Count ? etapas[atual].fim : 100f;
+        /// <summary>Segundos que cada etapa levou.</summary>
+        public readonly Dictionary<string, float> Tempos = new Dictionary<string, float>();
 
         public void Adicionar(IEtapaCarregamento etapa, float inicio, float fim) => etapas.Add((etapa, inicio, fim));
 
@@ -45,6 +49,7 @@ namespace OmniDeck.Acesso
             for (; atual < etapas.Count; atual++)
             {
                 var (etapa, inicio, fim) = etapas[atual];
+                var comeco = Time.realtimeSinceStartup;
                 if (!(SemRede && etapa is IEtapaDeRede))
                     for (var tentativa = 0; ; tentativa++)
                         try
@@ -67,6 +72,7 @@ namespace OmniDeck.Acesso
                             Debug.LogWarning($"[Carregamento] {etapa.Id}: {e.GetType().Name} {e.Message}");
                             return new FalhaCarregamento("Não foi possível carregar o jogo.");
                         }
+                Tempos[etapa.Id] = Time.realtimeSinceStartup - comeco;
                 Progresso = Mathf.Max(Progresso, fim);
             }
             return null;

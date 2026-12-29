@@ -37,7 +37,7 @@ namespace OmniDeck.Economia
                     MontarCartas(minhas, 0f);
             }
             else if (aberto == null)
-                TelaLoja.MontarBoosters(pagina, Boosters.Todos, ref folha, ref folhas, Abrir);
+                TelaLoja.MontarBoosters(pagina, Boosters.Todos, ref folha, ref folhas, Abrir, booster => (booster.Obtidas, booster.cartas.Count));
             else
             {
                 Kit.BotaoTexto(palco, "Boosters", 120f, 470f, 320f, 60f, InterString.Get("Todos os boosters"), Fechar);

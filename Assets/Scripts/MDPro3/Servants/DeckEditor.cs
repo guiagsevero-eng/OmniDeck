@@ -724,10 +724,10 @@ namespace MDPro3
                 OnSaveConfirmed();
         }
 
-        /// <summary>Sai para a loja em um booster. Mudancas nao salvas sao perguntadas antes.</summary>
-        public void IrParaLoja(OmniDeck.Economia.Booster booster)
+        /// <summary>Sai para a loja no booster em que a carta sai. Mudancas nao salvas sao perguntadas antes.</summary>
+        public void IrParaLoja(int carta)
         {
-            void Ir() => Program.instance.loja.AbrirNoBooster(booster);
+            void Ir() => Program.instance.loja.AbrirPelaCarta(carta);
             // A janela que chamou ainda esta fechando.
             DOVirtual.DelayedCall(0.4f, () =>
             {

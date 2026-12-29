@@ -68,6 +68,7 @@ namespace OmniDeck.EditorTools
             public bool Favorita(int raiz) => favoritas.Contains(raiz);
             public void AlternarFavorita(int raiz) { }
             public void Vista(int raiz) { }
+            public IReadOnlyDictionary<int, int> NosDecks => noDeck;
             public DadosConsulta Dados => new DadosConsulta { Copias = copias, Favoritas = favoritas, Limite = r => limites[r] };
 
             public void Arte(RawImage destino, int id)

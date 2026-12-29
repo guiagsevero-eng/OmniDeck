@@ -212,7 +212,7 @@ namespace MDPro3.Net
                 body.decks[i].deckCase = decks[i].Case;
                 body.decks[i].deckProtector = decks[i].Protector;
                 body.decks[i].isDelete = false;
-                body.decks[i].deckYdk = decks[i].GetYDK();
+                body.decks[i].deckYdk = decks[i].GetYDK(true);
 
                 decks[i].deckId = ids[i];
                 decks[i].userId = MyCard.account.user.id.ToString();
@@ -252,7 +252,7 @@ namespace MDPro3.Net
             //Debug.Log("Sync Deck: " + deckName);
             deck.deckId = deckId;
             deck.userId = MyCard.account.user.id.ToString();
-            var ydk = deck.GetYDK();
+            var ydk = deck.GetYDK(true);
 
             var od = GetByID(deckId);
             if (od == null || od.isDelete)

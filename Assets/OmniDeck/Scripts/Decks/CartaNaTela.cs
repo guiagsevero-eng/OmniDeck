@@ -14,8 +14,7 @@ namespace OmniDeck.Decks
             readonly Pincel p;
             readonly float h;
             readonly RawImage arte;
-            readonly Image icone;
-            Image limite, faltando, marca, hover, regiao;
+            Image limite, marca, hover, regiao;
             RectTransform selo;
             string textoSelo;
             RectTransform noDeck;
@@ -47,8 +46,6 @@ namespace OmniDeck.Decks
                 Botao.gameObject.AddComponent<ArrasteCarta>().Ligar(tela, this);
                 Rect = (RectTransform)Botao.transform;
                 arte = tela.Arte(Rect, w, h, tela.pecas.carta);
-                var lado = Mathf.Round(Mathf.Clamp(w * 0.36f, 24f, 36f));
-                icone = SeloRaridade(p, Rect, tela.pecas.Economia.raridades[0].id, w, lado);
             }
 
             /// <param name="falta">No deck: o jogador nao tem esta copia. Ela fica apagada, como na colecao.</param>
@@ -65,17 +62,16 @@ namespace OmniDeck.Decks
                 {
                     Rect.name = c.Nome;
                     tela.contexto.Arte(arte, id);
-                    icone.sprite = tela.pecas["essencias/" + c.Raridade];
                     if (regiao != null)
                         p.Tirar(regiao.rectTransform);
-                    regiao = c.SoEm == null ? null : tela.SeloRegiao(Rect, c.SoEm, W < 80f ? 11f : 13f, 27f);
+                    regiao = c.SoEm == null ? null : tela.SeloRegiao(Rect, c.SoEm, W < 80f ? 11f : 13f, W);
                 }
                 arte.material = (zona.HasValue ? falta : tenho == 0) ? tela.pecas.cartaApagada : tela.pecas.carta;
                 Ligar(ref limite, maximo < tela.L.regras.maximoCopias, () => p.Imagem(Rect, "selos/limite_" + maximo, -7f, -7f, 32f, 32f));
                 if (maximo < tela.L.regras.maximoCopias)
                     limite.sprite = tela.pecas["selos/limite_" + maximo];
-                Ligar(ref faltando, falta, () => p.Imagem(Rect, "selos/faltando", -6f, h - 24f, 30f, 30f));
-                Texto(zona.HasValue ? null : tenho.ToString(), tenho == 0);
+                var precisa = zona.HasValue ? 0 : tela.PrecisaNosDecks(c.Raiz);
+                Texto(zona.HasValue ? null : precisa > 0 ? tenho + "/" + precisa : tenho.ToString(), tenho < Mathf.Max(1, precisa));
                 Contagem(zona.HasValue ? 0 : quantas);
                 Marcar();
             }

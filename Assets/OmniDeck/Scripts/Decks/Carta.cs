@@ -30,6 +30,8 @@ namespace OmniDeck.Decks
         public string Descricao = string.Empty;
         /// <summary>"TCG" ou "OCG" quando a carta so saiu em um dos dois. Nulo quando saiu nos dois.</summary>
         public string SoEm;
+        /// <summary>Arte que so o OmniDeck tem. Aparece na troca de arte, nao na lista de cartas.</summary>
+        public bool ArteExtra;
         public string[] Arquetipos = Array.Empty<string>();
         public Categoria Categoria;
         public Atributo Atributo;

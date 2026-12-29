@@ -43,8 +43,8 @@
   "FinalAttackSlifer": [
     10000020
   ],
-  "PrereleasePackUrl": "https://cdn02.moecube.com:444/ygopro-super-pre/archive/ygopro-super-pre.ypk",
-  "PrereleasePackVersionUrl": "https://cdn02.moecube.com:444/ygopro-super-pre/data/version.txt",
+  "PrereleasePackUrl": "https://github.com/guilhermesevero-ai/OmniDeck/releases/download/cartas-novas/ygopro-super-pre.ypk",
+  "PrereleasePackVersionUrl": "https://github.com/guilhermesevero-ai/OmniDeck/releases/download/cartas-novas/version.txt",
   "VersionUrl": "",
   "CardRenderPassword": true,
   "SavedCardSize": [

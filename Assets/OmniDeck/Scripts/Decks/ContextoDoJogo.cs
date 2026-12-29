@@ -15,6 +15,7 @@ namespace OmniDeck.Decks
         readonly ArteDasCartas artes;
         Dictionary<int, int> copias;
         HashSet<int> favoritas;
+        Dictionary<int, int> nosDecks;
 
         /// <summary>Nome com que o deck esta salvo: os duelos estao gravados com ele.</summary>
         public string Arquivo { get; set; }
@@ -23,6 +24,11 @@ namespace OmniDeck.Decks
 
         /// <summary>A conta mudou: as copias sao contadas de novo.</summary>
         public void Esquecer() => copias = null;
+
+        /// <summary>Um deck foi salvo: o que eles pedem e lido de novo.</summary>
+        public void EsquecerDecks() => nosDecks = null;
+
+        public IReadOnlyDictionary<int, int> NosDecks => nosDecks ??= Oficina.PedidoDosDecks();
 
         Dictionary<int, int> PorRaiz() => copias ??= Conta.Atual.cartas.Where(p => p.Value > 0).GroupBy(p => Colecao.Raiz(p.Key)).ToDictionary(g => g.Key, g => g.Sum(p => p.Value));
         HashSet<int> Marcadas() => favoritas ??= new HashSet<int>(CardRarity.GetBookCards().Select(Colecao.Raiz));

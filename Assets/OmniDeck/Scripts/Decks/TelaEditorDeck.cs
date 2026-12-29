@@ -46,6 +46,7 @@ namespace OmniDeck.Decks
 
         public static TelaEditorDeck Criar()
         {
+            ArquivoDeck.Oficial = Codigos.Oficial;
             var tela = Nova<TelaEditorDeck>("EditorDeck", out var janela);
             tela.janela = janela;
             tela.artes = tela.gameObject.AddComponent<ArteDasCartas>();
@@ -186,6 +187,7 @@ namespace OmniDeck.Decks
             deck.Adicional.AddRange(original.Extra);
             deck.Side.AddRange(original.Side);
             deck.Iniciadoras.UnionWith(original.Iniciadoras);
+            deck.Capa.AddRange(original.Pickup);
             new[] { original.Case, original.Protector, original.Field, original.Grave, original.Stand, original.Mate }.CopyTo(deck.Aparencia, 0);
             contexto = new ContextoDoJogo(artes) { Arquivo = nome ?? string.Empty };
             var listas = banco.Listas();
@@ -304,6 +306,7 @@ namespace OmniDeck.Decks
             original.Extra = deck.Adicional.ToList();
             original.Side = deck.Side.ToList();
             original.Iniciadoras = deck.Iniciadoras.OrderBy(id => id).ToList();
+            original.Pickup = deck.Capa.ToList();
             original.Case = deck.Aparencia[(int)Acessorio.Caixa];
             original.Protector = deck.Aparencia[(int)Acessorio.Protetor];
             original.Field = deck.Aparencia[(int)Acessorio.Campo];
@@ -316,6 +319,7 @@ namespace OmniDeck.Decks
                 return false;
             }
             ApagarRascunho(arquivo);
+            contexto.EsquecerDecks();
             if (trocou)
                 Trocar(arquivo, nome, soMaiusculas);
             Tela.Editor.MarcarSalvo();
@@ -388,6 +392,8 @@ namespace OmniDeck.Decks
                     Tela.Editor.Trocar(rascunho.principal, rascunho.adicional, rascunho.side);
                     foreach (var id in rascunho.iniciadoras.Where(id => !Tela.Editor.Iniciadora(id)).Concat(Tela.Editor.Deck.Iniciadoras.Except(rascunho.iniciadoras)).ToList())
                         Tela.Editor.AlternarIniciadora(id);
+                    foreach (var id in Tela.Editor.Deck.Capa.Concat(rascunho.capa).ToList())
+                        Tela.Editor.AlternarCapa(id);
                     for (var i = 0; i < rascunho.aparencia.Count && i < Tela.Editor.Deck.Aparencia.Length; i++)
                         Tela.Editor.Vestir((Acessorio)i, rascunho.aparencia[i]);
                     if (ArquivoDeck.NomeValido(rascunho.nome) && !Tela.NomeOcupado(rascunho.nome))
@@ -540,6 +546,7 @@ namespace OmniDeck.Decks
                     Tela.Recado(T("Lista copiada."));
                     break;
                 case "ampliar": Ampliar(id); break;
+                case "boosters": IrParaLoja(id); break;
                 case "desmontar": Desmontar(id); break;
                 case "excedentes": Excedentes(); break;
                 case "fabricar": Fabricar(new[] { (id, 1) }); break;
@@ -612,25 +619,24 @@ namespace OmniDeck.Decks
                 Tela.Perguntar(T("Fabricar mesmo assim?"), string.Join("\n", avisos), (T("Fabricar"), Fazer), (T("Cancelar"), null));
         }
 
-        /// <summary>Sem essencia, o caminho e a loja: mostra em quais boosters a carta sai e abre o escolhido.</summary>
+        /// <summary>Sem essencia, o caminho e a loja, ja no booster em que a carta sai.</summary>
         void OndeConseguir(int id, string motivo)
         {
-            var boosters = Colecao.Onde(id);
-            if (boosters.Count == 0)
-            {
-                Tela.Recado(motivo);
-                return;
-            }
-            Tela.Perguntar(T("Onde conseguir [?]", banco.De(id).Nome), motivo + "\n\n" + T("Desmonte cartas que não usa ou abra um booster em que ela sai:") + "\n" + string.Join("\n", boosters.Take(8).Select(b => $"{b.codigo} · {b.nome}")),
-                (T("Abrir [?] na loja", boosters[0].codigo), () => IrParaLoja(boosters[0])), (T("Agora não"), null));
+            Tela.Perguntar(T("Onde conseguir [?]", banco.De(id).Nome), motivo + "\n\n" + T("Desmonte cartas que não usa ou abra um booster em que ela sai."),
+                (T("Ver nos boosters"), () => IrParaLoja(id)), (T("Agora não"), null));
         }
 
-        void IrParaLoja(Booster booster)
+        void IrParaLoja(int id)
         {
+            if (Colecao.Onde(id).Count == 0)
+            {
+                Tela.Recado(T("Esta carta não sai em nenhum booster."));
+                return;
+            }
             if (Tela.Editor.TemAlteracoes)
                 GuardarRascunho();
             deFora = true;
-            Program.instance.loja.AbrirNoBooster(booster);
+            Program.instance.loja.AbrirPelaCarta(id);
         }
 
         void Desmontar(int id)

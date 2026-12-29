@@ -10,6 +10,7 @@ namespace MDPro3.UI
 {
     public class SelectionToggle_DeckOnline : SelectionToggle_Deck
     {
+        protected override MDPro3.YGOSharp.Deck Local => null;
         [HideInInspector] public string deckAuthor;
         [HideInInspector] public string deckId;
         [HideInInspector] public string lastDate;

@@ -173,6 +173,9 @@ namespace OmniDeck.Decks
             return achou ? lido : null;
         }
 
+        /// <summary>Codigo que os outros programas conhecem. O jogo troca pela lista de artes proprias.</summary>
+        public static Func<int, int> Oficial = id => id;
+
         public static string Ydk(DeckAtual deck)
         {
             var texto = new StringBuilder("#created by OmniDeck\r\n");
@@ -180,7 +183,7 @@ namespace OmniDeck.Decks
             {
                 texto.Append(secao).Append("\r\n");
                 foreach (var id in cartas)
-                    texto.Append(id).Append("\r\n");
+                    texto.Append(Oficial(id)).Append("\r\n");
             }
             return texto.ToString();
         }
@@ -252,11 +255,12 @@ namespace OmniDeck.Decks
         public List<int> principal = new List<int>(), adicional = new List<int>(), side = new List<int>(), iniciadoras = new List<int>();
         /// <summary>Vazia nos rascunhos de versoes anteriores.</summary>
         public List<int> aparencia = new List<int>();
+        public List<int> capa = new List<int>();
 
         public static RascunhoDeck De(DeckAtual deck, string arquivo) => new RascunhoDeck
         {
             arquivo = arquivo, nome = deck.Nome, quando = DateTime.Now, principal = deck.Principal.ToList(), adicional = deck.Adicional.ToList(), side = deck.Side.ToList(), iniciadoras = deck.Iniciadoras.ToList(),
-            aparencia = deck.Aparencia.ToList()
+            aparencia = deck.Aparencia.ToList(), capa = deck.Capa.ToList()
         };
 
         public void Gravar(string caminho) => ArquivoDeck.Gravar(caminho, Newtonsoft.Json.JsonConvert.SerializeObject(this));

@@ -129,9 +129,9 @@ namespace OmniDeck.Economia
             folha = Mathf.Clamp(folha, 0, folhas - 1);
             if (folhas > 1)
             {
-                Seta("Anterior", X + L / 2f - 190f, -1);
+                Seta(palco, "Anterior", X + L / 2f - 190f, 1000f, -1);
                 Kit.Texto(palco, "Folha", X + L / 2f - 110f, 1000f, 220f, 56f, $"{folha + 1} / {folhas}", 28f, HorizontalAlignmentOptions.Center);
-                Seta("Proxima", X + L / 2f + 122f, 1);
+                Seta(palco, "Proxima", X + L / 2f + 122f, 1000f, 1);
             }
             AtualizarSaldo();
 
@@ -144,9 +144,9 @@ namespace OmniDeck.Economia
             }
         }
 
-        void Seta(string nome, float x, int passo)
+        protected void Seta(Transform pai, string nome, float x, float y, int passo)
         {
-            var botao = Kit.Botao(palco, nome, x, 1000f, 68f, 56f, () => Virar(passo));
+            var botao = Kit.Botao(pai, nome, x, y, 68f, 56f, () => Virar(passo));
             var seta = Kit.Imagem(botao.transform, "Seta", 19f, 11f, 30f, 34f, EstiloOmni.Atual.seta, Color.white);
             seta.preserveAspect = true;
             seta.rectTransform.pivot = new Vector2(0.5f, 0.5f);
@@ -154,7 +154,7 @@ namespace OmniDeck.Economia
             seta.rectTransform.localScale = new Vector3(passo, 1f, 1f);
         }
 
-        public void Virar(int passo)
+        public virtual void Virar(int passo)
         {
             if (folhas < 2 || camada != null)
                 return;
@@ -172,6 +172,8 @@ namespace OmniDeck.Economia
             if (cabecalho != null)
                 Destruir(cabecalho.gameObject);
             cabecalho = Kit.Caixa(palco, "Saldo", 1260f, 30f, 540f, 60f);
+            if (camada != null)
+                cabecalho.SetSiblingIndex(camada.GetSiblingIndex());
             var bilhetes = Conta.Atual.bilhetes;
             if (bilhetes > 0)
             {
@@ -228,9 +230,9 @@ namespace OmniDeck.Economia
             Soltar(texturasDaCamada);
         }
 
-        protected void FocarCamada()
+        protected void FocarCamada(string nome = null)
         {
-            var primeiro = Botoes.FirstOrDefault();
+            var primeiro = Botoes.FirstOrDefault(b => b.name == nome) ?? Botoes.FirstOrDefault();
             if (primeiro == null)
                 return;
             Selected = primeiro;
@@ -416,6 +418,9 @@ namespace OmniDeck.Economia
 
         IEnumerator CarregarTextura(RawImage imagem, Func<System.Threading.Tasks.Task<Texture2D>> ler, bool cortar, Action pronta)
         {
+            // A pagina ja foi trocada: nem comeca a ler.
+            if (imagem == null)
+                yield break;
             var tarefa = ler();
             while (!tarefa.IsCompleted)
                 yield return null;

@@ -40,9 +40,7 @@ namespace MDPro3.UI
                 ie = RefreshAsync(
                     deck.Case,
                     deck.Protector,
-                    deck.Pickup.Count > 0 ? deck.Pickup[0] : 0,
-                    deck.Pickup.Count > 1 ? deck.Pickup[1] : 0,
-                    deck.Pickup.Count > 2 ? deck.Pickup[2] : 0);
+                    deck);
             }
 
             if (gameObject.activeInHierarchy)
@@ -51,13 +49,22 @@ namespace MDPro3.UI
                 refreshInstance = ie;
         }
 
-        private IEnumerator RefreshAsync(int deckCase = 1080001, int protector = 1070001, int card0 = 0, int card1 = 0, int card2 = 0)
+        private IEnumerator RefreshAsync(int deckCase = 1080001, int protector = 1070001, Deck deck = null)
         {
+            int card0 = 0, card1 = 0, card2 = 0;
             while (!Items.initialized)
                 yield return null;
 
             while (TextureManager.container == null)
                 yield return null;
+
+            if (deck != null)
+            {
+                var capa = OmniDeck.Decks.BancoDoJogo.Capa(deck);
+                while (!capa.IsCompleted)
+                    yield return null;
+                (card0, card1, card2) = (capa.Result[0], capa.Result[1], capa.Result[2]);
+            }
 
             var deckCaseImage = Manager.GetElement<Image>("DeckImage");
             deckCaseImage.color = Color.clear;

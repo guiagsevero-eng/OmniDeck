@@ -23,6 +23,7 @@ namespace MDPro3
         public bool BatchMove;
         public string DiySymbol;
 
+        private const string Canal = "https://github.com/guilhermesevero-ai/OmniDeck/releases/download/cartas-novas/";
         public SettingData()
         {
             FinalAttackBlueEyes = new int[]
@@ -81,8 +82,8 @@ namespace MDPro3
                 10000020   //天空龙
             };
 
-            PrereleasePackUrl = "https://cdn02.moecube.com:444/ygopro-super-pre/archive/ygopro-super-pre.ypk";
-            PrereleasePackVersionUrl = "https://cdn02.moecube.com:444/ygopro-super-pre/data/version.txt";
+            PrereleasePackUrl = Canal + "ygopro-super-pre.ypk";
+            PrereleasePackVersionUrl = Canal + "version.txt";
             // Vazio: o OmniDeck ainda nao tem canal de atualizacao proprio.
             VersionUrl = string.Empty;
             CardRenderPassword = true;
@@ -96,6 +97,7 @@ namespace MDPro3
     public static class Settings
     {
         private const string JsonPath = "Data/Settings.json";
+        private const string CanalAntigo = "moecube.com:444/ygopro-super-pre";
         private static SettingData _data;
         public static SettingData Data
         {
@@ -177,6 +179,13 @@ namespace MDPro3
             }
             if (!json.Contains("PrereleasePackVersionUrl"))
             {
+                data.PrereleasePackVersionUrl = defau.PrereleasePackVersionUrl;
+                needOverwrite = true;
+            }
+            // Instalacoes antigas guardaram o endereco do MyCard; agora as cartas novas vem do OmniDeck.
+            if (data.PrereleasePackUrl.Contains(CanalAntigo) || data.PrereleasePackVersionUrl.Contains(CanalAntigo))
+            {
+                data.PrereleasePackUrl = defau.PrereleasePackUrl;
                 data.PrereleasePackVersionUrl = defau.PrereleasePackVersionUrl;
                 needOverwrite = true;
             }

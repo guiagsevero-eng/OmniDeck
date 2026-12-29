@@ -288,23 +288,25 @@ namespace MDPro3.YGOSharp
             return true;
         }
 
-        public string GetYDK()
+        /// <param name="paraFora">Troca as artes que so o OmniDeck tem pelo codigo da carta.</param>
+        public string GetYDK(bool paraFora = false)
         {
+            int Codigo(int id) => paraFora ? OmniDeck.Decks.Codigos.Oficial(id) : id;
             var value = deckHint + "\r\n#main";
             for (var i = 0; i < Main.Count; i++)
-                value += "\r\n" + Main[i];
+                value += "\r\n" + Codigo(Main[i]);
             value += "\r\n#extra";
             for (var i = 0; i < Extra.Count; i++)
-                value += "\r\n" + Extra[i];
+                value += "\r\n" + Codigo(Extra[i]);
             value += "\r\n!side";
             for (var i = 0; i < Side.Count; i++)
-                value += "\r\n" + Side[i];
+                value += "\r\n" + Codigo(Side[i]);
             if(Pickup.Count > 0)
-                value += "\r\n#pickup\r\n" + Pickup[0] + "#";
+                value += "\r\n#pickup\r\n" + Codigo(Pickup[0]) + "#";
             if (Pickup.Count > 1)
-                value += "\r\n" + Pickup[1] + "#";
+                value += "\r\n" + Codigo(Pickup[1]) + "#";
             if (Pickup.Count > 2)
-                value += "\r\n" + Pickup[2] + "#";
+                value += "\r\n" + Codigo(Pickup[2]) + "#";
 
             value += "\r\n#case\r\n" + Case + "#";
             value += "\r\n#protector\r\n" + Protector + "#";

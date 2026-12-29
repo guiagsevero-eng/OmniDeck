@@ -57,7 +57,7 @@ namespace OmniDeck.Acesso
                 throw new FalhaCarregamento("Não foi possível atualizar as cartas.", true);
             progresso.Report(0.9f);
             // Com sessao guardada, a conta entra aqui e o login nem aparece.
-            Mensagem = InterString.Get("Autenticando sua conta...");
+            Mensagem = InterString.Get("Entrando na sua conta");
             Sessao = await Contas.Atual.RestaurarSessaoAsync(ct);
             if (Sessao == SessaoSalva.SemConexao)
                 throw new FalhaCarregamento("O serviço de contas não respondeu.", true);

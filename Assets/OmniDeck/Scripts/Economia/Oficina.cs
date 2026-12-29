@@ -66,6 +66,12 @@ namespace OmniDeck.Economia
         public static List<(int raiz, int quantas)> Excedentes(Func<int, bool> favorita) => Conta.Atual.cartas.Where(p => p.Value > 0).Select(p => Colecao.Raiz(p.Key)).Distinct()
             .Where(raiz => !favorita(raiz)).Select(raiz => (raiz, Math.Min(Colecao.Tenho(raiz) - Boosters.MaximoDeCopias, PodeDesmontar(raiz)))).Where(x => x.Item2 > 0).ToList();
 
+        /// <summary>Por raiz, quantas copias pede o deck salvo que mais usa a carta. Os decks dividem as mesmas copias.</summary>
+        public static Dictionary<int, int> PedidoDosDecks() => !Directory.Exists(Program.deckPath) ? new Dictionary<int, int>()
+            : Directory.GetFiles(Program.deckPath, "*" + Program.ydkExpansion).Select(arquivo => new Deck(arquivo))
+                .SelectMany(deck => deck.Main.Concat(deck.Extra).Concat(deck.Side).GroupBy(Colecao.Raiz)).GroupBy(g => g.Key)
+                .ToDictionary(g => g.Key, g => Math.Min(Boosters.MaximoDeCopias, g.Max(x => x.Count())));
+
         /// <summary>Decks salvos que ficariam sem copias suficientes.</summary>
         public static List<string> DecksQueUsam(int raiz, int sobram) => Directory.GetFiles(Program.deckPath, "*" + Program.ydkExpansion).Where(arquivo =>
         {

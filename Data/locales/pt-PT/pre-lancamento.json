@@ -768,6 +768,15 @@
     "1": "Negar a ativação"
    }
   },
+  "101308023": {
+   "origem": "d7a3730138585f3c",
+   "nome": "Feichang, o Taoísta Espiritual",
+   "texto": "Enquanto este card estiver na Zona de Monstros, você não pode Invocar monstros por Invocação-Especial, exceto monstros Zumbi.\r\nDurante a sua Fase Principal: você pode banir 1 monstro Zumbi da sua mão ou do seu Deck. Você só pode usar este efeito de \"Feichang, o Taoísta Espiritual\" uma vez por turno.\r\nSe este card for banido, exceto do Deck: você pode escolher 1 monstro Zumbi no seu Cemitério, exceto \"Feichang, o Taoísta Espiritual\"; Invoque por Invocação-Especial aquele monstro e este card. Você só pode usar este efeito de \"Feichang, o Taoísta Espiritual\" uma vez por turno.",
+   "opcoes": {
+    "2": "Banir",
+    "3": "Invocação-Especial"
+   }
+  },
   "101308024": {
    "origem": "a15bae292dd963f2",
    "nome": "Cordeiro Cantor, o Demônio Ovino",

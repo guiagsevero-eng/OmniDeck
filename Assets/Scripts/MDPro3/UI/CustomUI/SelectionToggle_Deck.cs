@@ -23,6 +23,9 @@ namespace MDPro3.UI
         protected bool pickuping;
         protected bool forcedPickup;
         protected IEnumerator enumeratorCase;
+        private readonly Material[] materiaisDasCartas = new Material[3];
+        /// <summary>O deck salvo neste computador. As cartas da previa saem dele.</summary>
+        protected virtual MDPro3.YGOSharp.Deck Local => Program.instance.selectDeck.decks.TryGetValue(deckName, out var deck) ? deck : null;
         private List<Tweener> pickupTweens = new();
         private List<Tweener> pickdownTweens = new();
 
@@ -33,6 +36,8 @@ namespace MDPro3.UI
             manuallySetNavigation = false;
             simpleMove = false;
             selectedWhenHover = true;
+            for (var i = 0; i < materiaisDasCartas.Length; i++)
+                materiaisDasCartas[i] = Manager.GetElement<RawImage>("CardImage" + i).material;
             ApplyHideToggle();
             ApplyHidePickup(true);
         }
@@ -122,6 +127,14 @@ namespace MDPro3.UI
             while (Program.instance.selectDeck.inTransition)
                 yield return null;
 
+            if (Local != null)
+            {
+                var capa = OmniDeck.Decks.BancoDoJogo.Capa(Local);
+                while (!capa.IsCompleted)
+                    yield return null;
+                (card0, card1, card2) = (capa.Result[0], capa.Result[1], capa.Result[2]);
+            }
+
             Material pMat = null;
             var cardImage0 = Manager.GetElement<RawImage>("CardImage0");
             if (card0 != 0)
@@ -129,6 +142,7 @@ namespace MDPro3.UI
                 var task = TextureManager.LoadCardAsync(card0, true);
                 while (!task.IsCompleted)
                     yield return null;
+                cardImage0.material = materiaisDasCartas[0];
                 cardImage0.texture = task.Result;
                 //var mat = TextureManager.GetCardMaterial(card0);
                 //cardImage0.material = mat;
@@ -152,6 +166,7 @@ namespace MDPro3.UI
                 var task = TextureManager.LoadCardAsync(card1, true);
                 while (!task.IsCompleted)
                     yield return null;
+                cardImage1.material = materiaisDasCartas[1];
                 cardImage1.texture = task.Result;
                 //var mat = TextureManager.GetCardMaterial(card1);
                 //cardImage1.material = mat;
@@ -175,6 +190,7 @@ namespace MDPro3.UI
                 var task = TextureManager.LoadCardAsync(card2, true);
                 while (!task.IsCompleted)
                     yield return null;
+                cardImage2.material = materiaisDasCartas[2];
                 cardImage2.texture = task.Result;
                 //var mat = TextureManager.GetCardMaterial(card2);
                 //cardImage2.material = mat;

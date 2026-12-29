@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -73,7 +74,7 @@ namespace OmniDeck.Acesso
 
             var inicio = Time.realtimeSinceStartup;
             Carregamento = Criar<CarregamentoTela>(prefabCarregamento);
-            Carregamento.Mostrar(0f, string.Empty);
+            Carregamento.Mostrar(0f, InterString.Get("Abrindo o OmniDeck"));
             await Task.Yield(); // a tela aparece antes do trabalho pesado
             await Task.Yield();
             Program.PrepararRecursos();
@@ -85,6 +86,7 @@ namespace OmniDeck.Acesso
             var sincronizar = new EtapaSincronizar(this);
             var recursos = new EtapaRecursos(() => arte.Pronta);
             var servico = new ServicoCarregamento();
+            var previsto = Repartir(Carregamento.etapas);
             foreach (var faixa in Carregamento.etapas)
                 servico.Adicionar(faixa.id switch
                 {
@@ -93,12 +95,18 @@ namespace OmniDeck.Acesso
                     "recursos" => recursos,
                     _ => new EtapaFinalizar(() => PrepararLoginAsync(arte))
                 }, faixa.inicio, faixa.fim);
-            Carregamento.Acompanhar(servico, () => sincronizar.Mensagem);
+            Carregamento.Acompanhar(servico, () => sincronizar.Mensagem, previsto);
 
+            var tropecou = false;
             FalhaCarregamento falha;
             while ((falha = await servico.ExecutarAsync(ct)) != null)
+            {
+                tropecou = true;
                 if (await Carregamento.FalharAsync(falha.Message, servico.Etapa is IEtapaDeRede, ct) == "jogar_offline")
                     servico.SemRede = true;
+            }
+            if (!tropecou)
+                Lembrar(servico);
             while (!Carregamento.Cheia || Time.realtimeSinceStartup - inicio < TempoMinimo)
             {
                 ct.ThrowIfCancellationRequested();
@@ -142,6 +150,33 @@ namespace OmniDeck.Acesso
             }
             else
                 Program.instance.perfil.Abrir(motivo, AbrirPresente);
+        }
+
+        const string Tempos = "TemposDaAbertura";
+
+        // Cada etapa ocupa na barra a fatia do tempo que levou na ultima abertura; na primeira vale o layout. Devolve os segundos previstos.
+        static float Repartir(CarregamentoTela.Etapa[] etapas)
+        {
+            var antes = (Config.Have(Tempos) ? Config.Get(Tempos, string.Empty) : string.Empty).Split(' ')
+                .Select(t => float.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out var s) ? Mathf.Clamp(s, 0.2f, 20f) : 0f).ToArray();
+            if (antes.Length != etapas.Length || antes.Any(s => s <= 0f))
+                return 9f;
+            // Nenhuma etapa some da barra, por mais rapida que seja.
+            var fatias = antes.Select(s => Mathf.Max(s / antes.Sum(), 0.06f)).ToArray();
+            var inicio = 0f;
+            for (var i = 0; i < etapas.Length; i++)
+            {
+                etapas[i].inicio = inicio;
+                etapas[i].fim = inicio = i == etapas.Length - 1 ? 100f : inicio + fatias[i] / fatias.Sum() * 100f;
+            }
+            return antes.Sum();
+        }
+
+        void Lembrar(ServicoCarregamento servico)
+        {
+            Config.Set(Tempos, string.Join(" ", Carregamento.etapas.Select(e => servico.Tempos[e.id].ToString("0.00", CultureInfo.InvariantCulture))));
+            Config.Save();
+            Debug.Log("[Carregamento] segundos por etapa: " + Config.Get(Tempos, string.Empty));
         }
 
         // O presente do dia se apresenta sozinho ao entrar, depois do perfil.

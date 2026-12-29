@@ -46,24 +46,15 @@ namespace MDPro3.UI
             SetCardData(data);
         }
 
-        // Clicar no card mostra em quais boosters ele sai; escolher um abre a loja nele.
+        // Clicar no card abre a loja no booster em que ele sai.
         public void ShowCardDetail()
         {
-            var boosters = Colecao.Onde(Card.Id);
-            if (boosters.Count == 0)
+            if (Colecao.Onde(Card.Id).Count == 0)
             {
                 MessageManager.Toast(InterString.Get("Este card ainda não sai em nenhum booster."));
                 return;
             }
-            var opcoes = new List<string> { InterString.Get("Boosters com [?]", Card.Name), string.Empty };
-            opcoes.AddRange(boosters.Select(b => $"{b.codigo} · {b.nome}"));
-            UIManager.ShowPopupSelection(opcoes, () =>
-            {
-                var texto = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject.GetComponent<SelectionButton>().GetButtonText();
-                var escolhido = boosters.FirstOrDefault(b => $"{b.codigo} · {b.nome}" == texto);
-                if (escolhido != null)
-                    Program.instance.deckEditor.IrParaLoja(escolhido);
-            });
+            Program.instance.deckEditor.IrParaLoja(Card.Id);
         }
 
         public override void SetCardCount()

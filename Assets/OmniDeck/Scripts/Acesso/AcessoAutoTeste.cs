@@ -59,6 +59,7 @@ namespace OmniDeck.Acesso
         {
             Directory.CreateDirectory(pasta);
             StartCoroutine(Encerrar());
+            StartCoroutine(Barra());
             if (parte == "completo")
                 foreach (var etapa in fluxo.Carregamento != null ? fluxo.Carregamento.etapas : new CarregamentoTela.Etapa[0])
                     yield return FalhaDaEtapa(etapa);
@@ -71,13 +72,50 @@ namespace OmniDeck.Acesso
             Terminar();
         }
 
+        // Mede a barra em cada quadro: o maior pulo, o maior tempo parada e o ritmo a cada segundo.
+        IEnumerator Barra()
+        {
+            yield return Ate(() => fluxo.Carregamento != null, 30f);
+            float antes = 0f, pulo = 0f, parada = 0f, maiorParada = 0f, volta = 0f, marca = Time.realtimeSinceStartup;
+            var textos = new System.Collections.Generic.List<string>();
+            var ritmo = new System.Collections.Generic.List<string>();
+            var saltos = 0f;
+            while (fluxo.Carregamento != null && !fluxo.Carregamento.Cheia)
+            {
+                var tela = fluxo.Carregamento;
+                pulo = Mathf.Max(pulo, tela.Mostrado - antes);
+                volta = Mathf.Min(volta, tela.Mostrado - antes);
+                parada = tela.Mostrado - antes > 0.002f || tela.tentar.gameObject.activeInHierarchy ? 0f : parada + Time.unscaledDeltaTime;
+                maiorParada = Mathf.Max(maiorParada, parada);
+                antes = tela.Mostrado;
+                saltos = Mathf.Max(saltos, tela.pontos[1].rectTransform.anchoredPosition.y - tela.mensagem.rectTransform.anchoredPosition.y);
+                if (tela.mensagem.text.Length > 0 && (textos.Count == 0 || textos[textos.Count - 1] != tela.mensagem.text))
+                {
+                    textos.Add(tela.mensagem.text);
+                    if (parte != "completo")
+                        yield return Foto("carregando_" + textos.Count);
+                }
+                if (Time.realtimeSinceStartup - marca >= 0.5f)
+                {
+                    marca = Time.realtimeSinceStartup;
+                    ritmo.Add(Mathf.RoundToInt(antes).ToString());
+                }
+                yield return null;
+            }
+            Verificar("barra sem pulo", pulo <= 3.1f && volta >= 0f, $"maior passo {pulo:0.0}%");
+            Verificar("barra nunca parada", maiorParada < 1f, $"maior parada {maiorParada:0.00} s");
+            Verificar("pontos pulam", saltos > 5f || JanelaWindows.MovimentoReduzido, $"{saltos:0.0} px");
+            Verificar("textos do carregamento", textos.Count >= 4, string.Join(" > ", textos));
+            Verificar("ritmo da barra", ritmo.Count > 0, "a cada meio segundo: " + string.Join(" ", ritmo));
+        }
+
         IEnumerator FalhaDaEtapa(CarregamentoTela.Etapa etapa)
         {
             var tela = fluxo.Carregamento;
             yield return Ate(() => tela.tentar.gameObject.activeInHierarchy, 60f);
             yield return null;
             var antes = tela.porcentagem.text;
-            Verificar("falha em " + etapa.id, etapa.circulo.sprite == tela.circulos[(int)CarregamentoTela.Estado.Erro], $"{antes}, \"{tela.mensagem.text}\"");
+            Verificar("falha em " + etapa.id, tela.mensagem.color == tela.corErro && !tela.pontos[0].gameObject.activeSelf, $"{antes}, \"{tela.mensagem.text}\"");
             Verificar("offline so nas etapas de rede", tela.offline.gameObject.activeInHierarchy == (etapa.id == "conectar" || etapa.id == "sincronizar"), etapa.id);
             yield return Foto("falha_" + etapa.id);
             yield return Tecla(Key.Enter);

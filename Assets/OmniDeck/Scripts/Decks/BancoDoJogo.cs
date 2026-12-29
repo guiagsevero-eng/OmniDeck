@@ -38,7 +38,7 @@ namespace OmniDeck.Decks
             Todas = cartas;
             SemRaridade = semRaridade;
             porId = cartas.ToDictionary(c => c.Id);
-            Consulta = new ColecaoConsulta(cartas) { Codigo = Codigos.Atual };
+            Consulta = new ColecaoConsulta(cartas.Where(c => !c.ArteExtra)) { Codigo = Codigos.Atual };
         }
 
         /// <summary>Chamar da thread principal. Repetir devolve o mesmo banco enquanto o idioma e as cartas forem os mesmos.</summary>
@@ -54,6 +54,10 @@ namespace OmniDeck.Decks
             var tipos = cartas.Select(c => c.Type).Distinct().ToDictionary(t => t, Descricao);
             return montando = Task.Run(() => Montar(cartas, racas, tipos));
         }
+
+        /// <summary>As 3 cartas da previa do deck. Chamar da thread principal.</summary>
+        public static Task<int[]> Capa(Deck deck) => Obter().ContinueWith(banco => banco.IsFaulted ? new int[CapaDoDeck.Vagas]
+            : CapaDoDeck.Escolher(deck.Main, deck.Extra, deck.Pickup, banco.Result.De), TaskScheduler.Default);
 
         static string Descricao(int tipo)
         {
@@ -83,6 +87,7 @@ namespace OmniDeck.Decks
                 {
                     Id = c.Id,
                     Raiz = raiz,
+                    ArteExtra = Codigos.ArteNossa(c.Id),
                     Regra = c.Alias != 0 ? c.Alias : c.Id,
                     Nome = c.Name ?? string.Empty,
                     Texto = (c.Desc ?? string.Empty).Replace("\r", string.Empty),

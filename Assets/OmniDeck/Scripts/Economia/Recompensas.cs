@@ -117,7 +117,6 @@ namespace OmniDeck.Economia
                 deck.Main.AddRange(Enumerable.Repeat(id, copias));
             foreach (var (id, copias) in pronto.extra)
                 deck.Extra.AddRange(Enumerable.Repeat(id, copias));
-            deck.Pickup.Add(pronto.capa);
             return deck;
         }
 

@@ -91,7 +91,7 @@ namespace OmniDeck.EditorTools
                         foreach (var texto in raiz.GetComponentsInChildren<TextoHome>(true).Where(t => t.corDoTema))
                             TextoHome.Pintar(texto.GetComponent<TMPro.TextMeshProUGUI>());
                         if (raiz.TryGetComponent<CarregamentoTela>(out var carga))
-                            carga.Mostrar(58f, carga.etapas[1].mensagem);
+                            carga.Mostrar(58f, carga.etapas[2].mensagem);
                     });
                     folha.SetPixels(i % 3 * w, (linhas - 1 - i / 3) * h, w, h, foto.GetPixels());
                     UnityEngine.Object.DestroyImmediate(foto);
@@ -142,19 +142,6 @@ namespace OmniDeck.EditorTools
             itens.Add(Area("trilho", tela["barra"]["trilho"]));
             // A ponta direita em 58% mostra se a largura esta certa.
             itens.Add(("ponta_da_barra", new RectInt(1040, 818, 60, 46)));
-            float lado = (float)tela["circulo"]["tamanhoArquivo"], y = (float)tela["circulo"]["centroY"], anterior = 0f, folga = (float)tela["conector"]["folga"];
-            foreach (var etapa in tela["etapas"])
-            {
-                var x = (float)etapa["centroX"];
-                itens.Add(("circulo_" + etapa["id"], Retangulo(x - lado / 2f, y - lado / 2f, lado, lado)));
-                itens.Add(("icone_" + etapa["id"], Retangulo(x - 32f, y - 32f, 64f, 64f)));
-                if (anterior > 0f)
-                    itens.Add(("conector_" + etapa["id"], Retangulo(anterior + folga - 8f, y - 11f, x - anterior - folga * 2f + 16f, 24f)));
-                var rotulo = (JObject)tela["rotulo"].DeepClone();
-                rotulo["x"] = x;
-                itens.Add(Texto("rotulo_" + etapa["id"], rotulo, (string)etapa["rotulo"]));
-                anterior = x;
-            }
             return itens;
         }
 

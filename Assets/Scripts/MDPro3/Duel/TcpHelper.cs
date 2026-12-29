@@ -391,19 +391,22 @@ namespace MDPro3
                 return;
             deckStrings.Clear();
             deck = deckFor;
+            // Contra a IA o servidor e o proprio jogo; nas outras salas ninguem conhece as artes que so o OmniDeck tem.
+            var nosso = Room.fromSolo && joinedAddress == "127.0.0.1";
+            int Codigo(int id) => nosso ? id : OmniDeck.Decks.Codigos.Oficial(id);
             var message = new Package();
             message.Function = (int)CtosMessage.UpdateDeck;
             message.Data.writer.Write(deckFor.Main.Count + deckFor.Extra.Count);
             message.Data.writer.Write(deckFor.Side.Count);
             for (var i = 0; i < deckFor.Main.Count; i++)
             {
-                message.Data.writer.Write(deckFor.Main[i]);
+                message.Data.writer.Write(Codigo(deckFor.Main[i]));
                 var c = CardsManager.Get(deckFor.Main[i]);
                 deckStrings.Add(c.Name);
             }
 
-            for (var i = 0; i < deckFor.Extra.Count; i++) message.Data.writer.Write(deckFor.Extra[i]);
-            for (var i = 0; i < deckFor.Side.Count; i++) message.Data.writer.Write(deckFor.Side[i]);
+            for (var i = 0; i < deckFor.Extra.Count; i++) message.Data.writer.Write(Codigo(deckFor.Extra[i]));
+            for (var i = 0; i < deckFor.Side.Count; i++) message.Data.writer.Write(Codigo(deckFor.Side[i]));
             Send(message);
         }
 

@@ -13,6 +13,8 @@ namespace OmniDeck.Decks
         public string Nome = string.Empty;
         public readonly List<int> Principal = new List<int>(), Adicional = new List<int>(), Side = new List<int>();
         public readonly HashSet<int> Iniciadoras = new HashSet<int>();
+        /// <summary>Cartas que o jogador escolheu para a previa. Vazia, a previa e automatica.</summary>
+        public readonly List<int> Capa = new List<int>();
         /// <summary>Codigo do item de cada Acessorio, na ordem do enum.</summary>
         public readonly int[] Aparencia = new int[6];
 
@@ -44,6 +46,7 @@ namespace OmniDeck.Decks
         ListaLimites lista;
         int[][] cartasSalvas;
         string nomeSalvo;
+        int[] capaSalva;
         HashSet<int> iniciadorasSalvas;
         int[] aparenciaSalva;
 
@@ -69,7 +72,7 @@ namespace OmniDeck.Decks
 
         public bool PodeDesfazer => passado.Count > 0;
         public bool PodeRefazer => futuro.Count > 0;
-        public bool TemAlteracoes => Deck.Nome != nomeSalvo || !Iguais(Foto(), cartasSalvas) || !Deck.Iniciadoras.SetEquals(iniciadorasSalvas) || !Deck.Aparencia.SequenceEqual(aparenciaSalva);
+        public bool TemAlteracoes => Deck.Nome != nomeSalvo || !Iguais(Foto(), cartasSalvas) || !Deck.Iniciadoras.SetEquals(iniciadorasSalvas) || !Deck.Capa.SequenceEqual(capaSalva) || !Deck.Aparencia.SequenceEqual(aparenciaSalva);
 
         /// <summary>Chamar depois de gravar o arquivo com sucesso.</summary>
         public void MarcarSalvo()
@@ -84,6 +87,7 @@ namespace OmniDeck.Decks
             nomeSalvo = Deck.Nome;
             iniciadorasSalvas = new HashSet<int>(Deck.Iniciadoras);
             aparenciaSalva = Deck.Aparencia.ToArray();
+            capaSalva = Deck.Capa.ToArray();
         }
 
         // ---------------------------------------------------------------- consultas
@@ -181,6 +185,15 @@ namespace OmniDeck.Decks
             });
         }
 
+        /// <summary>Troca a arte de todas as copias iguais. E a mesma carta: nenhum limite muda.</summary>
+        public bool TrocarArte(int de, int para) => de != para && Raiz(de) == Raiz(para) && Comandar(() =>
+        {
+            foreach (var cartas in Zonas.Select(Deck.Da).Append(Deck.Capa))
+                for (var i = 0; i < cartas.Count; i++)
+                    if (cartas[i] == de)
+                        cartas[i] = para;
+        });
+
         public void Organizar() => Comandar(() =>
         {
             foreach (var zona in Zonas)
@@ -231,6 +244,24 @@ namespace OmniDeck.Decks
         }
 
         public bool Iniciadora(int cartaId) => Deck.Iniciadoras.Contains(Raiz(cartaId));
+
+        public bool NaCapa(int cartaId) => Deck.Capa.Any(id => Raiz(id) == Raiz(cartaId));
+
+        /// <summary>Poe ou tira da previa do deck. Falso quando ela ja tem 3 cartas.</summary>
+        public bool AlternarCapa(int cartaId)
+        {
+            var raiz = Raiz(cartaId);
+            if (Deck.Capa.RemoveAll(id => Raiz(id) == raiz) == 0)
+            {
+                // Uma carta que saiu do deck nao ocupa vaga.
+                Deck.Capa.RemoveAll(id => Contar(id) == 0);
+                if (Deck.Capa.Count >= CapaDoDeck.Vagas)
+                    return false;
+                Deck.Capa.Add(cartaId);
+            }
+            Mudou?.Invoke();
+            return true;
+        }
 
         public void Renomear(string nome)
         {

@@ -66,11 +66,11 @@
    },
    "mensagem": {
     "id": "mensagem",
-    "texto": "Sincronizando dados da conta...",
-    "fonte": "NotoSans-Regular",
-    "tamanho": 32.5,
+    "texto": "Carregando cartas e imagens",
+    "fonte": "NotoSans-SemiBold",
+    "tamanho": 36,
     "x": 260,
-    "linhaBase": 799,
+    "linhaBase": 859,
     "alinhamento": "esquerda",
     "espacamento": 0,
     "cor": "#f4f8fd"
@@ -79,9 +79,9 @@
     "id": "porcentagem",
     "texto": "58%",
     "fonte": "NotoSans-SemiBold",
-    "tamanho": 33,
+    "tamanho": 38,
     "x": 1635,
-    "linhaBase": 799,
+    "linhaBase": 859,
     "alinhamento": "direita",
     "espacamento": 0,
     "cor": "#f4f8fd"
@@ -90,14 +90,14 @@
     "trilho": {
      "arquivo": "08_carregamento/barra_trilho.png",
      "x": 240,
-     "y": 806,
+     "y": 866,
      "w": 1418,
      "h": 70
     },
     "preenchimento": {
      "arquivo": "08_carregamento/barra_preenchimento.png",
      "x": 259.5,
-     "y": 827.5,
+     "y": 887.5,
      "wMinimo": 26,
      "wMaximo": 1379,
      "h": 26,
@@ -116,49 +116,13 @@
      "cicloSegundos": 1.8
     }
    },
-   "circulo": {
-    "tamanhoArquivo": 160,
-    "diametro": 84,
-    "centroY": 942,
-    "estados": {
-     "pendente": "08_carregamento/etapa_pendente.png",
-     "ativa": "08_carregamento/etapa_ativa.png",
-     "concluida": "08_carregamento/etapa_concluida.png",
-     "erro": "08_carregamento/etapa_erro.png"
-    }
-   },
-   "icone": {
-    "tamanhoArquivo": 64,
-    "concluida": "08_carregamento/ic_check.png",
-    "erro": "08_carregamento/ic_erro.png",
-    "opacidadePendente": 0.5
-   },
-   "conector": {
-    "y": 943,
-    "h": 24,
-    "folga": 52,
-    "concluida": "08_carregamento/linha_concluida.png",
-    "pendente": "08_carregamento/linha_pendente.png"
-   },
-   "rotulo": {
-    "fonte": "NotoSans-SemiBold",
-    "tamanho": 25.5,
-    "linhaBase": 1027.5,
-    "alinhamento": "centro",
-    "cores": {
-     "pendente": "#f0f4fa",
-     "ativa": "#62d8ff",
-     "concluida": "#74ea88",
-     "erro": "#ff7a86"
-    }
-   },
    "tentarDeNovo": {
     "id": "tentar",
     "texto": "Tentar de novo",
     "fonte": "NotoSans-SemiBold",
     "tamanho": 30,
     "x": 0,
-    "linhaBase": 799,
+    "linhaBase": 859,
     "alinhamento": "esquerda",
     "espacamento": 0,
     "cor": "#2fd4f5",
@@ -168,43 +132,31 @@
    "etapas": [
     {
      "id": "conectar",
-     "centroX": 360,
-     "rotulo": "Conectando",
-     "mensagem": "Conectando ao servidor...",
-     "icone": "08_carregamento/ic_conectar.png",
+     "mensagem": "Conectando aos servidores",
      "inicio": 0,
      "fim": 20
     },
     {
      "id": "sincronizar",
-     "centroX": 755,
-     "rotulo": "Sincronizando",
-     "mensagem": "Sincronizando dados da conta...",
-     "icone": "08_carregamento/ic_sincronizar.png",
+     "mensagem": "Procurando cartas novas",
      "inicio": 20,
-     "fim": 60
+     "fim": 45
     },
     {
      "id": "recursos",
-     "centroX": 1147,
-     "rotulo": "Carregando recursos",
-     "mensagem": "Carregando cartas e imagens...",
-     "icone": "08_carregamento/ic_recursos.png",
-     "inicio": 60,
+     "mensagem": "Carregando cartas e imagens",
+     "inicio": 45,
      "fim": 92
     },
     {
      "id": "finalizar",
-     "centroX": 1538,
-     "rotulo": "Finalizando",
-     "mensagem": "Preparando a tela inicial...",
-     "icone": "08_carregamento/ic_finalizar.png",
+     "mensagem": "Preparando a tela inicial",
      "inicio": 92,
      "fim": 100
     }
    ],
    "exemplo": {
-    "etapa": "sincronizar",
+    "etapa": "recursos",
     "progresso": 58
    }
   },

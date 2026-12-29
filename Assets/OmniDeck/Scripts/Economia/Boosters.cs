@@ -176,6 +176,16 @@ namespace OmniDeck.Economia
             return saida;
         }
 
+        /// <summary>Em quantos por cento dos boosters a carta aparece. Conta certa: as 3 N sao diferentes, e a ultima R nunca repete a primeira.</summary>
+        public static float Chance(Booster booster, int raiz)
+        {
+            var total = 0f;
+            foreach (var c in booster.cartas.Where(c => Colecao.Raiz(c.id) == raiz))
+                total += (c.raridade == Raridade.N ? 300f : c.raridade == Raridade.R ? 100f + ChanceR : c.raridade == Raridade.SR ? ChanceSR : ChanceUR)
+                    / booster.cartas.Count(x => x.raridade == c.raridade);
+            return Mathf.Min(100f, total);
+        }
+
         static Raridade SortearRaridade()
         {
             var valor = UnityEngine.Random.Range(0, 100);
