@@ -20,7 +20,6 @@ MonoBehaviour:
   tema: {fileID: 2100000, guid: 03010302526204f49a3569bf301aa201, type: 2}
   carta: {fileID: 2100000, guid: d1a1539bb5ee4d04e80f7d71b59d948d, type: 2}
   cartaApagada: {fileID: 2100000, guid: 7f600136d40c77c46b60c0780b63a313, type: 2}
-  cartaPilha: {fileID: 2100000, guid: 76a732aded81ccf48bc59c52d3f0758b, type: 2}
   soma: {fileID: 2100000, guid: ad8f9a4365b72c1458614d821453f145, type: 2}
   somaPelicula: {fileID: 2100000, guid: 60ccaa0aedb48fa47ade0c124d4e1766, type: 2}
   folhaPacote: {fileID: 0}
@@ -105,6 +104,10 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 3dd9cefa5496afd4180d25ff18db9c0d, type: 3}
   - nome: icones/embaralhar
     sprite: {fileID: 21300000, guid: 35aed4ca6fd046249a55e36affc7a5ae, type: 3}
+  - nome: icones/estrela
+    sprite: {fileID: 21300000, guid: 6e1c4e50cec2f16429ecb039ca27d9ec, type: 3}
+  - nome: icones/estrela_xyz
+    sprite: {fileID: 21300000, guid: 0c6f892ecc099264fa345096cc22426d, type: 3}
   - nome: icones/exportar
     sprite: {fileID: 21300000, guid: 8198c6f211e397742882da8bc3090835, type: 3}
   - nome: icones/fabricar
@@ -255,158 +258,160 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: a8e45cb404050dd48b02c892269a424e, type: 3}
   - nome: confronto/icones/vida
     sprite: {fileID: 21300000, guid: 81ded24a8b4305d4599a4d3503de168a, type: 3}
-  - nome: mini/albaz
-    sprite: {fileID: 21300000, guid: 68a0abdee3e2959479547f366915613d, type: 3}
-  - nome: mini/altergeist
-    sprite: {fileID: 21300000, guid: 5ed2c841baa7e9545ba72cefd9e1a235, type: 3}
-  - nome: mini/apophis
-    sprite: {fileID: 21300000, guid: 19a1b4c3f92b09d429cf0b61e5721e62, type: 3}
-  - nome: mini/archfiend
-    sprite: {fileID: 21300000, guid: ca0d426b7ab2df34e94d08ff82b8d185, type: 3}
-  - nome: mini/ashtra
-    sprite: {fileID: 21300000, guid: d3f0400fc6db3de41a8db3f506c5e81d, type: 3}
-  - nome: mini/be2025
-    sprite: {fileID: 21300000, guid: 828980442a909d546848ac8cc3e3a049, type: 3}
-  - nome: mini/blue-eyes
-    sprite: {fileID: 21300000, guid: 1e0385433b8b704488c6f3a2a541e6d0, type: 3}
-  - nome: mini/blueeyesmaxdragon
-    sprite: {fileID: 21300000, guid: 49e633e0e1e4edd4f84640ee17bcb1a9, type: 3}
-  - nome: mini/brave
-    sprite: {fileID: 21300000, guid: 432a79132135d964a9c18b7de9b77234, type: 3}
-  - nome: mini/burn
-    sprite: {fileID: 21300000, guid: ea3ffdac8fecfa64887cde9d48a5022f, type: 3}
-  - nome: mini/busterblader
-    sprite: {fileID: 21300000, guid: 4706b333b03f6e44cb4e24b23f10ab36, type: 3}
-  - nome: mini/chainburn
-    sprite: {fileID: 21300000, guid: 6d63073c7995c424d833d28efbba4362, type: 3}
-  - nome: mini/chaos408
-    sprite: {fileID: 21300000, guid: d844320c49d8f98408a87a417578451f, type: 3}
-  - nome: mini/chaosritual
-    sprite: {fileID: 21300000, guid: 053caabcc46241f4b9f1959be7f21468, type: 3}
-  - nome: mini/darkmagician
-    sprite: {fileID: 21300000, guid: 5e222cc5697f19d40be025127ba9c989, type: 3}
-  - nome: mini/dinocarriagedynarmix
-    sprite: {fileID: 21300000, guid: 26de5be9da827954c88b68a8deab31d2, type: 3}
-  - nome: mini/dogmatika
-    sprite: {fileID: 21300000, guid: 10b6caf64fad0814ea93ac61b62473a3, type: 3}
-  - nome: mini/dragun
-    sprite: {fileID: 21300000, guid: 073a1c9e07982a74fb299a40898b43c5, type: 3}
-  - nome: mini/dragunity
-    sprite: {fileID: 21300000, guid: 7d5e689ffd5dd6347996c892d77b2551, type: 3}
-  - nome: mini/elfnote
-    sprite: {fileID: 21300000, guid: ca744b40f3c978c48b882b6e379ca1da, type: 3}
-  - nome: mini/enneacraft
-    sprite: {fileID: 21300000, guid: 7867f1d5a87dcbe4b8429517ef2345cb, type: 3}
-  - nome: mini/excutie
-    sprite: {fileID: 21300000, guid: 3c57a441b98af5c469e529b844bbcb73, type: 3}
-  - nome: mini/exosister
-    sprite: {fileID: 21300000, guid: 183b8eb77d37fc944a2a3cbc2231b3c0, type: 3}
-  - nome: mini/familiarpossessed
-    sprite: {fileID: 21300000, guid: bdc8736dbe859014e816b4c6ff6c33b5, type: 3}
-  - nome: mini/frog
-    sprite: {fileID: 21300000, guid: 919644cd27aa0d04a985fc24e29a0370, type: 3}
-  - nome: mini/grenmajuthunderboarder
-    sprite: {fileID: 21300000, guid: d73487d1f8024174db617591a0effd6f, type: 3}
-  - nome: mini/herobeat1103
-    sprite: {fileID: 21300000, guid: 26d6b0a31a8548e4889c51477f68df7e, type: 3}
-  - nome: mini/horus
-    sprite: {fileID: 21300000, guid: 0d7e87d54390f9847846f2955e9f1508, type: 3}
+  - nome: mini/akiza_izinski
+    sprite: {fileID: 21300000, guid: 59a77990a0cb2274982832b926c5a424, type: 3}
+  - nome: mini/alexis_rhodes
+    sprite: {fileID: 21300000, guid: e719014ba3a5c0249a8ddada66cade49, type: 3}
+  - nome: mini/alito
+    sprite: {fileID: 21300000, guid: 4a7331e8edf99534ba2eab7dca047914, type: 3}
+  - nome: mini/antinomy
+    sprite: {fileID: 21300000, guid: 5a0406ce07466a947885a3c05ab9bff1, type: 3}
+  - nome: mini/aster_phoenix
+    sprite: {fileID: 21300000, guid: 4cc28761d67ee7f47ae6fcb9c2e114b8, type: 3}
+  - nome: mini/bandit_keith
+    sprite: {fileID: 21300000, guid: 05d96133565613a42a380f5012504e38, type: 3}
+  - nome: mini/bastion_misawa
+    sprite: {fileID: 21300000, guid: 954513f22ac03d845883abb8746639ac, type: 3}
+  - nome: mini/blair_flannigan
+    sprite: {fileID: 21300000, guid: 7bccc81aaa2c41c49ae22bea6726d373, type: 3}
+  - nome: mini/blue_angel
+    sprite: {fileID: 21300000, guid: 406390eb87f8faa4ca85a30d83b5e041, type: 3}
+  - nome: mini/bonz
+    sprite: {fileID: 21300000, guid: bb2713f6ff34af64a9f927992b3e6253, type: 3}
+  - nome: mini/celina
+    sprite: {fileID: 21300000, guid: 9d95d8c32e5f4fb4192ff458e326fe97, type: 3}
+  - nome: mini/chazz_princeton
+    sprite: {fileID: 21300000, guid: 651caddf06a02df45aa861dd5f2d4f63, type: 3}
+  - nome: mini/crow_hogan
+    sprite: {fileID: 21300000, guid: 011956c65ed9cf1468156773f0f67da3, type: 3}
+  - nome: mini/declan_akaba
+    sprite: {fileID: 21300000, guid: b352dd241fd05a742a9e0714ec0f59ae, type: 3}
+  - nome: mini/dumon
+    sprite: {fileID: 21300000, guid: 10940f5c877169a4a97434251f89a36a, type: 3}
+  - nome: mini/gavin_sogetsu
+    sprite: {fileID: 21300000, guid: 27f2e30ad6fe0884999a7b4dbe7f6df5, type: 3}
+  - nome: mini/ghost_gal
+    sprite: {fileID: 21300000, guid: fa7e5ea019c6adb44a265617bbe303cf, type: 3}
+  - nome: mini/gong_strong
+    sprite: {fileID: 21300000, guid: 4684ffbb6fba36042bb1bdf08b3241ce, type: 3}
+  - nome: mini/ishizu_ishtar
+    sprite: {fileID: 21300000, guid: b72e098ec5d977b4db33ea038308cfb0, type: 3}
+  - nome: mini/jack_atlas
+    sprite: {fileID: 21300000, guid: d714c94af8d85c5448df1cc9f01b8a86, type: 3}
+  - nome: mini/jaden_yuki
+    sprite: {fileID: 21300000, guid: 265b0bb4951efb4499af1d40e6c04379, type: 3}
+  - nome: mini/jesse_anderson
+    sprite: {fileID: 21300000, guid: e747600558a21ef4598c08a475ac8d28, type: 3}
+  - nome: mini/joey_wheeler
+    sprite: {fileID: 21300000, guid: 202037618678f2a46850528a7be14422, type: 3}
   - nome: mini/jogador
-    sprite: {fileID: 21300000, guid: f8f69e03798013e4badd2bce2f7eb74f, type: 3}
-  - nome: mini/kashtira
-    sprite: {fileID: 21300000, guid: f948a5cdb7cc4ff458898d69680437a8, type: 3}
-  - nome: mini/labrynth
-    sprite: {fileID: 21300000, guid: f40182ce25c7abd4c876a4f847b6b61f, type: 3}
-  - nome: mini/level-viii
-    sprite: {fileID: 21300000, guid: ef3acd550147fad478c0bba38d9e6c45, type: 3}
-  - nome: mini/lightsworn
-    sprite: {fileID: 21300000, guid: b23ff1ff2b8a2614ab617d08d119729f, type: 3}
-  - nome: mini/lightswornshaddoldinosour
-    sprite: {fileID: 21300000, guid: 27c0a9adea837c94eb0415b414bebd20, type: 3}
-  - nome: mini/maliss
-    sprite: {fileID: 21300000, guid: 662bf6c46226e5644a5a868c77497f7d, type: 3}
-  - nome: mini/malissocg
-    sprite: {fileID: 21300000, guid: 8b7224fda0dda4f4c9d54627d553f932, type: 3}
-  - nome: mini/mathmech
-    sprite: {fileID: 21300000, guid: f4142d9ae31ab9a4abfb890c123992a9, type: 3}
-  - nome: mini/mituzi
-    sprite: {fileID: 21300000, guid: 5e7d5e2f6dca4fa45958fa7010259a9e, type: 3}
-  - nome: mini/mokeymokey
-    sprite: {fileID: 21300000, guid: a614d1e2288b24543962297ed9fac46e, type: 3}
-  - nome: mini/mokeymokeyking
-    sprite: {fileID: 21300000, guid: 67a76af0b289e5e4bbbec2319129f2f6, type: 3}
-  - nome: mini/monarch506
-    sprite: {fileID: 21300000, guid: 013508d4f9761e740944c35c1c4d62b8, type: 3}
-  - nome: mini/neko
-    sprite: {fileID: 21300000, guid: 6729936422b189148aa89f88fc13dcd7, type: 3}
-  - nome: mini/obsidianmagical
-    sprite: {fileID: 21300000, guid: 9646ef76240c9284ebe0a28fc1ce20d5, type: 3}
-  - nome: mini/oldschool
-    sprite: {fileID: 21300000, guid: f09846f3710b5ef418ce56f23202e6cb, type: 3}
-  - nome: mini/orcust
-    sprite: {fileID: 21300000, guid: cddfde24b75e86e4f8fbef964be79b6a, type: 3}
-  - nome: mini/phantasm
-    sprite: {fileID: 21300000, guid: b39b56c72313cc643b00fbd69cbc8423, type: 3}
-  - nome: mini/pumpking
-    sprite: {fileID: 21300000, guid: 865dff86c3c3af9448bd9b17241fcf93, type: 3}
-  - nome: mini/purewinds
-    sprite: {fileID: 21300000, guid: 6be0ccaef145a3b4e9cce431c2ed3d82, type: 3}
-  - nome: mini/qliphort
-    sprite: {fileID: 21300000, guid: 511a5f7cd9e47534b84367f26593db77, type: 3}
-  - nome: mini/radianttyphoon
-    sprite: {fileID: 21300000, guid: 463f028e22b432e43a6ba27934cdefcb, type: 3}
-  - nome: mini/rainbow
-    sprite: {fileID: 21300000, guid: 0a9cb21ca1a4412458deaa5c8affc9cf, type: 3}
-  - nome: mini/rank-v
-    sprite: {fileID: 21300000, guid: 19c449c935ebd5b4bb39267704c72d72, type: 3}
-  - nome: mini/rank8
-    sprite: {fileID: 21300000, guid: ab3fb9b4ab3d51d44b6049991affccfa, type: 3}
-  - nome: mini/ryzeal
-    sprite: {fileID: 21300000, guid: e2ee1e434143de44fb4a87d18f9caf24, type: 3}
-  - nome: mini/sacredbeast
-    sprite: {fileID: 21300000, guid: 9f60b759d2bb957458d6fe41bfc278a2, type: 3}
-  - nome: mini/saikyobattleflag
-    sprite: {fileID: 21300000, guid: 1b0f2f6b0b2a3344eadf2c02cf18018a, type: 3}
-  - nome: mini/salamangreat
-    sprite: {fileID: 21300000, guid: 064e05bff9365444fa5935d937fdf28f, type: 3}
-  - nome: mini/skystriker
-    sprite: {fileID: 21300000, guid: e7bab34e51941b7439f58813ad53f74b, type: 3}
-  - nome: mini/st1732
-    sprite: {fileID: 21300000, guid: 4066aa8565290bb409ce1ab424e47d01, type: 3}
-  - nome: mini/superheavysamurai
-    sprite: {fileID: 21300000, guid: 32e9dfe91e83d224abf878cf14ccd02f, type: 3}
+    sprite: {fileID: 21300000, guid: 9e66242abfad4ee4ba037c17bec247c4, type: 3}
+  - nome: mini/kalin_kessler
+    sprite: {fileID: 21300000, guid: 159794253924e0a41965205820adb163, type: 3}
+  - nome: mini/kalin_signatario_das_trevas
+    sprite: {fileID: 21300000, guid: 12cd786a93aebde468e7d25aeb5cbc59, type: 3}
+  - nome: mini/kite_tenjo
+    sprite: {fileID: 21300000, guid: 1d3c052e6590c8542a0cc9e7b8f7c19b, type: 3}
+  - nome: mini/lucidien_kallister
+    sprite: {fileID: 21300000, guid: fadb4d1164c4ec043af3d7c27defd8ad, type: 3}
+  - nome: mini/luna
+    sprite: {fileID: 21300000, guid: 8684547c59a05204baf71c7f09d8533d, type: 3}
+  - nome: mini/mai_valentine
+    sprite: {fileID: 21300000, guid: cb29fc52eb6a1fe49bc2583d2f145a9d, type: 3}
+  - nome: mini/mako_tsunami
+    sprite: {fileID: 21300000, guid: bf017de6321f1b54780f7545a61f8e6a, type: 3}
+  - nome: mini/marik_ishtar
+    sprite: {fileID: 21300000, guid: deda41aacfeab8e4e94904a189342411, type: 3}
+  - nome: mini/maximillion_pegasus
+    sprite: {fileID: 21300000, guid: 4fd192b9fd7642643add0f203981edea, type: 3}
+  - nome: mini/mizar
+    sprite: {fileID: 21300000, guid: 8bae5ab7d5a07be4abc9f4360fae5a3f, type: 3}
+  - nome: mini/mokuba_kaiba
+    sprite: {fileID: 21300000, guid: 18369fbe1d4beff439274a5461a40a53, type: 3}
+  - nome: mini/nail_saionji
+    sprite: {fileID: 21300000, guid: b0d587ac97f9a3041a5c4fc2bc4e2617, type: 3}
+  - nome: mini/noah_kaiba
+    sprite: {fileID: 21300000, guid: 56c75bc9b1339fe4a8f21832369461ae, type: 3}
+  - nome: mini/odion
+    sprite: {fileID: 21300000, guid: 7c1df758472154747b696a3f89b3e2f0, type: 3}
+  - nome: mini/paradox_brothers
+    sprite: {fileID: 21300000, guid: cc6e13e19ee271940aaf3e66401cd09f, type: 3}
+  - nome: mini/playmaker
+    sprite: {fileID: 21300000, guid: 38d80bfb4719c7541b4604aab3c03d57, type: 3}
+  - nome: mini/quinton
+    sprite: {fileID: 21300000, guid: 4847ce19f3336174b9ca1dc2ca0f57cd, type: 3}
+  - nome: mini/reginald_kastle
+    sprite: {fileID: 21300000, guid: 7309f5ec9c6cfda45b475405335e6026, type: 3}
+  - nome: mini/reserva
+    sprite: {fileID: 21300000, guid: 438439b44248ea34da8954d705f40b2e, type: 3}
+  - nome: mini/rex_goodwin
+    sprite: {fileID: 21300000, guid: f224ffecea4de714e8eb83a84f27a84c, type: 3}
+  - nome: mini/rex_raptor
+    sprite: {fileID: 21300000, guid: 61ddde316d050d244b24ef61ba38f324, type: 3}
+  - nome: mini/rio_kastle
+    sprite: {fileID: 21300000, guid: 3aa97b217ec1adb4596556765c971102, type: 3}
+  - nome: mini/roa_kassidy
+    sprite: {fileID: 21300000, guid: 57e8b9cb6955fe04f87c416319141883, type: 3}
+  - nome: mini/romin_kassidy
+    sprite: {fileID: 21300000, guid: 3424460f91f7e5547acc8061c7c99fe5, type: 3}
+  - nome: mini/sartorius_kumar
+    sprite: {fileID: 21300000, guid: 9f09db98ae5199441ab1b41e540541e3, type: 3}
+  - nome: mini/seto_kaiba
+    sprite: {fileID: 21300000, guid: 3d0815bfcfc55c748ad5d1e0bc97f621, type: 3}
+  - nome: mini/sherry_leblanc
+    sprite: {fileID: 21300000, guid: 07d6ca23e1ea7ea4ebbb8f831aff7465, type: 3}
+  - nome: mini/soulburner
+    sprite: {fileID: 21300000, guid: a50398168b4a7304eba468d963352c0b, type: 3}
+  - nome: mini/supreme_king
+    sprite: {fileID: 21300000, guid: b203aeae521f99c40afc1e454c06942f, type: 3}
   - nome: mini/surpresa
     sprite: {fileID: 21300000, guid: 7723a43fa366c5f4fac80e0b2d868c7b, type: 3}
-  - nome: mini/swordsoul
-    sprite: {fileID: 21300000, guid: 90a2d06c60de7f54a8899947ccb5b8b4, type: 3}
-  - nome: mini/tearlaments
-    sprite: {fileID: 21300000, guid: 7e4b70a75b0ea4042be568e5e8072ecc, type: 3}
-  - nome: mini/thecrimsonking
-    sprite: {fileID: 21300000, guid: 3be576119e952fa40b1b8ac62fc09b32, type: 3}
-  - nome: mini/thelegend
-    sprite: {fileID: 21300000, guid: f52772fc3a17ba74abfe3eb1823373e4, type: 3}
-  - nome: mini/thunderdragon
-    sprite: {fileID: 21300000, guid: dab8aaeb971365045a8cf972ce8bf3a4, type: 3}
-  - nome: mini/timethief
-    sprite: {fileID: 21300000, guid: 0099da3c2048b434ba8e3cfb9d77cc53, type: 3}
-  - nome: mini/toadally-awesome
-    sprite: {fileID: 21300000, guid: ca8d3cb5b8e355b48a8a64bef2213cb2, type: 3}
-  - nome: mini/trickstar
-    sprite: {fileID: 21300000, guid: 84889b8865c999e46a5129a9e31662d4, type: 3}
-  - nome: mini/voiceless
-    sprite: {fileID: 21300000, guid: fafb79a76bd69db40bdd8dfdf3c1dd95, type: 3}
-  - nome: mini/witchcraft
-    sprite: {fileID: 21300000, guid: f397feebfeac92a46ae58cf9f4eebc6b, type: 3}
-  - nome: mini/yosenju
-    sprite: {fileID: 21300000, guid: 82cd0d4afe2725d428b33ee784aee443, type: 3}
+  - nome: mini/sylvio_sawatari
+    sprite: {fileID: 21300000, guid: 8eff607f1dbd2f746b2a067a08959495, type: 3}
+  - nome: mini/tea_gardner
+    sprite: {fileID: 21300000, guid: cb593b45403cfde4ea810b779b2fc877, type: 3}
+  - nome: mini/the_gore
+    sprite: {fileID: 21300000, guid: 753eb2ef933634846b033a5ce76eacce, type: 3}
+  - nome: mini/tyranno_hassleberry
+    sprite: {fileID: 21300000, guid: c67e9015ba1d8eb468ed93be2556c7a0, type: 3}
+  - nome: mini/varis
+    sprite: {fileID: 21300000, guid: 57a10d0880056dc47baed04951a47a91, type: 3}
+  - nome: mini/vector
+    sprite: {fileID: 21300000, guid: 49689554918aeb3458810be3062441d1, type: 3}
+  - nome: mini/weevil_underwood
+    sprite: {fileID: 21300000, guid: b047b69e1ada30143a10c452406423c5, type: 3}
+  - nome: mini/yami_bakura
+    sprite: {fileID: 21300000, guid: 0445f94d1610c6b4db7145c935a0f619, type: 3}
+  - nome: mini/yami_marik
+    sprite: {fileID: 21300000, guid: 6bc5acbadb89f0141848d76c19ad3f61, type: 3}
+  - nome: mini/yami_yugi
+    sprite: {fileID: 21300000, guid: c0d6fd0da0a7bb846afc267283f09d06, type: 3}
+  - nome: mini/yuamu_ohdo
+    sprite: {fileID: 21300000, guid: 30afb1f0e3864f74889129b27be7e985, type: 3}
   - nome: mini/yubel
     sprite: {fileID: 21300000, guid: 7034ca1fcdcf9f240a80ede8c5f1b244, type: 3}
-  - nome: mini/zefra
-    sprite: {fileID: 21300000, guid: 896a97b5a5e98174cb8b2d7aecffa5ad, type: 3}
-  - nome: mini/zexal-weapons
-    sprite: {fileID: 21300000, guid: c654efcef0957ce4c8243b28ec80d377, type: 3}
-  - nome: mini/zoodiac
-    sprite: {fileID: 21300000, guid: debe60e996d82cd46b914e3ece118557, type: 3}
+  - nome: mini/yuga_ohdo
+    sprite: {fileID: 21300000, guid: 07fdec87b69f6b145bc88d14aca1a8a2, type: 3}
+  - nome: mini/yugi_muto
+    sprite: {fileID: 21300000, guid: ca2cfc238afdabf488baecae2488cf77, type: 3}
+  - nome: mini/yugo
+    sprite: {fileID: 21300000, guid: f1fea450e6717cf47b8261b8a85fd159, type: 3}
+  - nome: mini/yuma_tsukumo
+    sprite: {fileID: 21300000, guid: 95082dc864b843d4a91b62ed52b7fdc6, type: 3}
+  - nome: mini/yuri
+    sprite: {fileID: 21300000, guid: a7c83c209a01f6c4da6a4284142d4e7a, type: 3}
+  - nome: mini/yusei_fudo
+    sprite: {fileID: 21300000, guid: 2cf431282a8867d4b858215ca42c0618, type: 3}
+  - nome: mini/yuto
+    sprite: {fileID: 21300000, guid: d978561b75368564d8553f36362e2729, type: 3}
+  - nome: mini/yuya_sakaki
+    sprite: {fileID: 21300000, guid: fe0af1f4f66cb3b46a783485421741b1, type: 3}
+  - nome: mini/zane_truesdale
+    sprite: {fileID: 21300000, guid: 8c42969d670aac3409446ee4587a2dba, type: 3}
+  - nome: mini/zuzu_boyle
+    sprite: {fileID: 21300000, guid: 853598a5ae67806479f79a622ea3d359, type: 3}
+  - nome: mini/z_one
+    sprite: {fileID: 21300000, guid: bae29964a467db543b2aff3bffa7eaf3, type: 3}
   - nome: abertura/particula_papel
     sprite: {fileID: 21300000, guid: 2fceeb001c63d264386ddceae7a412cb, type: 3}
   - nome: abertura/particula_cristal
@@ -414,4 +419,4 @@ MonoBehaviour:
   - nome: abertura/particula_estrela
     sprite: {fileID: 21300000, guid: 28e6592d9cbde3b4c8fc85b14130d644, type: 3}
   - nome: verso_carta
-    sprite: {fileID: 21300000, guid: f8d3a083ae9bf9e4e83019e46690528c, type: 3}
+    sprite: {fileID: 21300000, guid: a611691c15964a542b8f19a704a483d2, type: 3}

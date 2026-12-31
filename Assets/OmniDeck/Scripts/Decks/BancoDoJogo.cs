@@ -11,6 +11,7 @@ using MDPro3.Utility;
 using MDPro3.YGOSharp;
 using MDPro3.YGOSharp.OCGWrapper.Enums;
 using Mono.Data.Sqlite;
+using Newtonsoft.Json;
 using OmniDeck.Economia;
 using Debug = UnityEngine.Debug;
 
@@ -38,7 +39,7 @@ namespace OmniDeck.Decks
             Todas = cartas;
             SemRaridade = semRaridade;
             porId = cartas.ToDictionary(c => c.Id);
-            Consulta = new ColecaoConsulta(cartas.Where(c => !c.ArteExtra)) { Codigo = Codigos.Atual };
+            Consulta = new ColecaoConsulta(cartas) { Codigo = Codigos.Atual };
         }
 
         /// <summary>Chamar da thread principal. Repetir devolve o mesmo banco enquanto o idioma e as cartas forem os mesmos.</summary>
@@ -52,7 +53,8 @@ namespace OmniDeck.Decks
             // As palavras do jogo sao lidas aqui: a traducao nao pode ser usada de outra thread.
             var racas = cartas.Select(c => c.Race).Distinct().ToDictionary(r => r, r => StringHelper.Race(r));
             var tipos = cartas.Select(c => c.Type).Distinct().ToDictionary(t => t, Descricao);
-            return montando = Task.Run(() => Montar(cartas, racas, tipos));
+            var estendidas = OmniDeck.Cartas.CartasEstendidas.Codigos();
+            return montando = Task.Run(() => Montar(cartas, racas, tipos, estendidas));
         }
 
         /// <summary>As 3 cartas da previa do deck. Chamar da thread principal.</summary>
@@ -64,15 +66,15 @@ namespace OmniDeck.Decks
             var segundo = StringHelper.SecondType(tipo).Trim('/', ' ');
             if (segundo.Length == 0)
                 segundo = InterString.Get("Normal");
-            return ((tipo & (int)CardType.Monster) != 0 ? string.Empty : StringHelper.MainType(tipo) + " · ") + segundo.Replace("/", " · ");
+            return (tipo & (int)CardType.Monster) != 0 ? segundo.Replace("/", " / ") : StringHelper.MainType(tipo) + " · " + segundo.Replace("/", " · ");
         }
 
-        static BancoDoJogo Montar(List<Card> cartas, Dictionary<int, string> racas, Dictionary<int, string> tipos)
+        static BancoDoJogo Montar(List<Card> cartas, Dictionary<int, string> racas, Dictionary<int, string> tipos, HashSet<int> estendidas)
         {
             var relogio = Stopwatch.StartNew();
             var existentes = cartas.ToDictionary(c => c.Id);
             int Raiz(Card c) => c.Alias != 0 && Math.Abs(c.Alias - c.Id) < 20 && existentes.ContainsKey(c.Alias) ? c.Alias : c.Id;
-            var raridades = Raridades(id => existentes.TryGetValue(id, out var c) ? Raiz(c) : id);
+            var produtos = LerProdutos(id => existentes.TryGetValue(id, out var c) ? Raiz(c) : id);
             var saida = new List<Carta>(cartas.Count);
             var semRaridade = new List<Carta>();
             foreach (var c in cartas)
@@ -81,18 +83,21 @@ namespace OmniDeck.Decks
                     continue;
                 var monstro = (c.Type & (int)CardType.Monster) != 0;
                 var raiz = Raiz(c);
-                var temRaridade = raridades.TryGetValue(raiz, out var raridade);
+                var saiu = produtos.TryGetValue(raiz, out var impressa);
+                var temRaridade = saiu && impressa.Raridades.Count > 0;
+                var ordenadas = temRaridade ? RaridadeReal.Ordenar(impressa.Raridades).ToArray() : new[] { RaridadeReal.SemRegistro };
                 var link = (c.Type & (int)CardType.Link) != 0;
                 var carta = new Carta
                 {
                     Id = c.Id,
                     Raiz = raiz,
                     ArteExtra = Codigos.ArteNossa(c.Id),
+                    Estendida = estendidas.Contains(c.Id),
                     Regra = c.Alias != 0 ? c.Alias : c.Id,
                     Nome = c.Name ?? string.Empty,
                     Texto = (c.Desc ?? string.Empty).Replace("\r", string.Empty),
                     Tipo = monstro ? racas[c.Race] : string.Empty,
-                    Descricao = monstro ? racas[c.Race] + " · " + tipos[c.Type] : tipos[c.Type],
+                    Descricao = monstro ? racas[c.Race] + " / " + tipos[c.Type] : tipos[c.Type],
                     Categoria = monstro ? Categoria.Monstro : (c.Type & (int)CardType.Spell) != 0 ? Categoria.Magia : Categoria.Armadilha,
                     Atributo = monstro ? Atributos.TryGetValue(c.Attribute, out var a) ? a : Atributo.Nenhum : Atributo.Nenhum,
                     Subtipos = Subtipos(c.Type, monstro),
@@ -100,7 +105,9 @@ namespace OmniDeck.Decks
                     Atk = monstro && c.Attack >= 0 ? c.Attack : Carta.SemValor,
                     Def = monstro && !link && c.Defense >= 0 ? c.Defense : Carta.SemValor,
                     Arquetipos = string.IsNullOrEmpty(c.strSetName) ? Array.Empty<string>() : c.strSetName.Split('|').Select(s => s.Trim()).Where(s => s.Length > 0).Distinct().ToArray(),
-                    Raridade = temRaridade ? raridade : RaridadeReal.SemRegistro,
+                    Raridade = ordenadas[ordenadas.Length - 1],
+                    Raridades = ordenadas,
+                    Lancamento = saiu ? impressa.Data : AindaNaoSaiu,
                     SoEm = (c.Ot & 3) == 1 ? "OCG" : (c.Ot & 3) == 2 ? "TCG" : null
                 };
                 saida.Add(carta);
@@ -131,21 +138,34 @@ namespace OmniDeck.Decks
             return saida == Subtipo.Nenhum && !monstro ? Subtipo.Normal : saida;
         }
 
-        static Dictionary<int, string> Raridades(Func<int, int> raizDe)
+        // Carta sem nenhum produto e de pre-lancamento: a mais nova de todas.
+        const int AindaNaoSaiu = 99999999;
+
+        sealed class Impressa { public readonly HashSet<string> Raridades = new HashSet<string>(); public int Data; }
+        sealed class Produto { public string d; public Dictionary<int, string> k; }
+
+        /// <summary>Em que raridades cada carta ja saiu e quando saiu primeiro, somando os dois arquivos de produtos.</summary>
+        static Dictionary<int, Impressa> LerProdutos(Func<int, int> raizDe)
         {
-            var saida = new Dictionary<int, string>();
+            var saida = new Dictionary<int, Impressa>();
+            void Somar(int id, string raridades, string data)
+            {
+                var raiz = raizDe(id);
+                if (!saida.TryGetValue(raiz, out var impressa))
+                    saida[raiz] = impressa = new Impressa();
+                impressa.Raridades.UnionWith(RaridadeReal.Separar(raridades));
+                if (int.TryParse((data ?? string.Empty).Replace("-", string.Empty), out var dia) && dia > 0 && (impressa.Data == 0 || dia < impressa.Data))
+                    impressa.Data = dia;
+            }
+            foreach (var produto in JsonConvert.DeserializeObject<List<Produto>>(File.ReadAllText(Boosters.Arquivo)))
+                foreach (var carta in produto.k)
+                    Somar(carta.Key, carta.Value, produto.d);
             using var conexao = new SqliteConnection("Data Source=" + Produtos);
             conexao.Open();
-            using IDbCommand comando = new SqliteCommand("SELECT id, rarity FROM pack;", conexao);
+            using IDbCommand comando = new SqliteCommand("SELECT id, rarity, date FROM pack;", conexao);
             using var leitor = comando.ExecuteReader();
             while (leitor.Read())
-            {
-                var id = RaridadeReal.Ler(leitor.IsDBNull(1) ? null : leitor.GetString(1));
-                if (id == null)
-                    continue;
-                var raiz = raizDe((int)leitor.GetInt64(0));
-                saida[raiz] = saida.TryGetValue(raiz, out var antes) ? RaridadeReal.Maior(antes, id) : id;
-            }
+                Somar((int)leitor.GetInt64(0), leitor.IsDBNull(1) ? null : leitor.GetString(1), leitor.IsDBNull(2) ? null : leitor.GetString(2));
             return saida;
         }
 
@@ -168,7 +188,7 @@ namespace OmniDeck.Decks
             foreach (var (ids, n) in new[] { (lista.SemiLimitedIds, 2), (lista.LimitedIds, 1), (lista.BannedIds, 0) })
                 foreach (var id in ids)
                     limites[id] = n;
-            return new ListaLimites(regiao, regiao, limites, Periodo(lista.Name));
+            return new ListaLimites(regiao, regiao, limites, regiao == DeckNaLista.Todas ? InterString.Get("Tudo liberado") : Periodo(lista.Name));
         }).ToList();
 
         // "2026.10 TCG" vira "Outubro 2026".

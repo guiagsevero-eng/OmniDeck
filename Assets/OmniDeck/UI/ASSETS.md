@@ -40,11 +40,9 @@ São marcas registradas de Google LLC e Discord Inc., usadas só para identifica
 
 # Origem das imagens das moedas
 
-Copiado da secao 7 do DETALHES.md do pacote omnideck-moedas (28/12/2026). Arquivos em `Moedas` (128 px) e `Moedas/Grande` (512 px).
+Arquivos em `Moedas` (128 px) e `Moedas/Grande` (512 px). Desde a build 88 são os ícones entregues pelo responsável: `OmniCoins_Icons` (moeda padrão) e `MillenniumGold_Icons` (moeda premium, desligada). A autoria e a licença deles não foram informadas.
 
-## 7. Origem
-
-Imagens desenhadas do zero em código vetorial pelo Claude em 28/12/2026. Não usam símbolos nem ícones de outros jogos. A fonte Noto Sans (SIL OFL 1.1) está no pacote da home.
+As imagens anteriores, do pacote omnideck-moedas, saíram do jogo. A fonte Noto Sans (SIL OFL 1.1) está no pacote da home.
 
 ## Peças provisórias do contador
 
@@ -88,7 +86,7 @@ Copiado da secao 9 do DETALHES.md do pacote omnideck-contra-ia (28/12/2026). Arq
 
 ## 9. Origem
 
-Imagens criadas para o OmniDeck em 28/12/2026, por código, sem cópia de arte de cartas ou de outros jogos. Os oponentes são robôs inventados. Não há aves, conforme decisão registrada em `STATUS-GERAL.md`. Os nomes dos decks vêm do `bot.conf`. Fontes Noto Sans e Saira, licença SIL OFL 1.1.
+Imagens criadas para o OmniDeck em 28/12/2026, por código, sem cópia de arte de cartas ou de outros jogos. Os retratos de robôs desse pacote foram trocados na build 88 pelos 66 personagens: imagens do Yu-Gi-Oh! Fandom, com a origem de cada uma em `docs/oponentes-personagens.md`. A licença delas precisa ser conferida antes de publicar. Não há aves, conforme decisão registrada em `STATUS-GERAL.md`. Os nomes dos decks vêm do `bot.conf`. Fontes Noto Sans e Saira, licença SIL OFL 1.1.
 
 `Corrente/PecasCorrente.asset` e `Confronto/PecasConfronto.asset` só listam essas imagens e as peças do editor de deck.
 
@@ -96,3 +94,7 @@ Imagens criadas para o OmniDeck em 28/12/2026, por código, sem cópia de arte d
 
 Código em `Assets/Scripts/Windbot` e decks em `Data/Windbot`: projeto WindBot, de IceYGO, versão 9be8d61, licença MIT (`Assets/Scripts/Windbot/LICENSE.txt`).
 Os retratos dos oponentes não vêm desse projeto: são as imagens de `Oponentes`, acima.
+
+# Vozes dos personagens
+
+`resources/Sound/Voice`, 1,6 GB: cópia de `D:\Games\MDPro4\Sound\Voice\English`, pedida pelo responsável em 30/12/2026. São áudios do jogo original (Konami). O responsável declara ter autorização; nenhum documento foi visto.

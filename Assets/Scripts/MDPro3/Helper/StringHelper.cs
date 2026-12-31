@@ -328,6 +328,8 @@ namespace MDPro3
 
         public static string SecondType(long a, bool render = false)
         {
+            // "Invocacao Especial" e so uma marca do banco (monstro que nao aceita Invocacao-Normal); nas cartas esse tipo nao existe.
+            a &= ~(long)CardType.SpSummon;
             var start = "";
             var end = "";
             if ((a & 0x68020C0) > 0)
@@ -396,10 +398,15 @@ namespace MDPro3
             {
                 if (CardDescription.WhetherCardIsMonster(data))
                 {
+                    // O primeiro e sempre o Tipo; depois vem a categoria e o resto: "Guerreiro / Xyz / Efeito".
+                    var barra = render ? Program.slash : " / ";
+                    // Algumas fichas nao tem Tipo proprio: quem as cria decide.
+                    if (data.Race == 0)
+                        return bracketLeft + SecondType(data.Type, render).Replace(Program.slash, barra) + bracketRight;
                     if (data.Race != origin.Race)
-                        re = bracketLeft + "<color=#FD3E08>" + InterString.Get("[?]族", Race(data.Race)) + "</color>" + Program.slash + SecondType(data.Type) + bracketRight;
+                        re = bracketLeft + "<color=#FD3E08>" + InterString.Get("[?]族", Race(data.Race)) + "</color>" + barra + SecondType(data.Type).Replace(Program.slash, barra) + bracketRight;
                     else
-                        re = bracketLeft + InterString.Get("[?]族", Race(data.Race, render), render) + Program.slash + SecondType(data.Type, render) + bracketRight;
+                        re = bracketLeft + InterString.Get("[?]族", Race(data.Race, render), render) + barra + SecondType(data.Type, render).Replace(Program.slash, barra) + bracketRight;
                 }
                 else
                 {

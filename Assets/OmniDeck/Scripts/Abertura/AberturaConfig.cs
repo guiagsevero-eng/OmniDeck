@@ -24,9 +24,18 @@ namespace OmniDeck.Decks
         public sealed class DadosPular
         {
             public DadosBotao botao;
-            public float pacoteEscala, pacotePasso, pacoteCentroY, rasgoMs, cartaLargura, cartaAltura, passoX, passoY, topoY, voarMs, voarIntervaloMs,
+            public float pacoteEscala, pacotePasso, pacoteCentroY, filaMs, filaIntervaloMs, filaPausaMs, juntarMs, juntarIntervaloMs, juntarEscala, juntarPassoX, tremorMs, rasgoMs, cartaLargura, cartaAltura, passoX, passoY, topoY, voarMs, voarIntervaloMs, voarPausaMs,
                 viradaMs, viradaIntervaloMs, altasIntervaloMs, melhorEsperaMs, brilhoTamanho;
             public string altasAPartirDe;
+        }
+        /// <summary>A cena da carta que o jogador procurava.</summary>
+        public sealed class DadosProcurada
+        {
+            public float escala, escurecer, irMs, suspenseMs, viradaMs, brilhoTamanho, estouroIntervaloMs, pausaMs, pausaRepetidaMs, voltarMs, tremorPx, textoY,
+                resumoEscurecer, resumoEscala, resumoEscalaGrade, resumoEscalaRepetida, resumoTexto;
+            public int estouros;
+            public string brilhoDe, cor, corFalta;
+            public DadosParticulas particulas;
         }
         public sealed class DadosSeguranca { public float claraoMaximo, claraoIntervaloMs; }
         public sealed class DadosParticulas { public string sprite; public int quantidade; public float velocidade, vidaMs; public string[] cores; }
@@ -38,6 +47,20 @@ namespace OmniDeck.Decks
             public string[] peliculas;
         }
 
+        public sealed class DadosEspecial { public float[][] giro, escala; public float totalMs; }
+        public sealed class DadosSequencia
+        {
+            public float cortinaMs, giroGraus, giroAtrasoMs, giroMs, rotuloMs, filaIntervaloMs, filaGiroMs, filaSaiMs, filaSairMs, entraDoLadoMs, raioIntervaloMs, promocaoTrocaMs,
+                corteMs, depoisDoCorteMs, descerMs, descerPx, disparoMs, disparoIntervaloMs, disparoAtrasoMs, recuoPx, pacoteSaiMs, subirMs, subirIntervaloMs, posicionarMs,
+                abrirTodasMs, tremorGraus, tremorMs, tremorPausaMs, viradaMs, viradaTotalMs, saidaMs, saidaIntervaloMs;
+            public float[] raiosMs;
+            public float[][] promocaoEscala;
+            public DadosEspecial super, ultra;
+        }
+
+        /// <summary>Brilho impresso sobre a carta. Desligado: por enquanto toda carta tem a frente comum.</summary>
+        public bool peliculasLigadas;
+        public DadosSequencia sequencia;
         public DadosPacote pacote;
         public DadosRasgo rasgo;
         public DadosSaida saida;
@@ -45,6 +68,7 @@ namespace OmniDeck.Decks
         public DadosDestaque destaque;
         public DadosRepouso repouso;
         public DadosPular pular;
+        public DadosProcurada procurada;
         public DadosSeguranca seguranca;
         public List<Raridade> raridades;
 

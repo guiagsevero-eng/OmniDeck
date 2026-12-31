@@ -173,7 +173,7 @@ namespace MDPro3
             var task = LoadArtAsync(code, false);
             await TaskUtility.WaitUntil(() => task.IsCompleted);
 
-            if (!Program.instance.cardRenderer.RenderCard(code, task.Result))
+            if (!TextureManager.Desenhar(code, task.Result))
             {
                 textureData.loaded = true;
                 return TextureManager.container.unknownCard.texture;
@@ -296,8 +296,7 @@ namespace MDPro3
         {
             rawImage.material = TextureManager.GetCardMaterial(code);
             rawImage.material
-                .SetTexture("_LoadingTex", TextureManager.container
-                .GetCardUnloadTexture(CardsManager.Get(code)));
+                .SetTexture("_LoadingTex", TextureManager.Verso);
             rawImage.material.SetFloat("_LoadingBlend", 1f);
 
             var task = LoadCardAsync(code, false);

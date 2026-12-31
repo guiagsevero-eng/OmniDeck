@@ -18,6 +18,7 @@ namespace OmniDeck.Decks
         RectTransform areaArraste;
         RawImage fantasma;
         int arrastada, lugarArrastado;
+        internal bool Arrastando => fantasma != null;
         Zona? origem;
         readonly Dictionary<Zona, (Image peca, Rect area, string recusa)> alvos = new Dictionary<Zona, (Image, Rect, string)>();
         Zona? sobre;
@@ -116,12 +117,11 @@ namespace OmniDeck.Decks
         {
             var ids = Editor.Deck.Da(zona);
             var z = zonas[zona];
-            if (ids.Count == 0 || z.Largura <= 0f)
+            if (ids.Count == 0 || z.Passo.x <= 0f)
                 return ids.Count;
             var area = alvos[zona].area;
-            float sobra = L.medidas.deslocamentoPilha * 2f, passoX = z.Largura + sobra + L.medidas.espacoEntreCartas, passoY = z.Largura / L.medidas.proporcaoCarta + sobra + L.medidas.espacoEntreCartas;
-            var coluna = Mathf.Clamp(Mathf.FloorToInt((ponta.x - area.x) / passoX + 0.5f), 0, z.Colunas);
-            var linha = Mathf.Max(0, Mathf.FloorToInt((ponta.y - area.y - L.medidas.alturaFaixa - 6f) / passoY));
+            var coluna = Mathf.Clamp(Mathf.FloorToInt((ponta.x - area.x) / z.Passo.x + 0.5f), 0, z.Colunas);
+            var linha = Mathf.Max(0, Mathf.FloorToInt((ponta.y - area.y - L.medidas.alturaFaixa - 6f) / z.Passo.y));
             var lugar = linha * z.Colunas + coluna;
             return Mathf.Min(lugar, ids.Count);
         }
@@ -392,8 +392,19 @@ namespace OmniDeck.Decks
                 Mexer(Editor.MotivoRecusaMover(id, zona.Value, Zona.Side), () => Editor.Mover(id, zona.Value, Zona.Side));
         }
 
+        // Botao que o Enter aperta na janela aberta, mesmo para quem chegou nela com o mouse. So existe nas janelas de desmontar.
+        BotaoEditor enterDaJanela;
+
+        /// <summary>O Enter passa a valer como o botao principal da janela que acabou de abrir.</summary>
+        public void EnterConfirma() => enterDaJanela = foco;
+
         void Acionar()
         {
+            if (!PorTeclado && JanelaAberta && enterDaJanela != null)
+            {
+                enterDaJanela.Acionar();
+                return;
+            }
             if (!PorTeclado || foco == null)
                 return;
             if (foco.Carta != null)

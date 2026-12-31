@@ -30,8 +30,14 @@ namespace OmniDeck.Decks
         public string Descricao = string.Empty;
         /// <summary>"TCG" ou "OCG" quando a carta so saiu em um dos dois. Nulo quando saiu nos dois.</summary>
         public string SoEm;
-        /// <summary>Arte que so o OmniDeck tem. Aparece na troca de arte, nao na lista de cartas.</summary>
+        /// <summary>Todas as raridades em que a carta ja saiu, da menor para a maior. Raridade e a maior delas.</summary>
+        public string[] Raridades = Array.Empty<string>();
+        /// <summary>Primeiro produto, como 20261009. Zero quando ninguem sabe.</summary>
+        public int Lancamento;
+        /// <summary>Arte que so o OmniDeck tem. Na lista de cartas, so aparece para quem tem.</summary>
         public bool ArteExtra;
+        /// <summary>A arte sai da moldura e ocupa a carta (OverFrame).</summary>
+        public bool Estendida;
         public string[] Arquetipos = Array.Empty<string>();
         public Categoria Categoria;
         public Atributo Atributo;

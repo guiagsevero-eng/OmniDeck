@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using MDPro3;
 using OmniDeck.Decks;
 using TMPro;
 using UnityEngine;
@@ -14,7 +15,6 @@ namespace OmniDeck.Confronto
         const float LR = 620f, AR = 744f; // retrato
 
         RectTransform arena, palco, areaVs, areaNomes, areaMesa, areaAvisos, areaFaixa, areaOrdem, areaAnuncio, vs, ladoEu, ladoEle, titulo;
-        readonly RectTransform[] camadas = new RectTransform[6];
         Image corEu, corEle, raio, clarao, barra, faixa;
         CanvasGroup grupoArena, grupoVs, grupoNomes, grupoFaixa, grupoLados, escolhaPalco, escolhaBarra;
         RectTransform retratoEu;
@@ -22,7 +22,8 @@ namespace OmniDeck.Confronto
         Material cinzaEu, cinzaDele;
         RectTransform raiosEu, raiosDele;
         ParticulasUI.Grupo particulas;
-        GameObject palavra;
+        RectTransform moeda, faceEu, faceDele;
+        Valor giroDaMoeda;
         float tremor, tremorT, ultimoClarao, claraoForca, claraoT, girar;
         bool? coroado;
         Movimento lugarEu, lugarDele;
@@ -67,7 +68,6 @@ namespace OmniDeck.Confronto
             raiosEu.GetComponent<Image>().color = Cor("#7fd0ff");
             var eu = Meio(palco, "eu", LR, AR).gameObject.AddComponent<RawImage>();
             eu.raycastTarget = false;
-            eu.texture = Resources.Load<Texture2D>("Oponentes/jogador");
             eu.material = cinzaEu = new Material(escolha.cinza);
             retratoEu = eu.rectTransform;
 
@@ -83,8 +83,6 @@ namespace OmniDeck.Confronto
             grupoNomes = Grupo(areaNomes);
 
             areaMesa = Meio(palco, "mesa");
-            for (var i = 0; i < camadas.Length; i++)
-                camadas[i] = Meio(areaMesa, "camada" + i);
             titulo = Meio(palco, "titulo");
             particulas = new ParticulasUI.Grupo(p.Pecas, Meio(palco, "particulas"), new[] { "particula_papel", "particula_cristal", "particula_estrela" });
             areaFaixa = Meio(palco, "faixa", 1920f, 240f);
@@ -153,23 +151,18 @@ namespace OmniDeck.Confronto
             raioVisivel.Ja(0f);
             grupoLados.alpha = 1f;
 
+            retratoEu.GetComponent<RawImage>().texture = dados.MeuRetrato != null ? dados.MeuRetrato : Resources.Load<Texture2D>("Oponentes/jogador");
             p.Limpar(areaNomes);
             Sombreado(areaNomes, 90f, 846f, 760f, 66f, dados.Eu, dados.Eu.Length > 16 ? 42f : 58f, 4f, HorizontalAlignmentOptions.Left);
             if (dados.MeuDeck != null)
             {
-                Pincel.SemTema(p.Imagem(areaNomes, dados.MinhaCaixa, 90f, 912f, 45.9f, 52f));
-                p.Texto(areaNomes, "deck", 146f, 912f, 690f, 52f, dados.MeuDeck, 23f, Cor("#e3edf9")).overflowMode = TextOverflowModes.Ellipsis;
+                escolha.PorCaixa(areaNomes, dados.MeuDeck, 86f, 910f, 54f, 56f);
+                p.Texto(areaNomes, "deck", 146f, 912f, 690f, 52f, dados.MeuDeck.Nome, 23f, Cor("#e3edf9")).overflowMode = TextOverflowModes.Ellipsis;
             }
             var o = dados.Ele;
             Sombreado(areaNomes, 1070f, 846f, 760f, 66f, o.nome, o.nome.Length > 16 ? 42f : 58f, 4f, HorizontalAlignmentOptions.Right);
-            if (dados.DeckDele != null)
-                p.Texto(areaNomes, "deck_dele", 1070f, 912f, 760f, 32f, dados.DeckDele, 23f, Cor("#e3edf9"), false, HorizontalAlignmentOptions.Right);
-            else
-            {
-                for (var i = 0; i < 5; i++)
-                    p.Imagem(areaNomes, "confronto/nivel_" + (i < o.dificuldade ? "ligado" : "desligado"), 1720f + i * 22f, 916f, 24f, 24f);
-                p.Texto(areaNomes, "estilo", 1070f, 912f, 640f, 32f, o.estilo, 23f, Cor("#e3edf9"), false, HorizontalAlignmentOptions.Right);
-            }
+            escolha.Nivel(areaNomes, o.dificuldade, 1682f, 910f, 38f, 30f);
+            p.Texto(areaNomes, "estilo", 1070f, 912f, 598f, 32f, o.estilo, 23f, Cor("#e3edf9"), false, HorizontalAlignmentOptions.Right);
             p.Limpar(areaAvisos);
             p.Texto(areaAvisos, "preparando", 660f, 974f, 600f, 26f, T("Preparando o duelo"), 19f, Cor("#cfe0f5"), false, HorizontalAlignmentOptions.Center);
             Pincel.SemTema(p.Forma(areaAvisos, "trilho", 750f, 1009f, 420f, 6f, new Color32(14, 26, 48, 204), 3f));
@@ -237,7 +230,7 @@ namespace OmniDeck.Confronto
 
         void IrParaMesa()
         {
-            var j = config.jokenpo;
+            var j = config.sorteio;
             var ms = Calmo ? 0f : j.mudarMs;
             p.Limpar(areaAvisos);
             barra = null;
@@ -252,10 +245,8 @@ namespace OmniDeck.Confronto
 
         void LimparCartas()
         {
-            foreach (var camada in camadas)
-                p.Limpar(camada);
-            cartas.Clear();
-            palavra = null;
+            p.Limpar(areaMesa);
+            moeda = null;
         }
 
         void LimparMesa()
@@ -286,31 +277,51 @@ namespace OmniDeck.Confronto
             return cima;
         }
 
-        async Awaitable Batida(string qual, Carta minha, Carta dele, float ms, System.Threading.CancellationToken sinal)
+        void PorMoeda()
         {
-            Palavra(T(qual));
-            Soar("batida");
-            if (!Calmo)
+            const float w = 270f;
+            moeda = CentroPara(p.Caixa(areaMesa, "moeda", 0f, 0f, w, w));
+            Grupo(moeda);
+            p.Luz(moeda, 8f, 14f, w - 16f, w - 8f, w / 2f, 0f, 30f, new Color(1f, 0.72f, 0.2f, 0.45f));
+            RectTransform Face(string nome, Texture rosto, Color cor)
             {
-                animacoes.Tocar(palavra.GetComponent<RectTransform>(), ms, new[] { new Quadro(960f, 210f, 1.5f, o: 0f), new Quadro(960f, 210f, em: 0.35f), new Quadro(960f, 210f) });
-                minha.Bater(-5f, ms);
-                dele.Bater(5f, ms);
+                var face = CentroPara(p.Caixa(moeda, nome, 0f, 0f, w, w));
+                Pincel.SemTema(p.Forma(face, "ouro", 0f, 0f, w, w, Cor("#c98a1a"), w / 2f, Cor("#ffe28a"), 5f));
+                Pincel.SemTema(p.Forma(face, "aro", 13f, 13f, w - 26f, w - 26f, Cor("#7a4d08"), w / 2f - 13f));
+                var fundo = Pincel.SemTema(p.Forma(face, "fundo", 18f, 18f, w - 36f, w - 36f, Color.Lerp(cor, Color.black, 0.25f), w / 2f - 18f));
+                fundo.gameObject.AddComponent<Mask>();
+                var retrato = p.Caixa(fundo.transform, "rosto", 0f, 0f, w - 36f, w - 36f).gameObject.AddComponent<RawImage>();
+                retrato.raycastTarget = false;
+                retrato.texture = rosto;
+                retrato.uvRect = new Rect(0.14f, 0.38f, 0.72f, 0.72f * LR / AR);
+                return face;
             }
-            await Esperar(ms, sinal);
+            faceDele = Face("dele", retratoDele.texture, Cor(dados.Ele.cor));
+            faceEu = Face("eu", retratoEu.GetComponent<RawImage>().texture, Cor("#2f8cf0"));
+            giroDaMoeda.Ja(0f);
+            Tools.ChangeLayer(moeda.gameObject, areaMesa.gameObject.layer);
+            var y = config.sorteio.moedaY;
+            animacoes.Tocar(moeda, Calmo ? 1f : 220f, new[] { new Quadro(960f, y - 40f, 0.6f, o: 0f, e: Quadro.Chegar), new Quadro(960f, y) });
         }
 
-        void Palavra(string qual)
+        // Voltas inteiras param no meu lado; meia volta a mais, no dele.
+        void Girar(bool eu)
         {
-            if (palavra != null)
-                p.Tirar(palavra.transform);
-            palavra = null;
-            if (qual == null)
+            var ms = Calmo ? 1f : config.sorteio.girarMs;
+            var y = config.sorteio.moedaY;
+            giroDaMoeda.Ir(eu ? 1440f : 1620f, Calmo ? 0f : ms, Curva.Frear);
+            animacoes.Tocar(moeda, ms, new[] { new Quadro(960f, y, e: Quadro.Chegar), new Quadro(960f, y - 120f, 1.08f, em: 0.4f, e: Quadro.Entrar), new Quadro(960f, y, em: 0.85f), new Quadro(960f, y) });
+        }
+
+        void MoverMoeda(float ms)
+        {
+            if (moeda == null)
                 return;
-            var caixa = p.Caixa(camadas[5], "palavra", 0f, 0f, 1920f, 120f);
-            Centrar(caixa, new Vector2(960f, 210f));
-            Grupo(caixa);
-            Sombreado(caixa, 0f, 0f, 1920f, 120f, qual, 104f, 6f, HorizontalAlignmentOptions.Center);
-            palavra = caixa.gameObject;
+            giroDaMoeda.Avancar(ms);
+            var lado = Mathf.Cos(giroDaMoeda.Atual * Mathf.Deg2Rad);
+            faceEu.gameObject.SetActive(lado >= 0f);
+            faceDele.gameObject.SetActive(lado < 0f);
+            faceEu.localScale = faceDele.localScale = new Vector3(Mathf.Max(0.04f, Mathf.Abs(lado)), 1f, 1f);
         }
 
         // ---------------------------------------------------------------- resultado
@@ -323,7 +334,7 @@ namespace OmniDeck.Confronto
             faixa.color = new Color(cor.r, cor.g, cor.b, 0.94f);
             Sombreado(areaFaixa, 0f, 52f, 1920f, 96f, grande, 80f, 5f, HorizontalAlignmentOptions.Center);
             p.Texto(areaFaixa, "frase", 0f, 148f, 1920f, 40f, pequeno, 27f, Color.white, true, HorizontalAlignmentOptions.Center);
-            faixaTopo.Ja(400f);
+            faixaTopo.Ja(560f);
             faixaAltura.Ja(0.2f);
             faixaAltura.Ir(1f, 240f, new Curva(0.3f, 1.5f, 0.5f, 1f));
             faixaVisivel.Ir(1f, 160f, Curva.Suave);
@@ -450,8 +461,7 @@ namespace OmniDeck.Confronto
             if (retratoDele != null)
                 Coroa(raiosDele, retratoDele.rectTransform, coroado == false, cinzaDele, coroado == true);
 
-            foreach (var carta in cartas)
-                carta.Avancar(ms);
+            MoverMoeda(ms);
             particulas.Avancar(ms);
             faixaVisivel.Avancar(ms);
             faixaAltura.Avancar(ms);
@@ -478,120 +488,6 @@ namespace OmniDeck.Confronto
             var imagem = raios.GetComponent<Image>();
             imagem.color = new Color(imagem.color.r, imagem.color.g, imagem.color.b, coroa.Atual);
             cinza.SetFloat("_Apagado", perdeu ? apagado.Atual : 0f);
-        }
-
-        // ---------------------------------------------------------------- carta
-
-        readonly List<Carta> cartas = new List<Carta>();
-
-        /// <summary>Carta de jogada: anda, bate e vira.</summary>
-        sealed class Carta
-        {
-            const float W = 270f, H = 394f;
-            readonly ConfrontoTela tela;
-            readonly RectTransform raiz, salto, dentro, rotulo;
-            readonly Image verso, frente, luz;
-            readonly CanvasGroup grupo;
-            Movimento lugar;
-            Valor virada, visivel, subida;
-
-            public BotaoEditor Botao { get; private set; }
-            public Vector2 Centro => lugar.Pos;
-
-            public Carta(ConfrontoTela tela, string nome)
-            {
-                this.tela = tela;
-                var p = tela.p;
-                raiz = CentroPara(p.Caixa(tela.camadas[1], "jogada_" + nome, 0f, 0f, W, H));
-                grupo = raiz.gameObject.AddComponent<CanvasGroup>();
-                salto = CentroPara(p.Caixa(raiz, "salto", 0f, 0f, W, H));
-                p.Luz(salto, 6f, 14f, W - 12f, H - 8f, 14f, 0f, 24f, new Color(0f, 0f, 0f, 0.5f));
-                luz = p.Forma(salto, "luz", -4f, -4f, W + 8f, H + 8f, Color.clear, 18f, Cor("#ffd24a"), 4f);
-                p.Luz(luz.transform, 0f, 0f, W + 8f, H + 8f, 18f, 0f, 30f, new Color(1f, 0.69f, 0.16f, 0.55f)).transform.SetAsFirstSibling();
-                luz.gameObject.SetActive(false);
-                dentro = CentroPara(p.Caixa(salto, "dentro", 0f, 0f, W, H));
-                verso = Pincel.SemTema(p.Imagem(dentro, "verso_carta", 0f, 0f, W, H));
-                frente = Pincel.SemTema(p.Imagem(dentro, "confronto/jogada_pedra", 0f, 0f, W, H));
-                rotulo = CentroPara(p.Caixa(raiz, "rotulo", 0f, 0f, W + 80f, 60f));
-                rotulo.pivot = new Vector2(0.5f, 1f);
-                rotulo.anchoredPosition = new Vector2(0f, H / 2f - 404f);
-                visivel.Ja(1f);
-                tela.cartas.Add(this);
-                Avancar(0f);
-            }
-
-            public void Frente(string jogada, bool aberta)
-            {
-                frente.sprite = tela.p.Pecas["confronto/jogada_" + jogada];
-                if (aberta)
-                    virada.Ja(180f);
-            }
-
-            public void Clicar(Action acao)
-            {
-                Botao = tela.p.Vazio(salto, "carta", null, 0f, 0f, W, H, acao);
-                Botao.Passou = Destacar;
-            }
-
-            void Destacar(bool sim)
-            {
-                luz.gameObject.SetActive(sim);
-                subida.Ir(sim ? 16f : 0f, 160f, Curva.Carta);
-            }
-
-            public void Travar()
-            {
-                if (Botao != null)
-                    tela.p.Tirar(Botao.transform);
-                Botao = null;
-                luz.gameObject.SetActive(false);
-                subida.Ja(0f);
-            }
-
-            public void Por(Vector2 pos, float escala) { lugar.Ja(pos, escala); Avancar(0f); }
-            public void Ir(Vector2 pos, float escala, float ms, float atraso = 0f) => lugar.Ir(pos, escala, tela.Calmo ? 0f : ms, Curva.Carta, tela.Calmo ? 0f : atraso);
-            public void Virar(bool aberta, float ms) => virada.Ir(aberta ? 180f : 0f, tela.Calmo ? 0f : ms, Curva.Virada);
-            public void Sair(Vector2 pos, float escala, float ms) { Ir(pos, escala, ms); visivel.Ir(0f, 220f, Curva.Suave); }
-            public void Bater(float giro, float ms) => tela.animacoes.Tocar(salto, ms, new[] { new Quadro(0f, 0f), new Quadro(0f, -46f, r: giro, em: 0.4f), new Quadro(0f, 0f) }, local: true);
-
-            public void Rotulo(string grande, string pequeno, float escala = 1f, string tecla = null)
-            {
-                var p = tela.p;
-                p.Limpar(rotulo);
-                rotulo.localScale = Vector3.one * escala;
-                var y = 0f;
-                if (!string.IsNullOrEmpty(grande))
-                {
-                    var w = p.Largura(grande, 26f, true);
-                    var x = (W + 80f - w - (tecla != null ? 36f : 0f)) / 2f;
-                    if (tecla != null)
-                    {
-                        tela.Tecla(rotulo, x, 4f, tecla, 16f, 27f, 24f);
-                        x += 36f;
-                    }
-                    p.Texto(rotulo, "nome", x, 0f, w, 32f, grande, 26f, Color.white, true);
-                    y = 32f;
-                }
-                if (!string.IsNullOrEmpty(pequeno))
-                    p.Texto(rotulo, "de", -200f, y, W + 480f, 24f, pequeno, 18f, Cor("#cfe0f5"), false, HorizontalAlignmentOptions.Center);
-            }
-
-            public void Avancar(float ms)
-            {
-                lugar.Avancar(ms);
-                virada.Avancar(ms);
-                visivel.Avancar(ms);
-                subida.Avancar(ms);
-                if (raiz == null)
-                    return;
-                lugar.Aplicar(raiz);
-                if (Botao != null)
-                    salto.anchoredPosition = new Vector2(0f, subida.Atual);
-                grupo.alpha = visivel.Atual;
-                dentro.localScale = new Vector3(Mathf.Max(0.001f, Mathf.Abs(Mathf.Cos(virada.Atual * Mathf.Deg2Rad))), 1f, 1f);
-                frente.enabled = virada.Atual > 90f;
-                verso.enabled = !frente.enabled;
-            }
         }
     }
 

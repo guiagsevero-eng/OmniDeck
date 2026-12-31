@@ -81,12 +81,12 @@ namespace OmniDeck.Economia
                 yield return AteAsJogadas();
                 for (var i = 0; i < 3 && duelo.chainCondition != modo; i++)
                 {
-                    Tocar(Anuncios.transform.Find("palco/modo/modo").gameObject);
+                    Tocar(duelo.buttonTiming.gameObject);
                     yield return null;
                 }
                 var nome = InterString.Get(Anuncios.Config.modos.First(m => m.chainCondition == modo.ToString()).nome);
-                var escrito = Anuncios.transform.Find("palco/modo/modo/nome").GetComponent<TMPro.TMP_Text>().text;
-                Verificar("o botao troca o modo e mostra o nome", duelo.chainCondition == modo && escrito == nome && !duelo.buttonTiming.gameObject.activeSelf, escrito);
+                yield return Foto("botao_" + modo);
+                Verificar("o botao troca o modo", duelo.chainCondition == modo && duelo.buttonTiming.isActiveAndEnabled, nome);
                 Enviar(Ativar(Raio));
                 var perguntas = 0;
                 var vista = 0;

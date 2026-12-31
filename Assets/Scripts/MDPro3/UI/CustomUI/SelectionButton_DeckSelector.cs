@@ -93,6 +93,8 @@ namespace MDPro3.UI
             {
                 var mat = TextureManager.GetCardMaterial(card0);
                 var task = TextureManager.LoadCardAsync(card0, true);
+                if (!task.IsCompleted)
+                    cardImage0.texture = TextureManager.Verso;
                 while (!task.IsCompleted)
                     yield return null;
                 cardImage0.material = mat;
@@ -112,6 +114,8 @@ namespace MDPro3.UI
             {
                 var mat = TextureManager.GetCardMaterial(card1);
                 var task = TextureManager.LoadCardAsync(card1, true);
+                if (!task.IsCompleted)
+                    cardImage1.texture = TextureManager.Verso;
                 while (!task.IsCompleted)
                     yield return null;
                 cardImage1.material = mat;
@@ -131,6 +135,8 @@ namespace MDPro3.UI
             {
                 var mat = TextureManager.GetCardMaterial(card2);
                 var task = TextureManager.LoadCardAsync(card2, true);
+                if (!task.IsCompleted)
+                    cardImage2.texture = TextureManager.Verso;
                 while (!task.IsCompleted)
                     yield return null;
                 cardImage2.material = mat;

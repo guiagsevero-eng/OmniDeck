@@ -90,7 +90,7 @@ namespace OmniDeck.Economia
 
         public static bool Comprar(int id)
         {
-            if (Possui(id) || !Conta.Gastar(Preco(id)))
+            if (Possui(id) || !Conta.Gastar(Preco(id), Nome(id)))
                 return false;
             Conta.Atual.itens.Add(id);
             Conta.Alterar();

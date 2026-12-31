@@ -18,7 +18,6 @@ namespace OmniDeck.UI
         [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr janela, System.Text.StringBuilder nome, int tamanho);
         [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr janela, int comando);
-        [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr janela);
         [DllImport("user32.dll")] static extern bool ReleaseCapture();
         [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr janela, uint mensagem, IntPtr a, IntPtr b);
         [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr janela, int indice);
@@ -51,33 +50,28 @@ namespace OmniDeck.UI
         /// <summary>Opcao "Efeitos de animacao" do Windows desligada.</summary>
         public static bool MovimentoReduzido => SystemParametersInfo(0x1042, 0, out var animar, 0) && !animar;
 
-        /// <summary>Em modo janela, tira a borda do sistema e arredonda os cantos.</summary>
-        public static void AjustarBorda()
+        public static bool TemBorda => Janela != IntPtr.Zero && (GetWindowLong(Janela, Estilo) & Titulo) != 0;
+
+        /// <summary>Em modo janela, tira a borda do sistema e arredonda os cantos. Com o tamanho pedido, acerta tambem a area do jogo.</summary>
+        public static void AjustarBorda(int w = 0, int h = 0)
         {
             if (Screen.fullScreenMode != FullScreenMode.Windowed || Janela == IntPtr.Zero)
                 return;
             var estilo = GetWindowLong(Janela, Estilo);
-            if ((estilo & Titulo) == 0)
+            if ((estilo & Titulo) == 0 && w == 0)
                 return;
+            if (w == 0)
+                (w, h) = (Screen.width, Screen.height);
             SetWindowLong(Janela, Estilo, estilo & ~Titulo & ~Moldura);
             // Fica com o tamanho da area do jogo; senao a borda removida viraria area e a janela cresceria a cada abertura.
-            SetWindowPos(Janela, IntPtr.Zero, 0, 0, Screen.width, Screen.height, 0x0002 | 0x0004 | 0x0020);
+            SetWindowPos(Janela, IntPtr.Zero, 0, 0, w, h, 0x0002 | 0x0004 | 0x0020);
             var arredondar = 2;
             DwmSetWindowAttribute(Janela, 33, ref arredondar, sizeof(int));
         }
 
         public static void Minimizar() => ShowWindow(Janela, 6);
 
-        public static void Maximizar()
-        {
-            if (Screen.fullScreenMode == FullScreenMode.FullScreenWindow)
-            {
-                Screen.SetResolution(Screen.currentResolution.width * 5 / 6, Screen.currentResolution.height * 5 / 6, FullScreenMode.Windowed);
-                MDPro3.Config.Set("ScreenMode", "2");
-            }
-            else
-                ShowWindow(Janela, IsZoomed(Janela) ? 9 : 3);
-        }
+        public static void Maximizar() => ModoDeTela.Alternar();
 
         public static void Arrastar()
         {
@@ -89,7 +83,8 @@ namespace OmniDeck.UI
 #else
         public static bool CapsLock => false;
         public static bool MovimentoReduzido => false;
-        public static void AjustarBorda() { }
+        public static bool TemBorda => false;
+        public static void AjustarBorda(int w = 0, int h = 0) { }
         public static void Minimizar() => Debug.Log("[Home] janela: minimizar");
         public static void Maximizar() => Debug.Log("[Home] janela: maximizar");
         public static void Arrastar() => Debug.Log("[Home] janela: arrastar");

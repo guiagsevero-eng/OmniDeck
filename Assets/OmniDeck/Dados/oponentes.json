@@ -47,7 +47,7 @@
   {
    "id": "mokeymokey",
    "deckBot": "MokeyMokey",
-   "nome": "Mokey Mokey",
+   "nome": "Mokuba Kaiba",
    "categorias": [
     "1"
    ],
@@ -55,12 +55,14 @@
    "estilo": "Treino",
    "texto": "Quase não reage. Bom para testar combos sem interrupção.",
    "cor": "#7a5cf0",
-   "retrato": "mokeymokey.png"
+   "retrato": "mokuba_kaiba.png",
+   "deck": "Mokey Mokey",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "mokeymokeyking",
    "deckBot": "MokeyMokeyKing",
-   "nome": "Rei Mokey Mokey",
+   "nome": "Mai Valentine",
    "categorias": [
     "1"
    ],
@@ -68,12 +70,14 @@
    "estilo": "Treino",
    "texto": "Igual ao Mokey Mokey, com um rei que ajuda pouco.",
    "cor": "#e08a1e",
-   "retrato": "mokeymokeyking.png"
+   "retrato": "mai_valentine.png",
+   "deck": "Rei Mokey Mokey",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "burn",
    "deckBot": "Burn",
-   "nome": "Burn",
+   "nome": "Marik Ishtar",
    "categorias": [
     "1"
    ],
@@ -81,12 +85,14 @@
    "estilo": "Dano direto",
    "texto": "Tira seus pontos de vida com efeitos, sem atacar.",
    "cor": "#ee5520",
-   "retrato": "burn.png"
+   "retrato": "marik_ishtar.png",
+   "deck": "Burn",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "frog",
    "deckBot": "Frog",
-   "nome": "Sapos",
+   "nome": "Mako Tsunami",
    "categorias": [
     "1"
    ],
@@ -94,12 +100,14 @@
    "estilo": "Básico",
    "texto": "Deck simples de sapos, para quem está começando.",
    "cor": "#5aa848",
-   "retrato": "frog.png"
+   "retrato": "mako_tsunami.png",
+   "deck": "Sapos",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "horus",
    "deckBot": "Horus",
-   "nome": "Horus",
+   "nome": "Chazz Princeton",
    "categorias": [
     "1"
    ],
@@ -107,12 +115,14 @@
    "estilo": "Básico",
    "texto": "Dragões da velha guarda.",
    "cor": "#d02f4c",
-   "retrato": "horus.png"
+   "retrato": "chazz_princeton.png",
+   "deck": "Horus",
+   "serie": "Yu-Gi-Oh! GX"
   },
   {
    "id": "st1732",
    "deckBot": "ST1732",
-   "nome": "Ciberso",
+   "nome": "The Gore",
    "categorias": [
     "1"
    ],
@@ -120,12 +130,14 @@
    "estilo": "Básico",
    "texto": "Monstros Ciberso de decks iniciais.",
    "cor": "#7a5cf0",
-   "retrato": "st1732.png"
+   "retrato": "the_gore.png",
+   "deck": "Ciberso",
+   "serie": "Yu-Gi-Oh! VRAINS"
   },
   {
    "id": "oldschool",
    "deckBot": "OldSchool",
-   "nome": "Deck clássico",
+   "nome": "Weevil Underwood",
    "categorias": [
     "1"
    ],
@@ -133,12 +145,14 @@
    "estilo": "Clássico",
    "texto": "Monstros, Magias e Armadilhas da primeira geração.",
    "cor": "#e08a1e",
-   "retrato": "oldschool.png"
+   "retrato": "weevil_underwood.png",
+   "deck": "Deck clássico",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "dragunity",
    "deckBot": "Dragunity",
-   "nome": "Dragunidade",
+   "nome": "Yusei Fudo",
    "categorias": [
     "2"
    ],
@@ -146,12 +160,14 @@
    "estilo": "Sincro",
    "texto": "Equipa dragões para chegar rápido aos monstros Sincro.",
    "cor": "#22b083",
-   "retrato": "dragunity.png"
+   "retrato": "yusei_fudo.png",
+   "deck": "Dragunidade",
+   "serie": "Yu-Gi-Oh! 5D's"
   },
   {
    "id": "level-viii",
    "deckBot": "Level VIII",
-   "nome": "Nível 8",
+   "nome": "Akiza Izinski",
    "categorias": [
     "2"
    ],
@@ -159,12 +175,14 @@
    "estilo": "Sincro",
    "texto": "Junta monstros menores para invocar Sincros de nível 8.",
    "cor": "#f08a1a",
-   "retrato": "level-viii.png"
+   "retrato": "akiza_izinski.png",
+   "deck": "Nível 8",
+   "serie": "Yu-Gi-Oh! 5D's"
   },
   {
    "id": "rank-v",
    "deckBot": "Rank V",
-   "nome": "Classe 5",
+   "nome": "Zane Truesdale",
    "categorias": [
     "2"
    ],
@@ -172,12 +190,14 @@
    "estilo": "Xyz",
    "texto": "Enche o campo com monstros Xyz de Classe 5.",
    "cor": "#f08a1a",
-   "retrato": "rank-v.png"
+   "retrato": "zane_truesdale.png",
+   "deck": "Classe 5",
+   "serie": "Yu-Gi-Oh! GX"
   },
   {
    "id": "zexal-weapons",
    "deckBot": "Zexal Weapons",
-   "nome": "Armas ZEXAL",
+   "nome": "Yuma Tsukumo",
    "categorias": [
     "2"
    ],
@@ -185,12 +205,14 @@
    "estilo": "Xyz",
    "texto": "Invoca Xyz de Classe 4 e os equipa com armas.",
    "cor": "#e08a1e",
-   "retrato": "zexal-weapons.png"
+   "retrato": "yuma_tsukumo.png",
+   "deck": "Armas ZEXAL",
+   "serie": "Yu-Gi-Oh! ZEXAL"
   },
   {
    "id": "rainbow",
    "deckBot": "Rainbow",
-   "nome": "Arco-íris",
+   "nome": "Jesse Anderson",
    "categorias": [
     "2"
    ],
@@ -198,12 +220,14 @@
    "estilo": "Variado",
    "texto": "Usa monstros de todos os atributos, Xyz e Sincro.",
    "cor": "#dc5cac",
-   "retrato": "rainbow.png"
+   "retrato": "jesse_anderson.png",
+   "deck": "Arco-íris",
+   "serie": "Yu-Gi-Oh! GX"
   },
   {
    "id": "timethief",
    "deckBot": "TimeThief",
-   "nome": "Ladrão do Tempo",
+   "nome": "Yuto",
    "categorias": [
     "2"
    ],
@@ -211,12 +235,14 @@
    "estilo": "Xyz",
    "texto": "Usa as suas cartas como matéria dos Xyz dele.",
    "cor": "#d06a34",
-   "retrato": "timethief.png"
+   "retrato": "yuto.png",
+   "deck": "Ladrão do Tempo",
+   "serie": "Yu-Gi-Oh! ARC-V"
   },
   {
    "id": "purewinds",
    "deckBot": "PureWinds",
-   "nome": "Vento Puro",
+   "nome": "Yugo",
    "categorias": [
     "2"
    ],
@@ -224,12 +250,14 @@
    "estilo": "Sincro",
    "texto": "Só monstros de VENTO, com invocações em sequência.",
    "cor": "#22b083",
-   "retrato": "purewinds.png"
+   "retrato": "yugo.png",
+   "deck": "Vento Puro",
+   "serie": "Yu-Gi-Oh! ARC-V"
   },
   {
    "id": "chaos408",
    "deckBot": "Chaos408",
-   "nome": "Caos (2004)",
+   "nome": "Yugi Muto",
    "categorias": [
     "2"
    ],
@@ -237,12 +265,14 @@
    "estilo": "Clássico",
    "texto": "O deck de Caos que dominou 2004.",
    "cor": "#8a50e0",
-   "retrato": "chaos408.png"
+   "retrato": "yugi_muto.png",
+   "deck": "Caos (2004)",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "herobeat1103",
    "deckBot": "HeroBeat1103",
-   "nome": "HERÓI Beat (2011)",
+   "nome": "Jaden Yuki",
    "categorias": [
     "2"
    ],
@@ -250,12 +280,14 @@
    "estilo": "Clássico",
    "texto": "HERÓIS que atacam cedo e protegem o ataque.",
    "cor": "#d02f4c",
-   "retrato": "herobeat1103.png"
+   "retrato": "jaden_yuki.png",
+   "deck": "HERÓI Beat (2011)",
+   "serie": "Yu-Gi-Oh! GX"
   },
   {
    "id": "monarch506",
    "deckBot": "Monarch506",
-   "nome": "Monarca (2007)",
+   "nome": "Sartorius Kumar",
    "categorias": [
     "2"
    ],
@@ -263,12 +295,14 @@
    "estilo": "Clássico",
    "texto": "Invoca por Tributo e destrói uma carta a cada vez.",
    "cor": "#e08a1e",
-   "retrato": "monarch506.png"
+   "retrato": "sartorius_kumar.png",
+   "deck": "Monarca (2007)",
+   "serie": "Yu-Gi-Oh! GX"
   },
   {
    "id": "toadally-awesome",
    "deckBot": "Toadally Awesome",
-   "nome": "Rãalmente Demais",
+   "nome": "Reginald Kastle",
    "categorias": [
     "3"
    ],
@@ -276,12 +310,14 @@
    "estilo": "Controle",
    "texto": "Nega suas jogadas e trava o duelo.",
    "cor": "#5aa848",
-   "retrato": "toadally-awesome.png"
+   "retrato": "reginald_kastle.png",
+   "deck": "Rãalmente Demais",
+   "serie": "Yu-Gi-Oh! ZEXAL"
   },
   {
    "id": "blue-eyes",
    "deckBot": "Blue-Eyes",
-   "nome": "Olhos Azuis",
+   "nome": "Kite Tenjo",
    "categorias": [
     "3"
    ],
@@ -289,12 +325,14 @@
    "estilo": "Sincro e Xyz",
    "texto": "Dragões de ataque alto, com apoio de Sincro e Xyz.",
    "cor": "#7a5cf0",
-   "retrato": "blue-eyes.png"
+   "retrato": "kite_tenjo.png",
+   "deck": "Olhos Azuis",
+   "serie": "Yu-Gi-Oh! ZEXAL"
   },
   {
    "id": "skystriker",
    "deckBot": "SkyStriker",
-   "nome": "Força Celeste",
+   "nome": "Sherry LeBlanc",
    "categorias": [
     "3"
    ],
@@ -302,12 +340,14 @@
    "estilo": "Magias",
    "texto": "Um monstro por vez e muitas Magias de resposta.",
    "cor": "#d02f4c",
-   "retrato": "skystriker.png"
+   "retrato": "sherry_leblanc.png",
+   "deck": "Força Celeste",
+   "serie": "Yu-Gi-Oh! 5D's"
   },
   {
    "id": "orcust",
    "deckBot": "Orcust",
-   "nome": "Orcust",
+   "nome": "Kalin Kessler",
    "categorias": [
     "3"
    ],
@@ -315,12 +355,14 @@
    "estilo": "Cemitério",
    "texto": "Invoca pelo Cemitério e nega um efeito por turno.",
    "cor": "#e08a1e",
-   "retrato": "orcust.png"
+   "retrato": "kalin_kessler.png",
+   "deck": "Orcust",
+   "serie": "Yu-Gi-Oh! 5D's"
   },
   {
    "id": "salamangreat",
    "deckBot": "Salamangreat",
-   "nome": "Salamangrande",
+   "nome": "Soulburner",
    "categorias": [
     "3"
    ],
@@ -328,12 +370,14 @@
    "estilo": "Link",
    "texto": "Fogo que volta do Cemitério e invoca Link sobre Link.",
    "cor": "#ee5520",
-   "retrato": "salamangreat.png"
+   "retrato": "soulburner.png",
+   "deck": "Salamangrande",
+   "serie": "Yu-Gi-Oh! VRAINS"
   },
   {
    "id": "lightswornshaddoldinosour",
    "deckBot": "LightswornShaddoldinosour",
-   "nome": "Luminoso 60",
+   "nome": "Tyranno Hassleberry",
    "categorias": [
     "3"
    ],
@@ -341,12 +385,14 @@
    "estilo": "Cemitério",
    "texto": "60 cartas que enchem o Cemitério muito rápido.",
    "cor": "#e08a1e",
-   "retrato": "lightswornshaddoldinosour.png"
+   "retrato": "tyranno_hassleberry.png",
+   "deck": "Luminoso 60",
+   "serie": "Yu-Gi-Oh! GX"
   },
   {
    "id": "darkmagician",
    "deckBot": "DarkMagician",
-   "nome": "Mago Negro",
+   "nome": "Yami Yugi",
    "categorias": [
     "3"
    ],
@@ -354,12 +400,14 @@
    "estilo": "Magias",
    "texto": "Magias e Armadilhas que apoiam o Mago Negro.",
    "cor": "#8a50e0",
-   "retrato": "darkmagician.png"
+   "retrato": "yami_yugi.png",
+   "deck": "Mago Negro",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "blueeyesmaxdragon",
    "deckBot": "BlueEyesMaxDragon",
-   "nome": "Chaos MAX",
+   "nome": "Noah Kaiba",
    "categorias": [
     "3"
    ],
@@ -367,12 +415,14 @@
    "estilo": "Ritual",
    "texto": "Junta forças para um único dragão Ritual gigante.",
    "cor": "#7a5cf0",
-   "retrato": "blueeyesmaxdragon.png"
+   "retrato": "noah_kaiba.png",
+   "deck": "Chaos MAX",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "lightsworn",
    "deckBot": "Lightsworn",
-   "nome": "Luminoso",
+   "nome": "Dumon",
    "categorias": [
     "3"
    ],
@@ -380,12 +430,14 @@
    "estilo": "Cemitério",
    "texto": "Envia o próprio Deck ao Cemitério para ganhar força.",
    "cor": "#e08a1e",
-   "retrato": "lightsworn.png"
+   "retrato": "dumon.png",
+   "deck": "Luminoso",
+   "serie": "Yu-Gi-Oh! ZEXAL"
   },
   {
    "id": "mathmech",
    "deckBot": "MathMech",
-   "nome": "Mechamático",
+   "nome": "Bastion Misawa",
    "categorias": [
     "3"
    ],
@@ -393,12 +445,14 @@
    "estilo": "Sincro e Xyz",
    "texto": "Ciberso que chega ao ataque final em um turno.",
    "cor": "#6affea",
-   "retrato": "mathmech.png"
+   "retrato": "bastion_misawa.png",
+   "deck": "Mechamático",
+   "serie": "Yu-Gi-Oh! GX"
   },
   {
    "id": "voiceless",
    "deckBot": "Voiceless",
-   "nome": "Voz Silenciosa",
+   "nome": "Alexis Rhodes",
    "categorias": [
     "4"
    ],
@@ -406,12 +460,14 @@
    "estilo": "Ritual",
    "texto": "Ritual de LUZ que nega e protege o próprio campo.",
    "cor": "#f08a1a",
-   "retrato": "voiceless.png"
+   "retrato": "alexis_rhodes.png",
+   "deck": "Voz Silenciosa",
+   "serie": "Yu-Gi-Oh! GX"
   },
   {
    "id": "zoodiac",
    "deckBot": "Zoodiac",
-   "nome": "Zoodíaco",
+   "nome": "Alito",
    "categorias": [
     "4"
    ],
@@ -419,12 +475,14 @@
    "estilo": "Xyz",
    "texto": "Um monstro só vira vários Xyz no mesmo turno.",
    "cor": "#ee5520",
-   "retrato": "zoodiac.png"
+   "retrato": "alito.png",
+   "deck": "Zoodíaco",
+   "serie": "Yu-Gi-Oh! ZEXAL"
   },
   {
    "id": "trickstar",
    "deckBot": "Trickstar",
-   "nome": "Trapestrela",
+   "nome": "Blue Angel",
    "categorias": [
     "4"
    ],
@@ -432,12 +490,14 @@
    "estilo": "Dano direto",
    "texto": "Dá dano a cada carta que você compra.",
    "cor": "#f08a1a",
-   "retrato": "trickstar.png"
+   "retrato": "blue_angel.png",
+   "deck": "Trapestrela",
+   "serie": "Yu-Gi-Oh! VRAINS"
   },
   {
    "id": "altergeist",
    "deckBot": "Altergeist",
-   "nome": "Altergeist",
+   "nome": "Ghost Gal",
    "categorias": [
     "4"
    ],
@@ -445,12 +505,14 @@
    "estilo": "Armadilhas",
    "texto": "Responde com Armadilhas e devolve suas cartas.",
    "cor": "#22b083",
-   "retrato": "altergeist.png"
+   "retrato": "ghost_gal.png",
+   "deck": "Altergeist",
+   "serie": "Yu-Gi-Oh! VRAINS"
   },
   {
    "id": "labrynth",
    "deckBot": "Labrynth",
-   "nome": "Labrinto",
+   "nome": "Paradox Brothers",
    "categorias": [
     "4"
    ],
@@ -458,7 +520,9 @@
    "estilo": "Armadilhas",
    "texto": "Armadilhas normais que destroem e repõem recursos.",
    "cor": "#d02f4c",
-   "retrato": "labrynth.png"
+   "retrato": "paradox_brothers.png",
+   "deck": "Labrinto",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "yubel",
@@ -471,12 +535,14 @@
    "estilo": "Link",
    "texto": "Destrói as próprias cartas para ganhar vantagem.",
    "cor": "#8a50e0",
-   "retrato": "yubel.png"
+   "retrato": "yubel.png",
+   "deck": "Yubel",
+   "serie": "Yu-Gi-Oh! GX"
   },
   {
    "id": "malissocg",
    "deckBot": "MalissOCG",
-   "nome": "Maliss OCG",
+   "nome": "Varis",
    "categorias": [
     "4"
    ],
@@ -484,12 +550,14 @@
    "estilo": "Link",
    "texto": "Bane as próprias cartas e invoca de novo. Lista OCG.",
    "cor": "#dc5cac",
-   "retrato": "malissocg.png"
+   "retrato": "varis.png",
+   "deck": "Maliss OCG",
+   "serie": "Yu-Gi-Oh! VRAINS"
   },
   {
    "id": "maliss",
    "deckBot": "Maliss",
-   "nome": "Maliss MD",
+   "nome": "Playmaker",
    "categorias": [
     "4"
    ],
@@ -497,12 +565,14 @@
    "estilo": "Link",
    "texto": "Bane as próprias cartas e invoca de novo. Lista Master Duel.",
    "cor": "#dc5cac",
-   "retrato": "maliss.png"
+   "retrato": "playmaker.png",
+   "deck": "Maliss MD",
+   "serie": "Yu-Gi-Oh! VRAINS"
   },
   {
    "id": "ryzeal",
    "deckBot": "Ryzeal",
-   "nome": "Ryzeal",
+   "nome": "Vector",
    "categorias": [
     "4"
    ],
@@ -510,12 +580,14 @@
    "estilo": "Xyz",
    "texto": "Xyz de Classe 4 com muitas respostas.",
    "cor": "#7a5cf0",
-   "retrato": "ryzeal.png"
+   "retrato": "vector.png",
+   "deck": "Ryzeal",
+   "serie": "Yu-Gi-Oh! ZEXAL"
   },
   {
    "id": "dragun",
    "deckBot": "Dragun",
-   "nome": "Dragun",
+   "nome": "Joey Wheeler",
    "categorias": [
     "4"
    ],
@@ -523,12 +595,14 @@
    "estilo": "Fusão",
    "texto": "Uma Fusão difícil de remover, que nega e destrói.",
    "cor": "#d02f4c",
-   "retrato": "dragun.png"
+   "retrato": "joey_wheeler.png",
+   "deck": "Dragun",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "brave",
    "deckBot": "Brave",
-   "nome": "Brave",
+   "nome": "Aster Phoenix",
    "categorias": [
     "4"
    ],
@@ -536,12 +610,14 @@
    "estilo": "Fichas",
    "texto": "Uma ficha de herói abre o campo com respostas prontas.",
    "cor": "#e08a1e",
-   "retrato": "brave.png"
+   "retrato": "aster_phoenix.png",
+   "deck": "Brave",
+   "serie": "Yu-Gi-Oh! GX"
   },
   {
    "id": "witchcraft",
    "deckBot": "Witchcraft",
-   "nome": "Witchcraft",
+   "nome": "Téa Gardner",
    "categorias": [
     "4"
    ],
@@ -549,12 +625,14 @@
    "estilo": "Magias",
    "texto": "60 cartas de Magias que voltam a cada turno.",
    "cor": "#8a50e0",
-   "retrato": "witchcraft.png"
+   "retrato": "tea_gardner.png",
+   "deck": "Witchcraft",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "exosister",
    "deckBot": "Exosister",
-   "nome": "Exosister",
+   "nome": "Rio Kastle",
    "categorias": [
     "4"
    ],
@@ -562,12 +640,14 @@
    "estilo": "Xyz",
    "texto": "Pune quem mexe no Cemitério e bane suas cartas.",
    "cor": "#7a5cf0",
-   "retrato": "exosister.png"
+   "retrato": "rio_kastle.png",
+   "deck": "Exosister",
+   "serie": "Yu-Gi-Oh! ZEXAL"
   },
   {
    "id": "swordsoul",
    "deckBot": "Swordsoul",
-   "nome": "Espadalma",
+   "nome": "Antinomy",
    "categorias": [
     "4"
    ],
@@ -575,12 +655,14 @@
    "estilo": "Sincro",
    "texto": "Sincros fortes já no primeiro turno.",
    "cor": "#f08a1a",
-   "retrato": "swordsoul.png"
+   "retrato": "antinomy.png",
+   "deck": "Espadalma",
+   "serie": "Yu-Gi-Oh! 5D's"
   },
   {
    "id": "dogmatika",
    "deckBot": "Dogmatika",
-   "nome": "Dogmatika",
+   "nome": "Rex Goodwin",
    "categorias": [
     "4"
    ],
@@ -588,12 +670,14 @@
    "estilo": "Ritual",
    "texto": "Ataca o seu Deck Adicional antes do duelo começar.",
    "cor": "#e08a1e",
-   "retrato": "dogmatika.png"
+   "retrato": "rex_goodwin.png",
+   "deck": "Dogmatika",
+   "serie": "Yu-Gi-Oh! 5D's"
   },
   {
    "id": "albaz",
    "deckBot": "Albaz",
-   "nome": "Albaz",
+   "nome": "Yuri",
    "categorias": [
     "4"
    ],
@@ -601,12 +685,14 @@
    "estilo": "Fusão",
    "texto": "Usa os seus monstros como matéria de Fusão.",
    "cor": "#d06a34",
-   "retrato": "albaz.png"
+   "retrato": "yuri.png",
+   "deck": "Albaz",
+   "serie": "Yu-Gi-Oh! ARC-V"
   },
   {
    "id": "kashtira",
    "deckBot": "Kashtira",
-   "nome": "Kashtira",
+   "nome": "Quinton",
    "categorias": [
     "4"
    ],
@@ -614,12 +700,14 @@
    "estilo": "Banimento",
    "texto": "Bane seu Deck virado para baixo e bloqueia zonas.",
    "cor": "#d02f4c",
-   "retrato": "kashtira.png"
+   "retrato": "quinton.png",
+   "deck": "Kashtira",
+   "serie": "Yu-Gi-Oh! ZEXAL"
   },
   {
    "id": "zefra",
    "deckBot": "Zefra",
-   "nome": "Zefra",
+   "nome": "Yuya Sakaki",
    "categorias": [
     "4"
    ],
@@ -627,12 +715,14 @@
    "estilo": "Pêndulo",
    "texto": "60 cartas de Pêndulo com invocações enormes.",
    "cor": "#e08a1e",
-   "retrato": "zefra.png"
+   "retrato": "yuya_sakaki.png",
+   "deck": "Zefra",
+   "serie": "Yu-Gi-Oh! ARC-V"
   },
   {
    "id": "superheavysamurai",
    "deckBot": "SuperheavySamurai",
-   "nome": "Samurai Superpesado",
+   "nome": "Gong Strong",
    "categorias": [
     "4"
    ],
@@ -640,12 +730,14 @@
    "estilo": "Pêndulo",
    "texto": "Ataca em Posição de Defesa e quase não usa Magias.",
    "cor": "#d06a34",
-   "retrato": "superheavysamurai.png"
+   "retrato": "gong_strong.png",
+   "deck": "Samurai Superpesado",
+   "serie": "Yu-Gi-Oh! ARC-V"
   },
   {
    "id": "apophis",
    "deckBot": "Apophis",
-   "nome": "Apophis",
+   "nome": "Odion",
    "categorias": [
     "4"
    ],
@@ -653,12 +745,14 @@
    "estilo": "Armadilhas",
    "texto": "Armadilhas que viram monstros.",
    "cor": "#e08a1e",
-   "retrato": "apophis.png"
+   "retrato": "odion.png",
+   "deck": "Apophis",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "be2025",
    "deckBot": "BE2025",
-   "nome": "Olhos Azuis 2025",
+   "nome": "Seto Kaiba",
    "categorias": [
     "4"
    ],
@@ -666,12 +760,14 @@
    "estilo": "Sincro",
    "texto": "A versão moderna, com Sincros que negam efeitos.",
    "cor": "#7a5cf0",
-   "retrato": "be2025.png"
+   "retrato": "seto_kaiba.png",
+   "deck": "Olhos Azuis 2025",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "sacredbeast",
    "deckBot": "SacredBeast",
-   "nome": "Bestas Sagradas",
+   "nome": "Supreme King",
    "categorias": [
     "4"
    ],
@@ -679,12 +775,14 @@
    "estilo": "Fusão",
    "texto": "Três monstros gigantes que resistem a quase tudo.",
    "cor": "#d02f4c",
-   "retrato": "sacredbeast.png"
+   "retrato": "supreme_king.png",
+   "deck": "Bestas Sagradas",
+   "serie": "Yu-Gi-Oh! GX"
   },
   {
    "id": "neko",
    "deckBot": "Neko",
-   "nome": "Yummy",
+   "nome": "Blair Flannigan",
    "categorias": [
     "4"
    ],
@@ -692,12 +790,14 @@
    "estilo": "Sincro",
    "texto": "Sincros de nível baixo que se repetem sem parar.",
    "cor": "#dc5cac",
-   "retrato": "neko.png"
+   "retrato": "blair_flannigan.png",
+   "deck": "Yummy",
+   "serie": "Yu-Gi-Oh! GX"
   },
   {
    "id": "tearlaments",
    "deckBot": "Tearlaments",
-   "nome": "Lagrimentiara",
+   "nome": "Celina",
    "categorias": [
     "4",
     "S"
@@ -706,12 +806,14 @@
    "estilo": "Fusão",
    "texto": "Faz Fusões quando as cartas caem no Cemitério.",
    "cor": "#8a50e0",
-   "retrato": "tearlaments.png"
+   "retrato": "celina.png",
+   "deck": "Lagrimentiara",
+   "serie": "Yu-Gi-Oh! ARC-V"
   },
   {
    "id": "archfiend",
    "deckBot": "Archfiend",
-   "nome": "Arquidemônio",
+   "nome": "Jack Atlas",
    "categorias": [
     "4"
    ],
@@ -719,12 +821,14 @@
    "estilo": "Demônio",
    "texto": "Demônios que destroem o campo dos dois lados.",
    "cor": "#ee5520",
-   "retrato": "archfiend.png"
+   "retrato": "jack_atlas.png",
+   "deck": "Arquidemônio",
+   "serie": "Yu-Gi-Oh! 5D's"
   },
   {
    "id": "ashtra",
    "deckBot": "Ashtra",
-   "nome": "Ashtra",
+   "nome": "Yami Marik",
    "categorias": [
     "4"
    ],
@@ -732,12 +836,14 @@
    "estilo": "Recente",
    "texto": "Deck recente. Descubra jogando.",
    "cor": "#22b083",
-   "retrato": "ashtra.png"
+   "retrato": "yami_marik.png",
+   "deck": "Ashtra",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "enneacraft",
    "deckBot": "Enneacraft",
-   "nome": "Enneacraft",
+   "nome": "Bandit Keith",
    "categorias": [
     "4"
    ],
@@ -745,12 +851,14 @@
    "estilo": "Recente",
    "texto": "Deck recente. Descubra jogando.",
    "cor": "#d06a34",
-   "retrato": "enneacraft.png"
+   "retrato": "bandit_keith.png",
+   "deck": "Enneacraft",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "pumpking",
    "deckBot": "Pumpking",
-   "nome": "Rei Abóbora",
+   "nome": "Bonz",
    "categorias": [
     "4"
    ],
@@ -758,12 +866,14 @@
    "estilo": "Recente",
    "texto": "Deck recente. Descubra jogando.",
    "cor": "#5aa848",
-   "retrato": "pumpking.png"
+   "retrato": "bonz.png",
+   "deck": "Rei Abóbora",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "rank8",
    "deckBot": "Rank8",
-   "nome": "Classe 8",
+   "nome": "Ishizu Ishtar",
    "categorias": [
     "4"
    ],
@@ -771,12 +881,14 @@
    "estilo": "Xyz",
    "texto": "Xyz de Classe 8 com ataque muito alto.",
    "cor": "#e08a1e",
-   "retrato": "rank8.png"
+   "retrato": "ishizu_ishtar.png",
+   "deck": "Classe 8",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "chaosritual",
    "deckBot": "ChaosRitual",
-   "nome": "Ritual da Luz e das Trevas",
+   "nome": "Maximillion Pegasus",
    "categorias": [
     "5"
    ],
@@ -784,12 +896,14 @@
    "estilo": "Ritual",
    "texto": "Rituais de LUZ e TREVAS com respostas no seu turno.",
    "cor": "#f0e0ff",
-   "retrato": "chaosritual.png"
+   "retrato": "maximillion_pegasus.png",
+   "deck": "Ritual da Luz e das Trevas",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "elfnote",
    "deckBot": "Elfnote",
-   "nome": "Elfnote",
+   "nome": "Zuzu Boyle",
    "categorias": [
     "5"
    ],
@@ -797,12 +911,14 @@
    "estilo": "Recente",
    "texto": "Um dos mais difíceis. Deck recente.",
    "cor": "#f08a1a",
-   "retrato": "elfnote.png"
+   "retrato": "zuzu_boyle.png",
+   "deck": "Elfnote",
+   "serie": "Yu-Gi-Oh! ARC-V"
   },
   {
    "id": "radianttyphoon",
    "deckBot": "RadiantTyphoon",
-   "nome": "Tufão Radiante",
+   "nome": "Crow Hogan",
    "categorias": [
     "5"
    ],
@@ -810,12 +926,14 @@
    "estilo": "Magias",
    "texto": "Um dos mais difíceis. Magias Rápidas em sequência.",
    "cor": "#22b083",
-   "retrato": "radianttyphoon.png"
+   "retrato": "crow_hogan.png",
+   "deck": "Tufão Radiante",
+   "serie": "Yu-Gi-Oh! 5D's"
   },
   {
    "id": "thecrimsonking",
    "deckBot": "TheCrimsonKing",
-   "nome": "O Rei Carmesim",
+   "nome": "Kalin Signatário das Trevas",
    "categorias": [
     "5"
    ],
@@ -823,12 +941,14 @@
    "estilo": "Sincro",
    "texto": "Um dos mais difíceis. Sincros que destroem tudo.",
    "cor": "#d02f4c",
-   "retrato": "thecrimsonking.png"
+   "retrato": "kalin_signatario_das_trevas.png",
+   "deck": "O Rei Carmesim",
+   "serie": "Yu-Gi-Oh! 5D's"
   },
   {
    "id": "thunderdragon",
    "deckBot": "ThunderDragon",
-   "nome": "Dragão do Trovão",
+   "nome": "Mizar",
    "categorias": [
     "S"
    ],
@@ -836,12 +956,14 @@
    "estilo": "Fusão",
    "texto": "Impede que você adicione cartas do Deck à mão.",
    "cor": "#f08a1a",
-   "retrato": "thunderdragon.png"
+   "retrato": "mizar.png",
+   "deck": "Dragão do Trovão",
+   "serie": "Yu-Gi-Oh! ZEXAL"
   },
   {
    "id": "yosenju",
    "deckBot": "Yosenju",
-   "nome": "Yosenju",
+   "nome": "Sylvio Sawatari",
    "categorias": [
     "A"
    ],
@@ -849,12 +971,14 @@
    "estilo": "Devolver",
    "texto": "Ataca, volta para a mão e devolve as suas cartas.",
    "cor": "#d02f4c",
-   "retrato": "yosenju.png"
+   "retrato": "sylvio_sawatari.png",
+   "deck": "Yosenju",
+   "serie": "Yu-Gi-Oh! ARC-V"
   },
   {
    "id": "qliphort",
    "deckBot": "Qliphort",
-   "nome": "Qliphort",
+   "nome": "Declan Akaba",
    "categorias": [
     "A"
    ],
@@ -862,12 +986,14 @@
    "estilo": "Travas",
    "texto": "Limita suas invocações e ataca com Tributos.",
    "cor": "#e08a1e",
-   "retrato": "qliphort.png"
+   "retrato": "declan_akaba.png",
+   "deck": "Qliphort",
+   "serie": "Yu-Gi-Oh! ARC-V"
   },
   {
    "id": "familiarpossessed",
    "deckBot": "FamiliarPossessed",
-   "nome": "Espírito-Possuído",
+   "nome": "Luna",
    "categorias": [
     "A"
    ],
@@ -875,12 +1001,14 @@
    "estilo": "Travas",
    "texto": "Poucos monstros e muitos efeitos que travam o duelo.",
    "cor": "#22b083",
-   "retrato": "familiarpossessed.png"
+   "retrato": "luna.png",
+   "deck": "Espírito-Possuído",
+   "serie": "Yu-Gi-Oh! 5D's"
   },
   {
    "id": "phantasm",
    "deckBot": "Phantasm",
-   "nome": "Phantasm",
+   "nome": "Rex Raptor",
    "categorias": [
     "A"
    ],
@@ -888,12 +1016,14 @@
    "estilo": "Armadilhas",
    "texto": "Quase só Armadilhas. Ataque com cuidado.",
    "cor": "#7a5cf0",
-   "retrato": "phantasm.png"
+   "retrato": "rex_raptor.png",
+   "deck": "Phantasm",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "chainburn",
    "deckBot": "ChainBurn",
-   "nome": "Chain Burn",
+   "nome": "Z-one",
    "categorias": [
     "A"
    ],
@@ -901,12 +1031,14 @@
    "estilo": "Dano direto",
    "texto": "Encadeia Armadilhas até zerar seus pontos de vida.",
    "cor": "#ee5520",
-   "retrato": "chainburn.png"
+   "retrato": "z_one.png",
+   "deck": "Chain Burn",
+   "serie": "Yu-Gi-Oh! 5D's"
   },
   {
    "id": "grenmajuthunderboarder",
    "deckBot": "GrenMajuThunderBoarder",
-   "nome": "Gren Maju",
+   "nome": "Yami Bakura",
    "categorias": [
     "A"
    ],
@@ -914,12 +1046,14 @@
    "estilo": "Banimento",
    "texto": "Bane o próprio Deck para um monstro de ataque enorme.",
    "cor": "#ee5520",
-   "retrato": "grenmajuthunderboarder.png"
+   "retrato": "yami_bakura.png",
+   "deck": "Gren Maju",
+   "serie": "Yu-Gi-Oh! Duel Monsters"
   },
   {
    "id": "busterblader",
    "deckBot": "BusterBlader",
-   "nome": "Buster Blader",
+   "nome": "Yuga Ohdo",
    "categorias": [
     "R"
    ],
@@ -927,12 +1061,14 @@
    "estilo": "Tributo",
    "texto": "Espadas e dragões com Tributos fortes.",
    "cor": "#e08a1e",
-   "retrato": "busterblader.png"
+   "retrato": "yuga_ohdo.png",
+   "deck": "Buster Blader",
+   "serie": "Yu-Gi-Oh! SEVENS"
   },
   {
    "id": "dinocarriagedynarmix",
    "deckBot": "DinocarriageDynarmix",
-   "nome": "Dinocarriage Dynarmix",
+   "nome": "Gavin Sogetsu",
    "categorias": [
     "R"
    ],
@@ -940,12 +1076,14 @@
    "estilo": "Tributo",
    "texto": "Dinossauros que crescem com Tributos.",
    "cor": "#d06a34",
-   "retrato": "dinocarriagedynarmix.png"
+   "retrato": "gavin_sogetsu.png",
+   "deck": "Dinocarriage Dynarmix",
+   "serie": "Yu-Gi-Oh! SEVENS"
   },
   {
    "id": "saikyobattleflag",
    "deckBot": "SaikyoBattleFlag",
-   "nome": "Saikyo Battle Flag",
+   "nome": "Lucidien Kallister",
    "categorias": [
     "R"
    ],
@@ -953,12 +1091,14 @@
    "estilo": "Agressivo",
    "texto": "Máquinas que pressionam em batalha.",
    "cor": "#d02f4c",
-   "retrato": "saikyobattleflag.png"
+   "retrato": "lucidien_kallister.png",
+   "deck": "Saikyo Battle Flag",
+   "serie": "Yu-Gi-Oh! SEVENS"
   },
   {
    "id": "excutie",
    "deckBot": "Excutie",
-   "nome": "Excutie",
+   "nome": "Romin Kassidy",
    "categorias": [
     "R"
    ],
@@ -966,12 +1106,14 @@
    "estilo": "Ritmo",
    "texto": "Monstros de nível 6 com mudanças de ritmo.",
    "cor": "#dc5cac",
-   "retrato": "excutie.png"
+   "retrato": "romin_kassidy.png",
+   "deck": "Excutie",
+   "serie": "Yu-Gi-Oh! SEVENS"
   },
   {
    "id": "obsidianmagical",
    "deckBot": "ObsidianMagical",
-   "nome": "Obsidian Magical",
+   "nome": "Nail Saionji",
    "categorias": [
     "R"
    ],
@@ -979,12 +1121,14 @@
    "estilo": "Magias",
    "texto": "Magos sombrios que reciclam Magias.",
    "cor": "#8a50e0",
-   "retrato": "obsidianmagical.png"
+   "retrato": "nail_saionji.png",
+   "deck": "Obsidian Magical",
+   "serie": "Yu-Gi-Oh! SEVENS"
   },
   {
    "id": "thelegend",
    "deckBot": "TheLegend",
-   "nome": "The Legend",
+   "nome": "Roa Kassidy",
    "categorias": [
     "R"
    ],
@@ -992,12 +1136,14 @@
    "estilo": "Variado",
    "texto": "Uma pilha de monstros famosos e Magias fortes.",
    "cor": "#e08a1e",
-   "retrato": "thelegend.png"
+   "retrato": "roa_kassidy.png",
+   "deck": "The Legend",
+   "serie": "Yu-Gi-Oh! SEVENS"
   },
   {
    "id": "mituzi",
    "deckBot": "Mituzi",
-   "nome": "Mituzi",
+   "nome": "Yuamu Ohdo",
    "categorias": [
     "R"
    ],
@@ -1005,7 +1151,9 @@
    "estilo": "Controle",
    "texto": "Controle estável, bom para aprender o formato Rush.",
    "cor": "#5aa848",
-   "retrato": "mituzi.png"
+   "retrato": "yuamu_ohdo.png",
+   "deck": "Mituzi",
+   "serie": "Yu-Gi-Oh! GO RUSH!!"
   }
  ]
 }

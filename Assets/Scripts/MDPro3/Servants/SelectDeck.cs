@@ -219,25 +219,9 @@ namespace MDPro3
                 if (!Directory.Exists(Program.deckPath))
                     Directory.CreateDirectory(Program.deckPath);
                 var files = Directory.GetFiles(Program.deckPath, "*.ydk");
-                List<string> fileList = files.ToList();
-                foreach (var file in files)
-                {
-                    var fileName = Path.GetFileName(file);
-                    fileName = fileName.Substring(0, fileName.Length - 4);
-                    if (fileName == Config.Get("DeckInUse", ""))
-                    {
-                        fileList.Remove(file);
-                        fileList.Insert(0, file);
-                        break;
-                    }
-                }
-                List<string> list = new List<string>();
-                foreach (var deck in fileList)
-                {
-                    var name = Path.GetFileName(deck);
-                    name = name.Substring(0, name.Length - 4);
-                    decks.Add(name, new Deck(deck));
-                }
+                var lidos = files.Select(file => (nome: Path.GetFileNameWithoutExtension(file), deck: new Deck(file))).ToList();
+                foreach (var (nome, deck) in OmniDeck.Decks.OrdemDosDecks.Ordenar(lidos, d => d.nome, d => OmniDeck.Economia.Colecao.Pendencia(d.deck) == null))
+                    decks.Add(nome, deck);
             }
             Print(inputField.text);
         }
@@ -349,7 +333,7 @@ namespace MDPro3
 
         private static readonly ExtensionFilter[] ydk = { new ExtensionFilter("YDK", "ydk") };
         private SelectionButton botaoImportar, botaoExportar, botaoExcluir;
-        private bool exportando;
+        private bool exportando, duplicando;
 
         // O tamanho de sempre foi feito para dois botoes. Com quatro, o ultimo saia da tela.
         private static void Estreitar(GameObject botao)
@@ -381,14 +365,17 @@ namespace MDPro3
             if (buttonLayoutSwitching) return;
             var arquivo = InterString.Get("Arquivo .ydk");
             var lista = InterString.Get("Lista de nomes ou código");
-            UIManager.ShowPopupSelection(new List<string> { InterString.Get("Importar deck"), string.Empty, arquivo, lista }, () =>
+            var copia = InterString.Get("Duplicar um deck meu");
+            UIManager.ShowPopupSelection(new List<string> { InterString.Get("Importar deck"), string.Empty, arquivo, lista, copia }, () =>
             {
                 var escolha = EventSystem.current.currentSelectedGameObject.GetComponent<SelectionButton>().GetButtonText();
                 // Espera a janela sair antes de trocar de tela.
                 DOTween.To(v => { }, 0, 0, transitionTime + 0.1f).OnComplete(() =>
                 {
                     var editor = Program.instance.editorOmni;
-                    if (escolha == lista)
+                    if (escolha == copia)
+                        OnDuplicar();
+                    else if (escolha == lista)
                         editor.AbrirNovo(editor.PedirLista);
                     else
                         StandaloneFileBrowser.OpenFilePanelAsync(InterString.Get("Importar .ydk"), string.Empty, ydk, true, caminhos =>
@@ -437,7 +424,25 @@ namespace MDPro3
         {
             if (buttonLayoutSwitching) return;
             exportando = true;
+            duplicando = false;
             SwitchButtonLayouts(false);
+        }
+
+        public void OnDuplicar()
+        {
+            if (buttonLayoutSwitching) return;
+            exportando = false;
+            duplicando = true;
+            SwitchButtonLayouts(false);
+        }
+
+        private void Duplicar(List<string> nomes)
+        {
+            var feitos = OmniDeck.Decks.PastaDeDecks.Duplicar(nomes);
+            MessageManager.Toast(feitos < nomes.Count ? InterString.Get("Não foi possível gravar nesse lugar.") : feitos == 1 ? InterString.Get("Deck duplicado.") : InterString.Get("[?] decks duplicados.", feitos.ToString()));
+            RefreshList();
+            if (showing)
+                ExitDeleteDeck(true);
         }
 
         private void Exportar(List<string> nomes)
@@ -503,7 +508,7 @@ namespace MDPro3
         public void OnDelete()
         {
             if(buttonLayoutSwitching) return;
-            exportando = false;
+            exportando = duplicando = false;
             SwitchButtonLayouts(false);
         }
         public void OnDeleteCancel()
@@ -525,6 +530,11 @@ namespace MDPro3
             if (nomes.Count == 0)
             {
                 MessageManager.Toast(InterString.Get("Escolha um deck."));
+                return;
+            }
+            if (duplicando)
+            {
+                Duplicar(nomes);
                 return;
             }
             if (exportando)
@@ -640,7 +650,7 @@ namespace MDPro3
         {
             foreach (var botao in new[] { botaoImportar, botaoExportar, botaoExcluir })
                 botao.gameObject.SetActive(false);
-            Manager.GetElement<SelectionButton>("ButtonDeleteConfirm").SetButtonText(InterString.Get(exportando ? "Exportar" : "Excluir"));
+            Manager.GetElement<SelectionButton>("ButtonDeleteConfirm").SetButtonText(InterString.Get(duplicando ? "Duplicar" : exportando ? "Exportar" : "Excluir"));
             Manager.GetElement("ButtonDelete").SetActive(false);
             Manager.GetElement("ButtonDeleteCancel").SetActive(true);
             Manager.GetElement("ButtonOnline").SetActive(false);

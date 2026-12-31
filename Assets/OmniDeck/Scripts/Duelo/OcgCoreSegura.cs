@@ -309,7 +309,7 @@ namespace MDPro3
 
         void Vigiar()
         {
-            if (packages.Count == 0 || messagePass || speaking || waitForNoWaitingVoice || currentPopup != null || Anuncios != null && Anuncios.Perguntando || avisoDeFalha != null || PausedBySettings)
+            if (packages.Count == 0 || !campoPronto || messagePass || speaking || waitForNoWaitingVoice || currentPopup != null || Anuncios != null && Anuncios.Perguntando || avisoDeFalha != null || PausedBySettings)
             {
                 filaParada = 0f;
                 return;

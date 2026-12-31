@@ -117,7 +117,7 @@ namespace MDPro3
             if (Program.exitOnReturn)
                 return;
 
-            Program.instance.ShiftToServant(Program.instance.online);
+            Program.instance.ShiftToServant(Program.instance.salas);
         }
         public void OnPuzzle()
         {

@@ -25,7 +25,6 @@ namespace OmniDeck.EditorTools
             public int? Segundos { get; set; }
             public bool Livre => true;
             public bool Teclas => false;
-            public bool Botoes => true;
             // As cartas do exemplo sao retangulos em 1920x1080.
             public bool Lugar(object carta, out Rect lugar)
             {
@@ -71,7 +70,6 @@ namespace OmniDeck.EditorTools
                     var tela = raiz.GetComponent<AnunciosTela>();
                     var exemplo = new Exemplo { pacote = pacote };
                     tela.Montar(exemplo);
-                    tela.Modo("All");
                     preparar(tela, exemplo);
                 });
                 File.WriteAllBytes(Path.Combine(saida, nome + ".png"), foto.EncodeToPNG());

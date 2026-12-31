@@ -18,6 +18,8 @@ namespace MDPro3
         public static TcpClient tcpClient;
         private static NetworkStream networkStream;
         public static bool canJoin = true;
+        /// <summary>Ha uma sala aberta, por qualquer dos dois caminhos.</summary>
+        public static bool Conectado => OmniDeck.Online.Nuvem.NaSala || tcpClient != null && tcpClient.Connected;
         public static bool onDisConnected;
         private static readonly List<byte[]> datas = new List<byte[]>();
         private static readonly object locker = new object();
@@ -43,6 +45,7 @@ namespace MDPro3
                 return false;
 
             linkThread?.Abort();
+            OmniDeck.Online.Nuvem.Deixar();
 
             canJoin = false;
             linkThread = new Thread(() => 
@@ -191,6 +194,7 @@ namespace MDPro3
 
         public static void PerFrameFunction()
         {
+            OmniDeck.Online.Nuvem.PorQuadro();
             if (retidas.Count > 0 && !Program.instance.contraIA.EmConfronto)
                 lock (datas)
                 {
@@ -311,9 +315,9 @@ namespace MDPro3
                 else if (Program.instance.editDeck.showing)
                 {
                     MessageManager.Cast(InterString.Get("对方已离开游戏，您现在可以离开。"));
-                    Program.instance.ShiftToServant(Program.instance.online);
+                    Program.instance.ShiftToServant(Room.TelaDeVolta);
                 }
-                else if (!Program.instance.online.showing && !Program.instance.solo.showing && !Program.instance.contraIA.showing)
+                else if (!Program.instance.online.showing && !Program.instance.salas.showing && !Program.instance.solo.showing && !Program.instance.contraIA.showing)
                 {
                     MessageManager.Cast(InterString.Get("连接被断开。"));
                     if (Program.instance.room.showing)
@@ -324,6 +328,11 @@ namespace MDPro3
 
         public static void Send(Package message)
         {
+            if (OmniDeck.Online.Nuvem.NaSala)
+            {
+                OmniDeck.Online.Nuvem.Mandar(message);
+                return;
+            }
             lock (locker)
             {
                 messageQueue.Enqueue(message);
@@ -470,6 +479,8 @@ namespace MDPro3
 
         public static void CtosMessage_TimeConfirm()
         {
+            if (OmniDeck.Online.Nuvem.NaSala)
+                return; // O servidor do OmniDeck conta o tempo sozinho
             var message = new Package();
             message.Function = (int)CtosMessage.TimeConfirm;
             Send(message);

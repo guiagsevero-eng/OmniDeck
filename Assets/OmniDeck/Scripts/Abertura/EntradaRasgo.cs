@@ -26,6 +26,10 @@ namespace OmniDeck.Decks
         public event Action Comecou;
         /// <summary>Clique ou toque, em pontos do palco de 1920 x 1080 com y para baixo.</summary>
         public event Action<Vector2> Clicou;
+        /// <summary>O botao ou o dedo desceu, nos mesmos pontos.</summary>
+        public event Action<Vector2> Apertou;
+        /// <summary>O ponteiro andou com o botao ou o dedo apertado, nos mesmos pontos.</summary>
+        public event Action<Vector2> Arrastou;
 
         public void Mirar(PacoteNaCena pacote)
         {
@@ -42,6 +46,8 @@ namespace OmniDeck.Decks
             Toque = e is UnityEngine.InputSystem.UI.ExtendedPointerEventData { pointerType: UnityEngine.InputSystem.UI.UIPointerType.Touch };
             if (Toque)
                 ultimo = null;
+            if (e.button == PointerEventData.InputButton.Left && RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, e.position, e.pressEventCamera, out var local))
+                Apertou?.Invoke(new Vector2(960f + local.x, 540f - local.y));
         }
 
         public void OnPointerClick(PointerEventData e)
@@ -52,6 +58,9 @@ namespace OmniDeck.Decks
 
         public void OnPointerMove(PointerEventData e)
         {
+            if ((Toque || UnityEngine.InputSystem.Mouse.current?.leftButton.isPressed == true)
+                && RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform, e.position, e.enterEventCamera, out var ponto))
+                Arrastou?.Invoke(new Vector2(960f + ponto.x, 540f - ponto.y));
             if (Alvo != null && RectTransformUtility.ScreenPointToLocalPointInRectangle(Alvo.Area, e.position, e.enterEventCamera, out var local))
                 Passar(new Vector2(local.x + Alvo.Area.rect.width / 2f, Alvo.Area.rect.height / 2f - local.y));
         }

@@ -495,8 +495,7 @@ namespace MDPro3.UI
         {
             if (normalMat == null)
                 normalMat = TextureManager.GetCardMaterial(-1);
-            normalMat.SetTexture("_LoadingTex", TextureManager.container
-                .GetCardUnloadTexture(CardsManager.Get(Card.Id)));
+            normalMat.SetTexture("_LoadingTex", TextureManager.Verso);
             normalMat.SetFloat("_LoadingBlend", 1f);
 
             if (tempMaterial != null)

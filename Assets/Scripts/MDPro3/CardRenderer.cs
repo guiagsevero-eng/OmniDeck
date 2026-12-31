@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.UI;
 using MDPro3.Utility;
+using OmniDeck.Cartas;
 
 namespace MDPro3
 {
@@ -132,13 +133,15 @@ namespace MDPro3
             }
             else
             {
-                cardName.fontSize = 63f;
+                cardName.fontSize = 68f; // maiúsculas de 40 pontos, como nas cartas oficiais
                 cardNameRD.fontSize = 63f;
                 spellType.fontSize = 43f;
                 cardTypeRD.fontSizeMax = 30f;
                 SetFont("RenderFontEnglish");
             }
 
+            cardName.characterSpacing = Language.CardUseLatin() ? 2f : 0f;
+            cardName.rectTransform.anchoredPosition = new Vector2(cardName.rectTransform.anchoredPosition.x, Language.CardUseLatin() ? 431.5f : 430f);
             if (Language.CardUseLatin())
             {
                 cardName.fontStyle = FontStyles.SmallCaps;
@@ -221,6 +224,7 @@ namespace MDPro3
 
         private void RenderOcgName(int code)
         {
+            PorEstendida(null);
             ocg.SetActive(true);
             rd.SetActive(false);
 
@@ -283,12 +287,137 @@ namespace MDPro3
             Program.instance.camera_.cameraRenderTexture.Render();
         }
 
-        public bool RenderCard(int code, Texture2D art)
+        /// <summary>Desenha em outra textura, de mesma proporcao e maior, para a impressao. Tudo volta ao normal no fim.</summary>
+        public bool DesenharEm(RenderTexture alvo, System.Func<bool> desenhar)
+        {
+            var camera = Program.instance.camera_.cameraRenderTexture;
+            var tela = cardDescription.canvas.rootCanvas;
+            var (antes, escala) = (camera.targetTexture, tela.scaleFactor);
+            camera.targetTexture = alvo;
+            tela.scaleFactor = escala * alvo.width / renderTexture.width;
+            try
+            {
+                return desenhar();
+            }
+            finally
+            {
+                camera.targetTexture = antes;
+                tela.scaleFactor = escala;
+            }
+        }
+
+        TextoDeCarta tipoOficial, textoOficial, penduloOficial;
+        Font letraDoTipo, letraItalica;
+
+        /// <summary>Linha do tipo e texto como nas cartas ocidentais. Nas outras línguas seguem os textos de antes.</summary>
+        void EscreverComoOficial(Card data)
+        {
+            var latim = Language.CardUseLatin();
+            if (tipoOficial == null)
+            {
+                if (!latim)
+                    return;
+                letraDoTipo = Resources.Load<Font>("Carta/VollkornSC-Bold");
+                letraItalica = Resources.Load<Font>("Carta/PTSerif-Italic");
+                tipoOficial = Criar("TipoOficial", cardDescription, new Vector2(590f, 30f));
+                (tipoOficial.font, tipoOficial.Corpo, tipoOficial.EntreLetras, tipoOficial.Estreita) = (letraDoTipo, 28f, 0.018f, 0.7f);
+                tipoOficial.Reforca = false;
+                textoOficial = Criar("TextoOficial", cardDescription, new Vector2(590f, 131f));
+                penduloOficial = Criar("PenduloOficial", cardDescriptionPendulum, cardDescriptionPendulum.rectTransform.sizeDelta);
+                penduloOficial.Corpo = 21f;
+            }
+            foreach (var parte in new[] { tipoOficial, textoOficial, penduloOficial })
+            {
+                parte.gameObject.SetActive(latim);
+                parte.text = string.Empty;
+            }
+            if (!latim)
+                return;
+
+            var monstro = data.HasType(CardType.Monster);
+            var corpo = data.Desc ?? string.Empty;
+            if (data.HasType(CardType.Pendulum))
+            {
+                var partes = CardDescription.GetCardDescriptionSplit(corpo, true);
+                penduloOficial.font = cardDescriptionPendulum.font;
+                penduloOficial.text = TextoDeCarta.Corrido(partes[0], null);
+                corpo = partes[1];
+            }
+            if (monstro)
+                tipoOficial.text = StringHelper.GetType(data, true).Replace(Program.slash, smallSlash);
+            var italico = monstro && data.HasType(CardType.Normal) && !data.HasType(CardType.Token);
+            textoOficial.font = italico ? letraItalica : cardDescription.font;
+            (textoOficial.Corpo, textoOficial.Entrelinha) = italico ? (22.5f, 0.956f) : (23.6f, 0.924f);
+            var alto = cardDescription.rectTransform.anchoredPosition;
+            textoOficial.rectTransform.anchoredPosition = monstro ? alto + new Vector2(1f, -28f) : alto;
+            textoOficial.rectTransform.sizeDelta = new Vector2(590f, monstro ? 131f : 185f);
+            textoOficial.text = TextoDeCarta.Corrido(GetAuthorFromDescription(corpo)[0], data);
+            cardDescription.text = string.Empty;
+            cardDescriptionPendulum.text = string.Empty;
+
+            static TextoDeCarta Criar(string nome, Text modelo, Vector2 tamanho)
+            {
+                var texto = new GameObject(nome, typeof(RectTransform)).AddComponent<TextoDeCarta>();
+                texto.gameObject.layer = modelo.gameObject.layer;
+                var (r, m) = (texto.rectTransform, modelo.rectTransform);
+                r.SetParent(m.parent, false);
+                (r.anchorMin, r.anchorMax, r.pivot, r.anchoredPosition, r.sizeDelta) = (m.anchorMin, m.anchorMax, m.pivot, m.anchoredPosition, tamanho);
+                r.SetSiblingIndex(m.GetSiblingIndex() + 1);
+                (texto.color, texto.material, texto.raycastTarget) = (modelo.color, modelo.material, false);
+                return texto;
+            }
+        }
+
+        // Carta estendida: a imagem inteira, ja com moldura, caixa e filete, por cima da moldura e por baixo dos textos. Os textos sao os mesmos da carta comum, sem nada a mais.
+        RawImage inteira;
+
+        void PorEstendida(Texture2D imagem)
+        {
+            if (inteira == null)
+            {
+                if (imagem == null)
+                    return;
+                inteira = new GameObject("CartaInteira", typeof(RectTransform)).AddComponent<RawImage>();
+                inteira.gameObject.layer = cardFrame.gameObject.layer;
+                inteira.raycastTarget = false;
+                var (r, m) = (inteira.rectTransform, cardFrame.rectTransform);
+                r.SetParent(m.parent, false);
+                (r.anchorMin, r.anchorMax, r.pivot, r.sizeDelta, r.anchoredPosition) = (m.anchorMin, m.anchorMax, m.pivot, m.sizeDelta, m.anchoredPosition);
+                r.SetSiblingIndex(m.GetSiblingIndex() + 1);
+            }
+            inteira.texture = imagem;
+            inteira.gameObject.SetActive(imagem != null);
+        }
+
+        RawImage verso;
+
+        /// <summary>Desenha so o verso, com o material de um protetor, no mesmo tamanho das cartas.</summary>
+        public void RenderBack(Material material)
+        {
+            PorEstendida(null);
+            ocg.SetActive(true);
+            rd.SetActive(false);
+            if (verso == null)
+            {
+                verso = new GameObject("Verso", typeof(RectTransform)).AddComponent<RawImage>();
+                verso.gameObject.layer = cardFrame.gameObject.layer;
+                var (r, m) = ((RectTransform)verso.transform, (RectTransform)cardFrame.transform);
+                r.SetParent(m.parent, false);
+                (r.anchorMin, r.anchorMax, r.pivot, r.sizeDelta, r.anchoredPosition) = (m.anchorMin, m.anchorMax, m.pivot, m.sizeDelta, m.anchoredPosition);
+            }
+            verso.transform.SetAsLastSibling();
+            verso.material = material;
+            verso.gameObject.SetActive(true);
+            Program.instance.camera_.cameraRenderTexture.Render();
+            verso.gameObject.SetActive(false);
+        }
+
+        public bool RenderCard(int code, Texture2D art, Texture2D inteira = null)
         {
             if(NeedRushDuelStyle(code))
                 return RenderRushDuelCard(code, art);
             else
-                return RenderOcgCard(code, art);
+                return RenderOcgCard(code, art, inteira);
         }
 
         private bool RenderRushDuelCard(int code, Texture2D art)
@@ -483,7 +612,7 @@ namespace MDPro3
             return true;
         }
 
-        private bool RenderOcgCard(int code, Texture2D art)
+        private bool RenderOcgCard(int code, Texture2D art, Texture2D inteira)
         {
             ocg.SetActive(true);
             rd.SetActive(false);
@@ -627,6 +756,7 @@ namespace MDPro3
                     cardFrame.sprite = TextureManager.container.cardFrameEffectOF;
             }
 
+            EscreverComoOficial(data);
             data = AdjustLevelForRender(data);
 
             if (data.HasType(CardType.Link))
@@ -712,6 +842,7 @@ namespace MDPro3
                 }
             }
 
+            PorEstendida(inteira);
             Program.instance.camera_.cameraRenderTexture.Render();
 
             return true;

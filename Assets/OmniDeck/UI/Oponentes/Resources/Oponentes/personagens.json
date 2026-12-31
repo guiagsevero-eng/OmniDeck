@@ -1,0 +1,441 @@
+[
+ {
+  "id": "mokuba_kaiba",
+  "nome": "Mokuba Kaiba",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0017"
+ },
+ {
+  "id": "mai_valentine",
+  "nome": "Mai Valentine",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0004"
+ },
+ {
+  "id": "marik_ishtar",
+  "nome": "Marik Ishtar",
+  "serie": "Yu-Gi-Oh! Duel Monsters"
+ },
+ {
+  "id": "mako_tsunami",
+  "nome": "Mako Tsunami",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0009"
+ },
+ {
+  "id": "chazz_princeton",
+  "nome": "Chazz Princeton",
+  "serie": "Yu-Gi-Oh! GX",
+  "voz": "0105"
+ },
+ {
+  "id": "the_gore",
+  "nome": "The Gore",
+  "serie": "Yu-Gi-Oh! VRAINS",
+  "voz": "0603"
+ },
+ {
+  "id": "weevil_underwood",
+  "nome": "Weevil Underwood",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0007"
+ },
+ {
+  "id": "yusei_fudo",
+  "nome": "Yusei Fudo",
+  "serie": "Yu-Gi-Oh! 5D's",
+  "voz": "0201"
+ },
+ {
+  "id": "akiza_izinski",
+  "nome": "Akiza Izinski",
+  "serie": "Yu-Gi-Oh! 5D's",
+  "voz": "0204"
+ },
+ {
+  "id": "zane_truesdale",
+  "nome": "Zane Truesdale",
+  "serie": "Yu-Gi-Oh! GX",
+  "voz": "0102"
+ },
+ {
+  "id": "yuma_tsukumo",
+  "nome": "Yuma Tsukumo",
+  "serie": "Yu-Gi-Oh! ZEXAL",
+  "voz": "0401"
+ },
+ {
+  "id": "jesse_anderson",
+  "nome": "Jesse Anderson",
+  "serie": "Yu-Gi-Oh! GX",
+  "voz": "0104"
+ },
+ {
+  "id": "yuto",
+  "nome": "Yuto",
+  "serie": "Yu-Gi-Oh! ARC-V",
+  "voz": "0506"
+ },
+ {
+  "id": "yugo",
+  "nome": "Yugo",
+  "serie": "Yu-Gi-Oh! ARC-V",
+  "voz": "0510"
+ },
+ {
+  "id": "yugi_muto",
+  "nome": "Yugi Muto",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0006"
+ },
+ {
+  "id": "jaden_yuki",
+  "nome": "Jaden Yuki",
+  "serie": "Yu-Gi-Oh! GX",
+  "voz": "0101"
+ },
+ {
+  "id": "sartorius_kumar",
+  "nome": "Sartorius Kumar",
+  "serie": "Yu-Gi-Oh! GX",
+  "voz": "0114"
+ },
+ {
+  "id": "reginald_kastle",
+  "nome": "Reginald Kastle",
+  "serie": "Yu-Gi-Oh! ZEXAL",
+  "voz": "0404"
+ },
+ {
+  "id": "kite_tenjo",
+  "nome": "Kite Tenjo",
+  "serie": "Yu-Gi-Oh! ZEXAL",
+  "voz": "0407"
+ },
+ {
+  "id": "sherry_leblanc",
+  "nome": "Sherry LeBlanc",
+  "serie": "Yu-Gi-Oh! 5D's",
+  "voz": "0240"
+ },
+ {
+  "id": "kalin_kessler",
+  "nome": "Kalin Kessler",
+  "serie": "Yu-Gi-Oh! 5D's",
+  "voz": "0213"
+ },
+ {
+  "id": "soulburner",
+  "nome": "Soulburner",
+  "serie": "Yu-Gi-Oh! VRAINS",
+  "voz": "0602"
+ },
+ {
+  "id": "tyranno_hassleberry",
+  "nome": "Tyranno Hassleberry",
+  "serie": "Yu-Gi-Oh! GX",
+  "voz": "0113"
+ },
+ {
+  "id": "yami_yugi",
+  "nome": "Yami Yugi",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0001"
+ },
+ {
+  "id": "noah_kaiba",
+  "nome": "Noah Kaiba",
+  "serie": "Yu-Gi-Oh! Duel Monsters"
+ },
+ {
+  "id": "dumon",
+  "nome": "Dumon",
+  "serie": "Yu-Gi-Oh! ZEXAL",
+  "voz": "0423"
+ },
+ {
+  "id": "bastion_misawa",
+  "nome": "Bastion Misawa",
+  "serie": "Yu-Gi-Oh! GX",
+  "voz": "0110"
+ },
+ {
+  "id": "alexis_rhodes",
+  "nome": "Alexis Rhodes",
+  "serie": "Yu-Gi-Oh! GX",
+  "voz": "0106"
+ },
+ {
+  "id": "alito",
+  "nome": "Alito",
+  "serie": "Yu-Gi-Oh! ZEXAL",
+  "voz": "0420"
+ },
+ {
+  "id": "blue_angel",
+  "nome": "Blue Angel",
+  "serie": "Yu-Gi-Oh! VRAINS",
+  "voz": "0604"
+ },
+ {
+  "id": "ghost_gal",
+  "nome": "Ghost Gal",
+  "serie": "Yu-Gi-Oh! VRAINS",
+  "voz": "0610"
+ },
+ {
+  "id": "paradox_brothers",
+  "nome": "Paradox Brothers",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0019"
+ },
+ {
+  "id": "yubel",
+  "nome": "Yubel",
+  "serie": "Yu-Gi-Oh! GX",
+  "voz": "0109"
+ },
+ {
+  "id": "varis",
+  "nome": "Varis",
+  "serie": "Yu-Gi-Oh! VRAINS",
+  "voz": "0605"
+ },
+ {
+  "id": "playmaker",
+  "nome": "Playmaker",
+  "serie": "Yu-Gi-Oh! VRAINS",
+  "voz": "0601"
+ },
+ {
+  "id": "vector",
+  "nome": "Vector",
+  "serie": "Yu-Gi-Oh! ZEXAL"
+ },
+ {
+  "id": "joey_wheeler",
+  "nome": "Joey Wheeler",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0003"
+ },
+ {
+  "id": "aster_phoenix",
+  "nome": "Aster Phoenix",
+  "serie": "Yu-Gi-Oh! GX",
+  "voz": "0103"
+ },
+ {
+  "id": "tea_gardner",
+  "nome": "Téa Gardner",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0005"
+ },
+ {
+  "id": "rio_kastle",
+  "nome": "Rio Kastle",
+  "serie": "Yu-Gi-Oh! ZEXAL",
+  "voz": "0412"
+ },
+ {
+  "id": "antinomy",
+  "nome": "Antinomy",
+  "serie": "Yu-Gi-Oh! 5D's",
+  "voz": "0209"
+ },
+ {
+  "id": "rex_goodwin",
+  "nome": "Rex Goodwin",
+  "serie": "Yu-Gi-Oh! 5D's",
+  "voz": "0211"
+ },
+ {
+  "id": "yuri",
+  "nome": "Yuri",
+  "serie": "Yu-Gi-Oh! ARC-V"
+ },
+ {
+  "id": "quinton",
+  "nome": "Quinton",
+  "serie": "Yu-Gi-Oh! ZEXAL",
+  "voz": "0411"
+ },
+ {
+  "id": "yuya_sakaki",
+  "nome": "Yuya Sakaki",
+  "serie": "Yu-Gi-Oh! ARC-V",
+  "voz": "0501"
+ },
+ {
+  "id": "gong_strong",
+  "nome": "Gong Strong",
+  "serie": "Yu-Gi-Oh! ARC-V",
+  "voz": "0503"
+ },
+ {
+  "id": "odion",
+  "nome": "Odion",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0014"
+ },
+ {
+  "id": "seto_kaiba",
+  "nome": "Seto Kaiba",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0002"
+ },
+ {
+  "id": "supreme_king",
+  "nome": "Supreme King",
+  "serie": "Yu-Gi-Oh! GX",
+  "voz": "0155"
+ },
+ {
+  "id": "blair_flannigan",
+  "nome": "Blair Flannigan",
+  "serie": "Yu-Gi-Oh! GX",
+  "voz": "0140"
+ },
+ {
+  "id": "celina",
+  "nome": "Celina",
+  "serie": "Yu-Gi-Oh! ARC-V",
+  "voz": "0512"
+ },
+ {
+  "id": "jack_atlas",
+  "nome": "Jack Atlas",
+  "serie": "Yu-Gi-Oh! 5D's",
+  "voz": "0202"
+ },
+ {
+  "id": "yami_marik",
+  "nome": "Yami Marik",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0010"
+ },
+ {
+  "id": "bandit_keith",
+  "nome": "Bandit Keith",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0012"
+ },
+ {
+  "id": "bonz",
+  "nome": "Bonz",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0023"
+ },
+ {
+  "id": "ishizu_ishtar",
+  "nome": "Ishizu Ishtar",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0013"
+ },
+ {
+  "id": "maximillion_pegasus",
+  "nome": "Maximillion Pegasus",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0015"
+ },
+ {
+  "id": "zuzu_boyle",
+  "nome": "Zuzu Boyle",
+  "serie": "Yu-Gi-Oh! ARC-V",
+  "voz": "0502"
+ },
+ {
+  "id": "crow_hogan",
+  "nome": "Crow Hogan",
+  "serie": "Yu-Gi-Oh! 5D's",
+  "voz": "0203"
+ },
+ {
+  "id": "mizar",
+  "nome": "Mizar",
+  "serie": "Yu-Gi-Oh! ZEXAL",
+  "voz": "0424"
+ },
+ {
+  "id": "sylvio_sawatari",
+  "nome": "Sylvio Sawatari",
+  "serie": "Yu-Gi-Oh! ARC-V",
+  "voz": "0504"
+ },
+ {
+  "id": "declan_akaba",
+  "nome": "Declan Akaba",
+  "serie": "Yu-Gi-Oh! ARC-V",
+  "voz": "0505"
+ },
+ {
+  "id": "luna",
+  "nome": "Luna",
+  "serie": "Yu-Gi-Oh! 5D's",
+  "voz": "0206"
+ },
+ {
+  "id": "rex_raptor",
+  "nome": "Rex Raptor",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0008"
+ },
+ {
+  "id": "z_one",
+  "nome": "Z-one",
+  "serie": "Yu-Gi-Oh! 5D's",
+  "voz": "0218"
+ },
+ {
+  "id": "yami_bakura",
+  "nome": "Yami Bakura",
+  "serie": "Yu-Gi-Oh! Duel Monsters",
+  "voz": "0011"
+ },
+ {
+  "id": "kalin_signatario_das_trevas",
+  "nome": "Kalin Signatário das Trevas",
+  "serie": "Yu-Gi-Oh! 5D's",
+  "voz": "0208"
+ },
+ {
+  "id": "yuga_ohdo",
+  "nome": "Yuga Ohdo",
+  "serie": "Yu-Gi-Oh! SEVENS",
+  "voz": "0701"
+ },
+ {
+  "id": "gavin_sogetsu",
+  "nome": "Gavin Sogetsu",
+  "serie": "Yu-Gi-Oh! SEVENS",
+  "voz": "0703"
+ },
+ {
+  "id": "lucidien_kallister",
+  "nome": "Lucidien Kallister",
+  "serie": "Yu-Gi-Oh! SEVENS",
+  "voz": "0702"
+ },
+ {
+  "id": "romin_kassidy",
+  "nome": "Romin Kassidy",
+  "serie": "Yu-Gi-Oh! SEVENS",
+  "voz": "0704"
+ },
+ {
+  "id": "nail_saionji",
+  "nome": "Nail Saionji",
+  "serie": "Yu-Gi-Oh! SEVENS",
+  "voz": "0708"
+ },
+ {
+  "id": "roa_kassidy",
+  "nome": "Roa Kassidy",
+  "serie": "Yu-Gi-Oh! SEVENS",
+  "voz": "0706"
+ },
+ {
+  "id": "yuamu_ohdo",
+  "nome": "Yuamu Ohdo",
+  "serie": "Yu-Gi-Oh! GO RUSH!!"
+ }
+]

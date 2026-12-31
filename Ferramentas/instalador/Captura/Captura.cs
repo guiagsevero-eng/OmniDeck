@@ -38,12 +38,6 @@ namespace OmniDeck.Entrega
                     await Task.Delay(2500);
                     Foto("1_convite");
                     string Campo() => Peca<TextBox>("campo").Text;
-                    foreach (var b in ((Panel)j.FindName("discos")).Children)
-                        if (b != Peca<Button>("escolher"))
-                        {
-                            ((Button)b).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
-                            Console.WriteLine(((Button)b).Content + " -> " + Campo());
-                        }
                     // Pasta de outra coisa: propoe um nome livre e espera confirmar.
                     var ocupada = Path.Combine(a[2], "ocupada", "OmniDeck");
                     Directory.CreateDirectory(ocupada);

@@ -176,10 +176,12 @@ namespace OmniDeck.Decks
         /// <summary>Codigo que os outros programas conhecem. O jogo troca pela lista de artes proprias.</summary>
         public static Func<int, int> Oficial = id => id;
 
-        public static string Ydk(DeckAtual deck)
+        public static string Ydk(DeckAtual deck) => Ydk(deck.Principal, deck.Adicional, deck.Side);
+
+        public static string Ydk(IEnumerable<int> principal, IEnumerable<int> adicional, IEnumerable<int> side)
         {
             var texto = new StringBuilder("#created by OmniDeck\r\n");
-            foreach (var (secao, cartas) in new[] { ("#main", deck.Principal), ("#extra", deck.Adicional), ("!side", deck.Side) })
+            foreach (var (secao, cartas) in new[] { ("#main", principal), ("#extra", adicional), ("!side", side) })
             {
                 texto.Append(secao).Append("\r\n");
                 foreach (var id in cartas)
@@ -230,12 +232,13 @@ namespace OmniDeck.Decks
         }
 
         /// <summary>Grava em um arquivo ao lado e so entao troca: uma queda no meio deixa o anterior inteiro.</summary>
-        public static void Gravar(string caminho, string texto)
+        /// <param name="assinatura">Tres bytes de UTF-8 no comeco. Alguns leitores de .ydk de fora nao os esperam.</param>
+        public static void Gravar(string caminho, string texto, bool assinatura = true)
         {
             var parcial = caminho + ".parcial";
             using (var fluxo = new FileStream(parcial, FileMode.Create, FileAccess.Write))
             {
-                var bytes = new UTF8Encoding(true).GetPreamble().Concat(Encoding.UTF8.GetBytes(texto)).ToArray();
+                var bytes = new UTF8Encoding(assinatura).GetPreamble().Concat(Encoding.UTF8.GetBytes(texto)).ToArray();
                 fluxo.Write(bytes, 0, bytes.Length);
                 fluxo.Flush(true);
             }

@@ -114,7 +114,7 @@ namespace OmniDeck.Economia
 
         static void Pagar(Missao missao)
         {
-            Conta.Atual.moedas += missao.moedas;
+            Conta.Creditar(missao.moedas, missao.Texto);
             Conta.Atual.passePontos += missao.pontos;
         }
 

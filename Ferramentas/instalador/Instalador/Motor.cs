@@ -62,6 +62,9 @@ namespace OmniDeck.Entrega
                     try { File.Delete(velho); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { }
         }
 
+        /// <summary>Tudo ja baixou e so falta colocar no lugar, com o jogo fechado.</summary>
+        public bool FaltaTrocar => File.Exists(MarcaDeTroca);
+
         public Aviso Consultar(int espera) => Aviso.Conferir(Encoding.UTF8.GetString(fonte.Tudo(Aviso.Nome, espera)), chave);
 
         /// <summary>Quanto a versao pesa para quem instala do zero.</summary>
@@ -80,14 +83,15 @@ namespace OmniDeck.Entrega
             return bytes;
         }
 
-        public static bool JogoAberto(string pasta)
+        /// <param name="menos">Um processo do jogo que nao conta.</param>
+        public static bool JogoAberto(string pasta, int menos = 0)
         {
             var alvo = Path.Combine(Path.GetFullPath(pasta), Jogo);
             foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Jogo)))
                 using (p)
                     try
                     {
-                        if (string.Equals(p.MainModule.FileName, alvo, StringComparison.OrdinalIgnoreCase))
+                        if (p.Id != menos && string.Equals(p.MainModule.FileName, alvo, StringComparison.OrdinalIgnoreCase))
                             return true;
                     }
                     catch (Exception) { return true; } // sem acesso para conferir: melhor nao mexer
@@ -96,6 +100,13 @@ namespace OmniDeck.Entrega
 
         /// <param name="conferirTudo">Le cada arquivo do disco em vez de confiar na lista instalada.</param>
         public void Atualizar(Aviso aviso, bool conferirTudo, CancellationToken parar)
+        {
+            Trazer(aviso, conferirTudo, parar);
+            TerminarTroca();
+        }
+
+        /// <summary>Baixa e confere tudo ao lado do jogo, sem mudar nada do que esta em uso. Pode rodar com o jogo aberto.</summary>
+        public void Trazer(Aviso aviso, bool conferirTudo, CancellationToken parar)
         {
             Directory.CreateDirectory(propria);
             File.SetAttributes(propria.TrimEnd('\\'), FileAttributes.Directory | FileAttributes.Hidden);
@@ -121,7 +132,6 @@ namespace OmniDeck.Entrega
             Baixar(nova, atual, mudaram, retomar, parar);
             parar.ThrowIfCancellationRequested();
             File.WriteAllText(MarcaDeTroca, nova.Versao.ToString());
-            Trocar(nova, atual);
         }
 
         bool Precisa(Arquivo a, Manifesto nova, Dictionary<string, Arquivo> antigos, Manifesto atual, bool conferirTudo, CancellationToken parar)

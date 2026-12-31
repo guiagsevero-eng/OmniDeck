@@ -35,13 +35,44 @@ namespace OmniDeck.Decks
             SetVerticesDirty();
         }
 
-        protected static Vector3 Lugar(Vector2 p) => new Vector3(p.x - W / 2f, H / 2f - p.y);
+        const float Distancia = 1500f;
+        const int Colunas = 10;
+        float graus, seno, cosseno = 1f;
+
+        /// <summary>Giro em torno do eixo vertical, com perspectiva.</summary>
+        public float Graus
+        {
+            set
+            {
+                if (graus == value)
+                    return;
+                graus = value;
+                (seno, cosseno) = (Mathf.Sin(value * Mathf.Deg2Rad), Mathf.Cos(value * Mathf.Deg2Rad));
+                SetVerticesDirty();
+            }
+        }
+
+        protected Vector3 Lugar(Vector2 p)
+        {
+            float x = p.x - W / 2f, y = H / 2f - p.y;
+            if (graus == 0f)
+                return new Vector3(x, y);
+            var perto = Distancia / (Distancia + x * seno);
+            return new Vector3(x * cosseno * perto, y * perto);
+        }
         protected static Vector2 Uv(int quadro, float u, float v) => new Vector2((quadro + u / W) / 4f, 1f - v / H);
 
         protected void Parte(VertexHelper vh, int quadro, float x0, float x1, float y0, float y1)
         {
             if (x1 <= x0)
                 return;
+            // Girando, a imagem e dividida em colunas para a perspectiva nao entortar.
+            if (graus != 0f && x1 - x0 > W / Colunas + 1f)
+            {
+                for (var c = 0; c < Colunas; c++)
+                    Parte(vh, quadro, Mathf.Lerp(x0, x1, c / (float)Colunas), Mathf.Lerp(x0, x1, (c + 1f) / Colunas), y0, y1);
+                return;
+            }
             var i = vh.currentVertCount;
             vh.AddVert(Lugar(new Vector2(x0, y0)), color, Uv(quadro, x0, y0));
             vh.AddVert(Lugar(new Vector2(x1, y0)), color, Uv(quadro, x1, y0));
@@ -170,14 +201,17 @@ namespace OmniDeck.Decks
         readonly PacoteInterior interior;
         readonly PacoteRasgavel frente;
         readonly Image luzCorte, luzPonta, tracejado, seta;
-        Valor entrada, alfa, queda, luz;
-        Vector2 centro, vooPos, vooVel;
-        float escala, vooT, tempo, tremorT, papeis;
+        Valor entrada, alfa, queda, luz, giro, lugarX, lugarY, tamanho, recuo;
+        Vector2 vooPos, vooVel;
+        float vooT, tempo, tremorT, papeis, pulsoT;
+        float[][] pulso;
         bool voando, tremendo, calmo;
         Color cor;
 
         public readonly Rasgo Rasgo;
         public RectTransform Area => raizFrente;
+        Vector2 centro => new Vector2(lugarX.Atual, lugarY.Atual);
+        float escala => tamanho.Atual;
         public Vector2 Centro => centro;
         public float Escala => escala;
         public bool Visivel => raizFrente.gameObject.activeSelf;
@@ -227,7 +261,12 @@ namespace OmniDeck.Decks
 
         public void Mostrar(Vector2 novoCentro, float novaEscala, Color corDaMelhor, float entradaMs, bool semMovimento)
         {
-            (centro, escala, cor, calmo) = (novoCentro, novaEscala, corDaMelhor, semMovimento);
+            (cor, calmo, pulso) = (corDaMelhor, semMovimento, null);
+            lugarY.Ja(novoCentro.y);
+            lugarX.Ja(novoCentro.x);
+            tamanho.Ja(novaEscala);
+            giro.Ja(0f);
+            recuo.Ja(0f);
             Rasgo.Fechar();
             entrada.Ja(calmo ? 1f : 0.8f);
             entrada.Ir(1f, calmo ? 0f : entradaMs, Curva.Frear);
@@ -250,6 +289,54 @@ namespace OmniDeck.Decks
         }
 
         public void Tremer() => (tremendo, tremorT) = (!calmo, 0f);
+
+        /// <summary>Entra de perfil e vira para a frente.</summary>
+        public void Girar(float deGraus, float ms, float atraso)
+        {
+            if (calmo)
+                return;
+            entrada.Ja(1f);
+            alfa.Ja(1f);
+            giro.Ja(deGraus);
+            giro.Ir(0f, ms, Curva.Frear, atraso);
+            Avancar(0f);
+        }
+
+        public void Ir(float x, float novaEscala, float ms, Curva curva, float atraso = 0f)
+        {
+            lugarX.Ir(x, calmo ? 0f : ms, curva, atraso);
+            tamanho.Ir(novaEscala, calmo ? 0f : ms, curva, atraso);
+        }
+
+        public void Subir(float y, float ms) => lugarY.Ir(y, calmo ? 0f : ms, Curva.Frear);
+
+        /// <summary>Encolhe, estoura e volta ao tamanho normal, seguindo as chaves.</summary>
+        public void Pulsar(float[][] chaves) => (pulso, pulsoT) = (calmo ? null : chaves, 0f);
+        public void Descer(float px, float ms) => queda.Ir(px, calmo ? 0f : ms, Curva.IrEVoltar);
+        public void Recuar(float px)
+        {
+            recuo.Ja(px);
+            recuo.Ir(0f, 80f, Curva.Frear);
+        }
+
+        /// <summary>Pula a entrada: parado, de frente e no tamanho certo.</summary>
+        public void Firmar()
+        {
+            pulso = null;
+            giro.Assentar();
+            lugarX.Assentar();
+            lugarY.Assentar();
+            tamanho.Assentar();
+            entrada.Assentar();
+            Avancar(0f);
+        }
+
+        /// <summary>Troca a imagem do pacote.</summary>
+        public void Vestir(Texture2D folha)
+        {
+            interior.Preparar(folha, config.rasgo);
+            frente.Preparar(folha, config.rasgo);
+        }
 
         public void Cair(float ms)
         {
@@ -274,6 +361,11 @@ namespace OmniDeck.Decks
             alfa.Avancar(ms);
             queda.Avancar(ms);
             luz.Avancar(ms);
+            giro.Avancar(ms);
+            lugarX.Avancar(ms);
+            lugarY.Avancar(ms);
+            tamanho.Avancar(ms);
+            recuo.Avancar(ms);
             var d = config.rasgo;
             var antes = Rasgo.Ponta;
             var terminou = Rasgo.Avancar(ms);
@@ -312,8 +404,16 @@ namespace OmniDeck.Decks
                 tremendo = j < 7;
             }
             var k = escala * entrada.Atual;
-            raizAtras.anchoredPosition = raizFrente.anchoredPosition = Movimento.NoPalco(centro + new Vector2(lado, queda.Atual));
+            if (pulso != null)
+            {
+                pulsoT += ms;
+                k *= Trilha.Em(pulso, pulsoT);
+                if (pulsoT >= Trilha.Fim(pulso))
+                    pulso = null;
+            }
+            raizAtras.anchoredPosition = raizFrente.anchoredPosition = Movimento.NoPalco(centro + new Vector2(lado, queda.Atual + recuo.Atual));
             raizAtras.localScale = raizFrente.localScale = new Vector3(k, k, 1f);
+            interior.Graus = frente.Graus = giro.Atual;
             interior.Rasgar(Rasgo.Direcao, Rasgo.Ponta);
             frente.Rasgar(Rasgo.Direcao, Rasgo.Ponta);
             var branco = new Color(1f, 1f, 1f, alfa.Atual);

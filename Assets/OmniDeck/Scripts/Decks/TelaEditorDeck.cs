@@ -16,7 +16,7 @@ using YgomSystem.ElementSystem;
 namespace OmniDeck.Decks
 {
     /// <summary>Liga o editor de deck ao jogo: abre e grava os arquivos, guarda o rascunho e executa os pedidos da tela.</summary>
-    public sealed class TelaEditorDeck : Servant
+    public sealed partial class TelaEditorDeck : Servant
     {
         const float EsperaDoRascunho = 30f;
         // O espaco no comeco nao e aceito em nome de deck: nenhum rascunho de verdade usa este.
@@ -31,12 +31,15 @@ namespace OmniDeck.Decks
         // Nulo enquanto o deck novo nao foi salvo: nada existe na pasta ate la.
         string arquivo;
         bool novo;
+        // Deck pedido por outra tela. Nulo: o deck em uso.
+        string pedido;
         Action aoAbrir;
         float proximoRascunho;
         int cartas;
         Vector2 tamanho;
         // Fora da tela por um instante, na loja ou na aparencia: o deck continua aberto como estava.
         bool deFora, rascunhoOferecido;
+        int recebidas; // Colecao.Recebidas ao sair para outra tela
         static ResourceRequest carregando;
 
         public EditorTela Tela { get; private set; }
@@ -84,6 +87,9 @@ namespace OmniDeck.Decks
             return BancoDoJogo.Obter();
         }
 
+        /// <summary>Nulo ate Preparar terminar a leitura.</summary>
+        internal static TelasOmni Telas => carregando != null && carregando.isDone ? (TelasOmni)carregando.asset : null;
+
         public override void Initialize()
         {
             depth = 5;
@@ -101,11 +107,20 @@ namespace OmniDeck.Decks
         /// <param name="depois">Chamado com o editor pronto, para importar.</param>
         public void AbrirNovo(Action depois = null) => Abrir(true, depois);
 
-        void Abrir(bool vazio, Action depois)
+        /// <summary>Abre um deck, ou um vazio se nao houver nome, e volta para a tela que pediu.</summary>
+        public void AbrirDe(Servant tela, string nome)
+        {
+            pedido = nome;
+            Abrir(nome == null, null, tela);
+        }
+
+        void Abrir(bool vazio, Action depois, Servant volta = null)
         {
             novo = vazio;
             aoAbrir = depois;
-            returnServant = Program.instance.selectDeck;
+            if (volta == null)
+                pedido = null;
+            returnServant = volta != null ? volta : Program.instance.selectDeck;
             Program.instance.ShiftToServant(this);
         }
 
@@ -119,10 +134,12 @@ namespace OmniDeck.Decks
                 Conta.Mudou += ContaMudou;
                 Pronta = true;
                 ContaMudou();
+                if (recebidas != Colecao.Recebidas)
+                    Tela.MostrarNovas();
                 return;
             }
             Pronta = false;
-            StartCoroutine(Carregar(novo ? null : Config.Get("DeckInUse", "@ui")));
+            StartCoroutine(Carregar(novo ? null : pedido ?? Config.Get("DeckInUse", "@ui")));
         }
 
         protected override void ApplyHideArrangement(int nextDepth)
@@ -132,8 +149,15 @@ namespace OmniDeck.Decks
             Conta.Mudou -= ContaMudou;
             if (contexto != null && contexto.RecentesMudaram)
                 Conta.Alterar();
-            if (!deFora)
-                StartCoroutine(Soltar());
+            if (deFora)
+                return;
+            // Quem fechou o editor ja viu as novas.
+            if (Conta.Atual.novas.Count > 0)
+            {
+                Conta.Atual.novas.Clear();
+                Conta.Guardar();
+            }
+            StartCoroutine(Soltar());
         }
 
         IEnumerator Soltar()
@@ -168,6 +192,7 @@ namespace OmniDeck.Decks
                 Tools.ChangeLayer(rect.gameObject, gameObject.layer);
                 Tela = rect.GetComponent<EditorTela>();
                 Tela.Pediu += Atender;
+                (Tela.FichasDe, Tela.NomeDaFicha) = (FichasDe, id => MDPro3.YGOSharp.CardsManager.Get(id, true).Name);
                 Tela.ListaEscrita += texto => StartCoroutine(ImportarTexto(texto));
                 Tela.NomeOcupado = novo => !string.Equals(novo, arquivo, StringComparison.OrdinalIgnoreCase) && File.Exists(Caminho(novo));
                 artes.Verso = Tela.pecas["verso_carta"].texture;
@@ -347,7 +372,11 @@ namespace OmniDeck.Decks
                 Debug.LogWarning("[Editor] trocar nome: " + erro.Message);
             }
             arquivo = contexto.Arquivo = para;
-            Config.Set("DeckInUse", para);
+            // Mudar o nome de um deck que so foi aberto para editar nao troca o deck em uso.
+            if (de == null || pedido == null || Config.Get("DeckInUse", string.Empty) == de)
+                Config.Set("DeckInUse", para);
+            if (pedido != null)
+                pedido = para;
             Config.Save();
         }
 
@@ -541,15 +570,31 @@ namespace OmniDeck.Decks
                             Exportar(caminho);
                     });
                     break;
+                case "verso_do_deck": StartCoroutine(LerVersoDoDeck()); break;
+                case "exportar_selecao":
+                    StandaloneFileBrowser.SaveFilePanelAsync(T("Exportar YDK"), string.Empty, NomeParaExportar(string.Empty), Ydk, caminho =>
+                    {
+                        if (Pronta && !string.IsNullOrEmpty(caminho))
+                            ExportarSelecao(caminho);
+                    });
+                    break;
+                case "exportar_pdf":
+                    StandaloneFileBrowser.SaveFilePanelAsync(T("Gerar PDF"), string.Empty, NomeParaExportar("_Cartas"), new[] { new ExtensionFilter("PDF", "pdf") }, caminho =>
+                    {
+                        if (Pronta && !string.IsNullOrEmpty(caminho))
+                            _ = ExportarPdf(caminho);
+                    });
+                    break;
                 case "copiar_lista":
                     GUIUtility.systemCopyBuffer = ArquivoDeck.Lista(Tela.Editor.Deck, banco, Tela.Editor.NomeDa);
                     Tela.Recado(T("Lista copiada."));
                     break;
+                case var a when a.StartsWith("desmontar:"): Desmontar(id, Depois(a)); break;
+                case var a when a.StartsWith("fabricar:"): Fabricar(new[] { (id, 1) }, Depois(a)); break;
+                case var a when a.StartsWith("melhorar:"): Melhorar(id, Depois(a)); break;
                 case "ampliar": Ampliar(id); break;
                 case "boosters": IrParaLoja(id); break;
-                case "desmontar": Desmontar(id); break;
                 case "excedentes": Excedentes(); break;
-                case "fabricar": Fabricar(new[] { (id, 1) }); break;
                 case "fabricar_faltam": Fabricar(Faltam().Where(f => f.Item1 == id).ToArray()); break;
                 case "fabricar_tudo": Fabricar(Faltam()); break;
             }
@@ -560,6 +605,7 @@ namespace OmniDeck.Decks
             if (Tela.Editor.TemAlteracoes)
                 GuardarRascunho();
             deFora = true;
+            recebidas = Colecao.Recebidas;
             Program.instance.appearance.SwitchCondition(Appearance.Condition.DeckEditor);
             Program.instance.ShiftToServant(Program.instance.appearance);
         }
@@ -582,19 +628,28 @@ namespace OmniDeck.Decks
             var carta = CardsManager.Get(id);
             if (banco.De(id) == null)
                 return;
-            var vizinhas = Tela.ZonaSelecionada.HasValue ? Tela.Editor.Deck.Da(Tela.ZonaSelecionada.Value).Where(c => banco.De(c) != null).Distinct().ToList() : Tela.Achadas.Select(c => c.Id).ToList();
+            var vizinhas = Tela.ZonaSelecionada.HasValue ? Tela.Editor.Deck.Da(Tela.ZonaSelecionada.Value).Where(c => banco.De(c) != null).Distinct().ToList() : Tela.Achadas.Select(c => c.Id).Distinct().ToList();
             if (!vizinhas.Contains(id))
                 vizinhas = new List<int> { id };
             Program.instance.ui_.cardDetail.Show(carta, null, null, vizinhas, vizinhas.IndexOf(id));
         }
 
-        (int, int)[] Faltam() => Tela.Editor.Validar(Tela.Editor.Lista, contexto).Where(p => p.Tipo == TipoProblema.FaltaNaColecao).Select(p => (p.CartaId, p.Quantidade)).ToArray();
+        (int, int)[] Faltam() => Tela.Editor.Validar(Tela.Editor.Lista, contexto).Where(p => p.Tipo == TipoProblema.FaltaNaColecao).Select(p => (banco.De(p.CartaId)?.Raiz ?? p.CartaId, p.Quantidade)).ToArray();
 
-        EconomiaCartas.Raridade RaridadeDe(int id) => Tela.pecas.Economia.De(banco.De(id).Raridade);
+        // "fabricar:ultra" pede a Ultra Rara.
+        EconomiaCartas.Raridade Depois(string acao) => Tela.pecas.Economia.De(acao.Substring(acao.IndexOf(':') + 1));
 
-        void Fabricar((int id, int quantas)[] pedido)
+        void Melhorar(int id, EconomiaCartas.Raridade raridade)
         {
-            var completo = pedido.Where(x => banco.De(x.id) != null).Select(x => (x.id, x.quantas, raridade: RaridadeDe(x.id))).ToList();
+            if (Oficina.Melhorar(id, raridade))
+                Tela.Recado(T("[?] agora é [?].", banco.De(id).Nome, raridade.nome));
+        }
+
+        /// <param name="raridade">Nula fabrica em comum, a raridade que toda carta aceita.</param>
+        void Fabricar((int id, int quantas)[] pedido, EconomiaCartas.Raridade raridade = null)
+        {
+            raridade ??= Tela.pecas.Economia.De(Oficina.Comum);
+            var completo = pedido.Where(x => banco.De(x.id) != null).Select(x => (x.id, x.quantas, raridade)).ToList();
             if (completo.Count == 0)
                 return;
             foreach (var g in completo.GroupBy(x => x.raridade))
@@ -636,10 +691,11 @@ namespace OmniDeck.Decks
             if (Tela.Editor.TemAlteracoes)
                 GuardarRascunho();
             deFora = true;
+            recebidas = Colecao.Recebidas;
             Program.instance.loja.AbrirPelaCarta(id);
         }
 
-        void Desmontar(int id)
+        void Desmontar(int id, EconomiaCartas.Raridade raridade)
         {
             var carta = banco.De(id);
             if (carta == null)
@@ -649,12 +705,6 @@ namespace OmniDeck.Decks
                 Tela.Recado(T("[?] é favorita. Tire das favoritas para desmontar.", carta.Nome));
                 return;
             }
-            if (Oficina.PodeDesmontar(carta.Raiz) == 0)
-            {
-                Tela.Recado(T("[?] veio em um deck de presente e não pode ser desmontada.", carta.Nome));
-                return;
-            }
-            var raridade = RaridadeDe(id);
             var sobram = contexto.Copias(carta.Raiz) - 1;
             var texto = T("Você recebe [?] essências [?] e fica com [?] cópias.", raridade.desmontar, raridade.nome, sobram);
             var decks = Oficina.DecksQueUsam(carta.Raiz, sobram).Where(d => d != arquivo).ToList();
@@ -662,28 +712,30 @@ namespace OmniDeck.Decks
                 texto += "\n\n" + T("Este deck usa essa cópia.");
             if (decks.Count > 0)
                 texto += "\n\n" + T("Também é usada em: [?].", string.Join(", ", decks));
-            Tela.Perguntar(T("Desmontar [?]?", carta.Nome), texto, (T("Desmontar"), () =>
+            Tela.Perguntar(T("Desmontar [?]?", carta.Nome), texto, (T("Desmontar [?]", raridade.nome), () =>
             {
-                if (Oficina.Desmontar(new[] { (carta.Raiz, 1, raridade) }))
+                if (Oficina.Desmontar(new[] { (id, 1, raridade) }))
                     Tela.Recado(T("+[?] essências [?].", raridade.desmontar, raridade.nome));
             }), (T("Cancelar"), null));
+            Tela.EnterConfirma();
         }
 
         void Excedentes()
         {
-            var lista = Oficina.Excedentes(contexto.Favorita).Where(x => banco.De(x.raiz) != null).Select(x => (x.raiz, x.quantas, raridade: RaridadeDe(x.raiz))).ToList();
+            var lista = Oficina.Excedentes(contexto.Favorita).Where(x => banco.De(x.id) != null).Select(x => (x.id, x.quantas, raridade: Tela.pecas.Economia.De(x.raridade))).ToList();
             if (lista.Count == 0)
             {
                 Tela.Recado(T("Nenhuma carta passa de [?] cópias.", Boosters.MaximoDeCopias));
                 return;
             }
             var ganho = string.Join("\n", lista.GroupBy(x => x.raridade).OrderBy(g => g.Key.Ordem).Select(g => T("+[?] essências [?]", g.Sum(x => x.quantas) * g.Key.desmontar, g.Key.nome)));
-            var nomes = string.Join("\n", lista.Select(x => $"{x.quantas}x {banco.De(x.raiz).Nome}"));
+            var nomes = string.Join("\n", lista.Select(x => $"{x.quantas}x {banco.De(x.id).Nome}"));
             Tela.Perguntar(T("Desmontar [?] cópias excedentes?", lista.Sum(x => x.quantas)), ganho + "\n\n" + nomes, (T("Desmontar"), () =>
             {
                 if (Oficina.Desmontar(lista))
                     Tela.Recado(T("Excedentes desmontados."));
             }), (T("Cancelar"), null));
+            Tela.EnterConfirma();
         }
     }
 }

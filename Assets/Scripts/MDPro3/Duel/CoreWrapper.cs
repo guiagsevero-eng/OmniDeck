@@ -933,6 +933,13 @@ namespace Percy
                     Move(1);
                     Move(Move(1));
                     break;
+                case GameMessage.RockPaperScissors:
+                    Move(1);
+                    returnValue = true;
+                    break;
+                case GameMessage.HandResult:
+                    Move(1);
+                    break;
                 case GameMessage.AnnounceRace:
                     Move(6);
                     returnValue = true;

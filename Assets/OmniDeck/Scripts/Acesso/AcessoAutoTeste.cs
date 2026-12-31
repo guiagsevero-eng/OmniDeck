@@ -14,7 +14,7 @@ namespace OmniDeck.Acesso
 {
     /// <summary>
     /// Percorre carregamento, login e home com teclado e controle virtuais e grava evidencias. So existe com -testeacesso &lt;pasta&gt;.
-    /// Roteiros (-parte): completo, sessao, expirada, discord, sessaodiscord, offline, real (Firebase configurado, sem criar conta).
+    /// Roteiros (-parte): completo, sessao, expirada, novopc, sair, discord, sessaodiscord, offline, real (Firebase configurado, sem criar conta).
     /// </summary>
     public class AcessoAutoTeste : MonoBehaviour
     {
@@ -64,7 +64,9 @@ namespace OmniDeck.Acesso
                 foreach (var etapa in fluxo.Carregamento != null ? fluxo.Carregamento.etapas : new CarregamentoTela.Etapa[0])
                     yield return FalhaDaEtapa(etapa);
             if (parte == "completo") yield return Completo();
-            else if (parte == "sessao" || parte == "novopc" || parte.StartsWith("sessaodiscord")) yield return Sessao();
+            else if (parte == "sessao" || parte.StartsWith("sessaodiscord")) yield return Sessao();
+            else if (parte == "novopc") yield return NovoPc();
+            else if (parte == "sair") yield return Sair();
             else if (parte.StartsWith("discord")) yield return Discord();
             else if (parte == "expirada") yield return Expirada();
             else if (parte == "real") yield return Real();
@@ -116,7 +118,7 @@ namespace OmniDeck.Acesso
             yield return null;
             var antes = tela.porcentagem.text;
             Verificar("falha em " + etapa.id, tela.mensagem.color == tela.corErro && !tela.pontos[0].gameObject.activeSelf, $"{antes}, \"{tela.mensagem.text}\"");
-            Verificar("offline so nas etapas de rede", tela.offline.gameObject.activeInHierarchy == (etapa.id == "conectar" || etapa.id == "sincronizar"), etapa.id);
+            Verificar("sem conta nao oferece jogar offline", !tela.offline.gameObject.activeInHierarchy, etapa.id);
             yield return Foto("falha_" + etapa.id);
             yield return Tecla(Key.Enter);
             yield return Ate(() => tela == null || !tela.tentar.gameObject.activeInHierarchy, 3f);
@@ -161,7 +163,7 @@ namespace OmniDeck.Acesso
             yield return Mensagem(login, "Muitas tentativas. Aguarde um pouco e tente de novo.", "muitas tentativas");
             yield return Enviar(login, "queda@omnideck.local", "errada");
             yield return Mensagem(login, "Sem conexão com o servidor. Tente de novo.", "sem conexao");
-            Verificar("oferece jogar offline", login.offline.IsActive());
+            Verificar("sem conexao tambem nao entra sem conta", !login.offline.IsActive() && fluxo.EmLogin);
             yield return Foto("login_sem_conexao");
             yield return Tecla(Key.Escape);
             Verificar("Esc fecha o aviso sem fechar o jogo", login.aviso.text.Length == 0);
@@ -195,6 +197,76 @@ namespace OmniDeck.Acesso
         {
             yield return Home();
             Verificar("sessao salva pula o login", Contas.Atual.Conectado && !passouPeloLogin, Contas.Atual.Usuario);
+            if (!Contas.Atual.PodeJogarOnline)
+                yield break;
+            // Copia da colecao para o site: um envio por mudanca, nada quando esta igual, e o texto certo no banco.
+            var d = Economia.Conta.Atual;
+            d.cartas[43227] = 3;
+            d.raridades[43227] = new System.Collections.Generic.Dictionary<string, int> { ["super"] = 1, ["rara"] = 1 };
+            Perfil.CopiaDaColecao.Espera = 1f;
+            Economia.Conta.Alterar();
+            yield return Ate(() => Perfil.CopiaDaColecao.Envios > 0, 15f);
+            var lido = Contas.Atual.DadosAsync("GET", "omnideck_colecoes/" + Contas.Atual.Id, null, default);
+            yield return Ate(() => lido.IsCompleted, 15f);
+            var texto = (string)lido.Result.corpo?["fields"]?["cartas"]?["stringValue"] ?? string.Empty;
+            Verificar("colecao enviada para o site", (";" + texto).Contains(";43227=3,rara=1,super=1;") && texto == Perfil.CopiaDaColecao.Escrever(d), $"{texto.Split(';').Length - 1} cartas");
+            var envios = Perfil.CopiaDaColecao.Envios;
+            Economia.Conta.Alterar();
+            yield return new WaitForSecondsRealtime(4f);
+            Verificar("colecao igual nao e enviada de novo", Perfil.CopiaDaColecao.Envios == envios, Perfil.CopiaDaColecao.Envios.ToString());
+            d.cartas[43227] = 2;
+            d.raridades[43227].Remove("rara");
+            Economia.Conta.Alterar();
+            yield return Ate(() => Perfil.CopiaDaColecao.Envios > envios, 15f);
+            Verificar("mudanca e enviada", Perfil.CopiaDaColecao.Envios == envios + 1, Perfil.CopiaDaColecao.Envios.ToString());
+        }
+
+        // A sessao esta no Windows, mas esta instalacao nunca viu a conta: o login aparece antes de qualquer home.
+        IEnumerator NovoPc()
+        {
+            yield return NoLogin("instalacao nova");
+            Verificar("usuario ja preenchido", fluxo.Login.usuario.entrada.text == "teste@omnideck.local", fluxo.Login.aviso.text);
+            yield return Foto("login_novopc");
+            yield return Enviar(fluxo.Login, "teste@omnideck.local", "Segredo-QA-123");
+            yield return Home();
+            Verificar("perfil veio da conta", Contas.Atual.Conectado && Perfil.PerfilDoJogador.TemNome, Economia.Conta.Atual.nome);
+        }
+
+        IEnumerator NoLogin(string nome)
+        {
+            yield return Ate(() => fluxo.EmLogin && fluxo.Login != null, 90f);
+            yield return new WaitForSecondsRealtime(1.2f);
+            Verificar(nome + ": parou no login, sem home", fluxo.EmLogin && Program.instance == null);
+        }
+
+        // Sai pelo menu e, no jogo reaberto, confere que o login espera uma conta.
+        IEnumerator Sair()
+        {
+            if (Environment.GetCommandLineArgs().Contains("-esperar"))
+            {
+                parte = "sair_reaberto";
+                yield return NoLogin("reaberto depois de sair");
+                Verificar("nada ficou da conta", !Contas.Atual.Conectado && string.IsNullOrEmpty(Contas.Atual.Id) && fluxo.Login.usuario.entrada.text.Length == 0 && !CofreWindows.Ler("OmniDeck/sessao-teste", out _, out _));
+                yield return Foto("login_depois_de_sair");
+                yield break;
+            }
+            yield return Home();
+            var p = Program.instance;
+            p.ShiftToServant(p.setting);
+            yield return new WaitForSecondsRealtime(2f);
+            yield return Foto("configuracoes_sair");
+            var item = FindObjectsByType<MDPro3.UI.SelectionToggle_Setting>(FindObjectsSortMode.None).FirstOrDefault(t => t.name == "SairDaConta");
+            Verificar("configuracoes mostram Sair da conta", item != null && item.isActiveAndEnabled);
+            item.OnPointerClick(new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left });
+            yield return Ate(() => p.ui_.popup.childCount > 0, 5f);
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Foto("sair_pergunta");
+            var janela = p.ui_.popup.GetComponentInChildren<MDPro3.UI.Popup.PopupYesOrNo>();
+            Verificar("pergunta antes de sair", janela != null);
+            Gravar();
+            janela.decideAction.Invoke();
+            yield return new WaitForSecondsRealtime(20f); // o jogo fecha antes disto
+            Verificar("o jogo fechou para reabrir", false);
         }
 
         IEnumerator Expirada()
@@ -238,19 +310,16 @@ namespace OmniDeck.Acesso
             yield return Foto("login_real");
         }
 
-        // Sem contas.json: so com o controle, do login ate a home.
+        // Sem contas.json ninguem entra: o login explica e continua ali.
         IEnumerator Offline()
         {
             yield return Ate(() => fluxo.EmLogin && fluxo.Login != null, 90f);
             yield return new WaitForSecondsRealtime(1.2f);
             Verificar("avisa que as contas nao foram configuradas", fluxo.Login.aviso.text.Length > 0, fluxo.Login.aviso.text);
             yield return Foto("login_sem_servico");
-            yield return Botao(GamepadButton.DpadUp);
-            yield return Botao(GamepadButton.DpadDown);
-            Verificar("controle volta ao offline", EventSystem.current.currentSelectedGameObject == fluxo.Login.offline.gameObject);
-            yield return Botao(GamepadButton.South);
-            yield return Home();
-            Verificar("entrou offline", !Contas.Atual.Conectado);
+            yield return Enviar(fluxo.Login, "teste@omnideck.local", "Segredo-QA-123");
+            yield return new WaitForSecondsRealtime(1f);
+            Verificar("sem conta nao ha como passar do login", fluxo != null && fluxo.EmLogin && !fluxo.Login.offline.IsActive() && Program.instance == null);
         }
 
         bool passouPeloLogin;
@@ -320,19 +389,26 @@ namespace OmniDeck.Acesso
             yield return null;
             var nome = tela.Entrada.text;
             Verificar("sugestao valida", Achar("Confirmar").interactable, nome);
-            var foto = Perfil.PerfilDoJogador.Fotos[7].id;
+            var rostos = tela.Botoes.Where(b => b.name.StartsWith("Personagem_")).ToList();
+            Verificar("personagens liberados aparecem como foto", rostos.Count == 7 && rostos.All(b => b.GetComponentsInChildren<UnityEngine.UI.Image>().Any(i => i.name == "Rosto" && i.enabled && i.sprite != null)) && tela.Personagem == rostos[0].name.Substring(11), rostos.Count + " personagens, " + tela.Personagem);
+            var peloDiscord = parte.StartsWith("discord"); // uma conta termina com personagem, a outra com icone
+            Achar("Personagem_yusei_fudo").OnSubmit(null);
+            yield return Foto("perfil_personagem_" + parte);
+            Verificar("personagem escolhido como foto", tela.Personagem == "yusei_fudo");
+            var foto = Perfil.PerfilDoJogador.Fotos[peloDiscord ? 0 : 2].id;
             // O jogo em teste tambem recebe o teclado de verdade: escolhe de novo logo antes de conferir.
-            Achar("Foto_" + foto).OnSubmit(null);
+            var opcao = peloDiscord ? "Personagem_yusei_fudo" : "Foto_" + foto;
+            Achar(opcao).OnSubmit(null);
             yield return new WaitForSecondsRealtime(1.5f);
             yield return Foto("perfil_pronto_" + parte);
-            Achar("Foto_" + foto).OnSubmit(null);
-            Verificar("foto escolhida", tela.Foto == foto);
+            Achar(opcao).OnSubmit(null);
+            Verificar("foto escolhida", tela.Foto == foto && tela.Personagem == (peloDiscord ? "yusei_fudo" : string.Empty));
             Achar("Confirmar").OnSubmit(null);
             Achar("Confirmar").OnSubmit(null); // clique duplo
             yield return Ate(() => !tela.showing, 15f);
             yield return new WaitForSecondsRealtime(1.5f);
             var d = Economia.Conta.Atual;
-            Verificar("perfil guardado", d.nome == nome && d.foto == foto && d.nomeReservado == comServico, $"{d.nome}, reservado {d.nomeReservado}");
+            Verificar("perfil guardado", d.nome == nome && d.foto == foto && d.personagem == (peloDiscord ? "yusei_fudo" : string.Empty) && d.nomeReservado == comServico, $"{d.nome}, reservado {d.nomeReservado}");
             Verificar("nome e foto valem no duelo", Config.Get("DuelPlayerName0", "") == nome && Config.Get("DuelFace0", "") == foto.ToString());
 
             // As telas antigas mostram o nome, mas nao o trocam mais.
@@ -434,9 +510,10 @@ namespace OmniDeck.Acesso
 
         void Terminar()
         {
-            relatorio.AppendLine($"{parte}: {falhas} falha(s), {errosNoLog} erro(s) no console");
-            File.WriteAllText(Path.Combine(pasta, $"relatorio_{parte}.txt"), relatorio.ToString());
+            Gravar();
             Application.Quit();
         }
+
+        void Gravar() => File.WriteAllText(Path.Combine(pasta, $"relatorio_{parte}.txt"), relatorio + $"{parte}: {falhas} falha(s), {errosNoLog} erro(s) no console\r\n");
     }
 }

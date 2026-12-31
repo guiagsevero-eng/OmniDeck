@@ -75,7 +75,7 @@ namespace MDPro3
             {
                 manager.GetElement<Renderer>("Material01").material.SetFloat("_ExcludeMouseOver", 0);
                 manager.GetElement<Renderer>("Material01").material.SetFloat("_ExcludePressButton", 0);
-                if (UserInput.MouseLeftDown)
+                if (UserInput.MouseLeftUp)
                     HideExcludeButtons();
                 if (excludeCountShowing)
                 {
@@ -145,7 +145,7 @@ namespace MDPro3
 
             if (Program.instance.ocgcore.returnAction != null)
                 return;
-            if (!graveButtonsCreated)
+            if (!excludeButtonsCreated)
             {
                 bool spsummmon = false;
                 bool activate = false;

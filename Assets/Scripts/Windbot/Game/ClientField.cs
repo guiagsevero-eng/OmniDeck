@@ -73,6 +73,9 @@ namespace WindBot.Game
             _deckCardCounts[cardId] = count + 1;
         }
 
+        /// <summary>Cartas que ainda estao no proprio deck, sem ordem.</summary>
+        internal IEnumerable<int> CartasNoDeck => _deckCardCounts == null ? Enumerable.Empty<int>() : _deckCardCounts.SelectMany(p => Enumerable.Repeat(p.Key, p.Value));
+
         private int GetTrackedDeckCount(int cardId)
         {
             int count;

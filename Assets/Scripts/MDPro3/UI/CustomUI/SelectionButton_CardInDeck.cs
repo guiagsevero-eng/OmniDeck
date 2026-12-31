@@ -108,7 +108,7 @@ namespace MDPro3.UI
                 yield return null;
 
             var imageCard = Manager.GetElement<RawImage>("ImageCard");
-            imageCard.texture = TextureManager.container.GetCardUnloadTexture(Data);
+            imageCard.texture = TextureManager.Verso;
 
             var task = TextureLoader.LoadCardAsync(Data.Id, true);
             while (!task.IsCompleted)

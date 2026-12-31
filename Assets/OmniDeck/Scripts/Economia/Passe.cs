@@ -54,7 +54,7 @@ namespace OmniDeck.Economia
             if (!Pronta(etapa))
                 return false;
             Conta.Atual.passeResgatadas.Add(etapa);
-            Conta.Entregar(PremioDa(etapa));
+            Conta.Entregar(PremioDa(etapa), InterString.Get("Passe: etapa [?]", etapa.ToString()));
             Conta.Alterar();
             return true;
         }
@@ -66,7 +66,7 @@ namespace OmniDeck.Economia
                 return;
             if (Conta.Atual.passeMes != string.Empty)
                 foreach (var etapa in Enumerable.Range(1, Etapas).Where(Pronta).ToList())
-                    Conta.Entregar(PremioDa(etapa));
+                    Conta.Entregar(PremioDa(etapa), InterString.Get("Passe: etapa [?]", etapa.ToString()));
             Conta.Atual.passeMes = mes;
             Conta.Atual.passePontos = 0;
             Conta.Atual.passeResgatadas.Clear();

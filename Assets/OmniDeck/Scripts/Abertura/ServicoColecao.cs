@@ -14,7 +14,8 @@ namespace System.Runtime.CompilerServices
 
 namespace OmniDeck.Decks
 {
-    public sealed record CartaRevelada(int CartaId, string RaridadeId, bool Nova, int Copias);
+    /// <param name="Procurada">A carta que trouxe o jogador a este pacote: ganha a cena dela.</param>
+    public sealed record CartaRevelada(int CartaId, string RaridadeId, bool Nova, int Copias, bool Procurada = false);
     public sealed record PacoteAberto(IReadOnlyList<CartaRevelada> Cartas);
 
     /// <summary>Pedido recusado sem mudar nada: falta moeda, carta ou essencia. A mensagem e para o jogador.</summary>

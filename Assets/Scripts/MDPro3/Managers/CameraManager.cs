@@ -105,7 +105,8 @@ namespace MDPro3
             DuelOverlay2DCount--;
             if (DuelOverlay2DCount < 0)
                 DuelOverlay2DCount = 0;
-            if (DuelOverlay2DCount == 0)
+            // Ao fechar o jogo, a camera pode sair antes dos efeitos.
+            if (DuelOverlay2DCount == 0 && Program.instance.camera_.cameraDuelOverlay2D != null)
                 Program.instance.camera_.cameraDuelOverlay2D.gameObject.SetActive(false);
         }
 

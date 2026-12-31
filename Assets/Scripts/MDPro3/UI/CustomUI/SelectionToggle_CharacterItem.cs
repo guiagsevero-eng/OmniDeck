@@ -34,6 +34,8 @@ namespace MDPro3.UI
             var handle = Addressables.LoadAssetAsync<Sprite>("sn" + characterID);
             handle.Completed += (result) =>
             {
+                if (result.Result == null)
+                    return;
                 var icon = Manager.GetElement<Image>("Out");
                 icon.sprite = result.Result;
                 icon.color = Color.white;

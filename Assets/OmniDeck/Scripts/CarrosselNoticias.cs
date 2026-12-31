@@ -148,7 +148,8 @@ namespace OmniDeck.UI
             imagem.rectTransform.DOAnchorPosX(-largura * direcao, transicao).SetEase(Ease.OutCubic).SetLink(gameObject);
             destino.rectTransform.DOAnchorPosX(0f, transicao).SetEase(Ease.OutCubic).SetLink(gameObject).OnComplete(() =>
             {
-                Mostrar(imagem, Atual);
+                if (Atual < noticias.Count) // a lista pode ter mudado durante o movimento
+                    Mostrar(imagem, Atual);
                 imagem.rectTransform.anchoredPosition = new Vector2(0f, y);
                 destino.enabled = false;
             });

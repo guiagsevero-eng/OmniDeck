@@ -32,6 +32,20 @@ namespace OmniDeck.EditorTools
             };
             public DeckGuardado MeuDeck { get; set; }
             public void UsarDeck(string nome) => MeuDeck = Decks.First(d => d.Nome == nome);
+            public void EditarDeck(string nome, bool pelaJanela) { }
+            public RegrasDoDuelo Regras { get; set; } = new RegrasDoDuelo();
+            public void GuardarRegras() { }
+            public IReadOnlyList<string> Listas { get; } = new[] { "TCG", "OCG", "ALL" };
+            public string Lista { get; set; } = "TCG";
+            public string DataDaLista => "2026.10";
+            public GameObject ItemDaListaDeDecks => HomeBuilder.Load<GameObject>("Assets/Prefabs/ItemDeck.prefab");
+            public void Previa(DeckGuardado deck, Image caixa, RawImage[] cartas)
+            {
+                var pecas = HomeBuilder.Load<PecasEditor>(ConfrontoBuilder.Pecas);
+                (caixa.sprite, caixa.enabled) = (pecas["confronto/caixa_dourada"], true);
+                foreach (var carta in cartas)
+                    carta.texture = pecas["verso_carta"].texture;
+            }
             public void Retrato(RawImage destino, string arquivo) =>
                 destino.texture = AssetDatabase.LoadAssetAtPath<Texture2D>(HomeImporter.OponentesPath + "Resources/Oponentes/" + arquivo);
             public string Traduzir(string frase, params string[] valores)
@@ -76,21 +90,19 @@ namespace OmniDeck.EditorTools
             Fotografar("escolha", "01_escolha", (t, e) => { e.historico["level-viii"] = (0, 1); t.Mostrar("level-viii"); });
             Fotografar("filtro", "02_filtro_antimeta", (t, e) => { t.Categoria("A"); t.Mostrar("qliphort"); });
             Fotografar("regras", "03_regras", (t, e) => { t.Categoria("A"); t.Mostrar("qliphort"); t.AbrirRegras(); });
-            Fotografar("trocar_deck", "04_trocar_deck", (t, e) => { t.Categoria("A"); t.Mostrar("qliphort"); t.EscolherDeck(false); });
-            Fotografar("deck_dele", null, (t, e) => { t.Mostrar("qliphort"); t.EscolherDeck(true); });
+            Fotografar("trocar_deck", "04_trocar_deck", (t, e) => { t.Categoria("A"); t.Mostrar("qliphort"); t.EscolherDeck(); });
             Fotografar("invalido", null, (t, e) => { e.UsarDeck("Jade Lento"); t.Mostrar("qliphort"); });
             Fotografar("surpresa", null, (t, e) => t.Marcar(EscolhaTela.Surpresa));
-            // Cena com as jogadas escolhidas, parada "depois" milissegundos de entrar no estado.
-            void Cena(string nome, string referencia, EstadoConfronto parar, float depois, string eu = "tesoura", string dele = "papel", int w = 1920, int h = 1080, bool falha = false)
+            // Cena parada "depois" milissegundos de entrar no estado.
+            void Cena(string nome, string referencia, EstadoConfronto parar, float depois, bool euVenco = true, int w = 1920, int h = 1080, bool falha = false)
             {
                 Fotografar(nome, referencia, (t, e) =>
                 {
                     t.Mostrar("level-viii");
                     var c = ConfrontoTela.Criar(t, (frase, valores) => e.Traduzir(frase, valores.Select(v => v.ToString()).ToArray()));
-                    var valor = new Dictionary<string, int> { ["tesoura"] = 1, ["pedra"] = 2, ["papel"] = 3 };
-                    c.Jogar += minha => { UnityEngine.Assertions.Assert.AreEqual(valor[eu], minha); c.ChegouResultado(minha, valor[dele]); c.ChegouOrdem(); };
+                    c.Jogar += minha => { c.ChegouResultado(minha, euVenco ? (minha + 1) % 3 + 1 : minha % 3 + 1); c.ChegouOrdem(); };
                     c.Ordenar += c.ChegouInicio;
-                    c.Abrir(new DadosDoConfronto { Eu = "UltraMaple", MeuDeck = "Aurora: Sentinelas", MinhaCaixa = "confronto/caixa_dourada", Ele = e.Oponentes.De("level-viii"), Regras = new RegrasDoDuelo() }, t.RetratoDoPainel);
+                    c.Abrir(new DadosDoConfronto { Eu = "UltraMaple", MeuDeck = e.Decks[0], Ele = e.Oponentes.De("level-viii"), Regras = new RegrasDoDuelo() }, t.RetratoDoPainel);
                     if (falha)
                         c.Falhar("O oponente não respondeu.");
                     else
@@ -100,39 +112,23 @@ namespace OmniDeck.EditorTools
                     {
                         passou = c.Estado == parar ? passou + 10f : 0f;
                         c.Avancar(10f);
-                        if (c.Estado == EstadoConfronto.Escolhendo && parar != EstadoConfronto.Escolhendo)
-                            c.Escolher(eu == "pedra" ? 0 : eu == "papel" ? 1 : 2);
                         if (c.Estado == EstadoConfronto.EscolhendoQuemComeca && parar != EstadoConfronto.EscolhendoQuemComeca)
                             c.Escolher(0);
                     }
                     if (c.Estado != parar)
                         throw new InvalidOperationException($"{nome}: parou em {c.Estado}");
-                    if (parar == EstadoConfronto.Escolhendo)
-                        c.GetComponentsInChildren<BotaoEditor>().First(b => b.name == "carta" && b.transform.parent.parent.name == "jogada_papel").Focar(true);
-                    if (parar == EstadoConfronto.Escolhendo)
-                        for (var i = 0; i < 20; i++)
-                            c.Avancar(10f);
                 }, w, h);
             }
             Cena("confronto", "05_confronto", EstadoConfronto.Confronto, 1450f);
-            Cena("escolher", "06_escolher_jogada", EstadoConfronto.Escolhendo, 700f);
-            Cena("contando", "07_contando", EstadoConfronto.Contando, 820f);
-            Cena("tesoura_cortando", "08_tesoura_cortando", EstadoConfronto.Efeito, 720f);
-            Cena("papel_cortado", "09_papel_cortado", EstadoConfronto.Efeito, 1250f);
-            Cena("pedra_quebra", "10_pedra_quebra_tesoura", EstadoConfronto.Efeito, 760f, "pedra", "tesoura");
-            Cena("papel_abraca", "11_papel_abraca_pedra", EstadoConfronto.Efeito, 720f, "papel", "pedra");
-            Cena("papel_embrulha", "12_papel_embrulha_pedra", EstadoConfronto.Efeito, 1100f, "papel", "pedra");
-            Cena("venceu", "13_voce_venceu", EstadoConfronto.Vencedor, 420f);
+            Cena("moeda_girando", null, EstadoConfronto.Sorteando, 520f);
+            Cena("moeda_minha", null, EstadoConfronto.Vencedor, 420f);
+            Cena("moeda_dele", null, EstadoConfronto.Vencedor, 420f, false);
             Cena("quem_comeca", "14_quem_comeca", EstadoConfronto.EscolhendoQuemComeca, 500f);
             Cena("sem_resposta", null, EstadoConfronto.SemResposta, 100f, falha: true);
-            Cena("ele_venceu", null, EstadoConfronto.Vencedor, 420f, "papel", "tesoura");
-            Cena("empate", null, EstadoConfronto.Empate, 300f, "tesoura", "tesoura");
-            Cena("empate_batida", null, EstadoConfronto.Efeito, 450f, "tesoura", "tesoura");
             Cena("anuncio", null, EstadoConfronto.QuemComeca, 500f);
             foreach (var (w, h) in new[] { (1280, 720), (2560, 1440), (3440, 1440) })
             {
                 Cena($"confronto_{w}x{h}", null, EstadoConfronto.Confronto, 1450f, w: w, h: h);
-                Cena($"escolher_{w}x{h}", null, EstadoConfronto.Escolhendo, 700f, w: w, h: h);
             }
             foreach (var (w, h) in new[] { (1280, 720), (2560, 1440), (3440, 1440), (1920, 1200) })
                 Fotografar($"escolha_{w}x{h}", null, (t, e) => t.Mostrar("level-viii"), w, h);

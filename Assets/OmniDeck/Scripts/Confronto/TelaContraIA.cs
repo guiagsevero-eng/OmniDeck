@@ -24,6 +24,9 @@ namespace OmniDeck.Confronto
 
         RectTransform janela;
         Contexto contexto;
+        ArteDasCartas artes;
+        // O jogador foi ao editor pela janela de trocar o deck: na volta ela abre de novo.
+        bool pelaJanela;
         Vector2 tamanho;
         static ResourceRequest carregando;
 
@@ -34,11 +37,21 @@ namespace OmniDeck.Confronto
         public bool Pronta { get; private set; }
         /// <summary>Id do oponente do duelo em andamento, para o relatorio. Nulo fora do modo contra a IA.</summary>
         public static string OponenteAtual { get; private set; }
+        /// <summary>Personagem com quem se joga agora. Nulo fora do duelo ou quando o oponente nao tem um.</summary>
+        public static string PersonagemAtual
+        {
+            get
+            {
+                var oponente = OponenteAtual == null ? null : Program.instance.contraIA.contexto?.Oponentes?.De(OponenteAtual);
+                return oponente?.serie == null ? null : Path.GetFileNameWithoutExtension(oponente.retrato);
+            }
+        }
 
         public static TelaContraIA Criar()
         {
             var tela = TelaEditorDeck.Nova<TelaContraIA>("ContraIA", out var janela);
             tela.janela = janela;
+            tela.artes = tela.gameObject.AddComponent<ArteDasCartas>();
             return tela;
         }
 
@@ -72,6 +85,25 @@ namespace OmniDeck.Confronto
         {
             base.ApplyHideArrangement(nextDepth);
             Pronta = false;
+            StartCoroutine(Soltar());
+        }
+
+        IEnumerator Soltar()
+        {
+            yield return new WaitForSecondsRealtime(transitionTime);
+            if (!showing)
+                artes.Limpar();
+        }
+
+        internal void EditarPelaJanela(string nome) => EditarDeck(nome, true);
+
+        void EditarDeck(string nome, bool daJanela)
+        {
+            if (inTransition)
+                return;
+            pelaJanela = daJanela;
+            AudioManager.PlaySE("SE_MENU_DECIDE");
+            Program.instance.editorOmni.AbrirDe(this, nome);
         }
 
         IEnumerator Carregar()
@@ -88,6 +120,7 @@ namespace OmniDeck.Confronto
                 rect.localPosition = Vector3.zero;
                 Tools.ChangeLayer(rect.gameObject, gameObject.layer);
                 Tela = rect.GetComponent<EscolhaTela>();
+                artes.Verso = Tela.pecas["verso_carta"].texture;
                 Tela.Voltar += OnReturn;
                 Tela.Duelar += Duelar;
                 Confronto = ConfrontoTela.Criar(Tela, (frase, valores) => ContextoDoJogo.Frase(frase, valores.Select(v => v.ToString()).ToArray()));
@@ -104,6 +137,9 @@ namespace OmniDeck.Confronto
             Tela.Abrir(contexto);
             if (primeira && contexto.Oponentes.De(Conta.Atual.ultimoOponente) != null)
                 Tela.Mostrar(Conta.Atual.ultimoOponente);
+            if (pelaJanela)
+                Tela.EscolherDeck();
+            pelaJanela = false;
             // O que foi montado agora nasce na camada padrao.
             Tools.ChangeLayer(Tela.gameObject, gameObject.layer);
             Pronta = true;
@@ -142,36 +178,25 @@ namespace OmniDeck.Confronto
 
         internal void Duelar()
         {
-            if (inTransition || !TcpHelper.canJoin)
+            if (inTransition || !TcpHelper.canJoin || !Tela.Pode)
                 return;
             var lista = contexto.Oponentes;
-            var sorteio = Tela.Achados;
+            var sorteio = lista.Todos; // o sorteio vale para todos, mesmo com a lista filtrada
             var oponente = Tela.Escolhido == EscolhaTela.Surpresa ? sorteio[UnityEngine.Random.Range(0, sorteio.Count)] : lista.De(Tela.Escolhido);
-            var comando = oponente.comando;
-            if (Tela.DeckDele != null)
-            {
-                if (!File.Exists(Program.deckPath + Tela.DeckDele.Nome + Program.ydkExpansion))
-                {
-                    MessageManager.Toast(InterString.Get("Esse deck não existe mais."));
-                    return;
-                }
-                comando = $"Name='{oponente.nome}' {lista.Generico} DeckFile=\"{Tela.DeckDele.Nome}\"";
-            }
             OponenteAtual = oponente.id;
             if (Conta.Atual.ultimoOponente != Tela.Escolhido)
             {
                 Conta.Atual.ultimoOponente = Tela.Escolhido;
-                Conta.Salvar();
+                Conta.Guardar();
             }
-            this.comando = comando;
+            comando = oponente.comando;
             var meu = contexto.MeuDeck;
             meuDeck = new Deck(Program.deckPath + meu.Nome + Program.ydkExpansion);
             if (Tela.Escolhido == EscolhaTela.Surpresa)
                 contexto.Retrato(Tela.RetratoDoPainel, oponente.retrato);
             Confronto.Abrir(new DadosDoConfronto
             {
-                Eu = Config.Get("DuelPlayerName0", "@ui"), MeuDeck = meu.Nome, MinhaCaixa = meu.Caixa, Ele = oponente, DeckDele = Tela.DeckDele?.Nome, Regras = Tela.Regras,
-                EscolherSozinho = Config.Get("AutoRPS", "0") != "0"
+                Eu = Config.Get("DuelPlayerName0", "@ui"), MeuRetrato = Perfil.Personagens.Retrato(Conta.Atual.personagem), MeuDeck = meu, Ele = oponente, Regras = Tela.Regras
             }, Tela.RetratoDoPainel);
             Tools.ChangeLayer(Confronto.gameObject, gameObject.layer);
             ligando = StartCoroutine(Ligar());
@@ -183,8 +208,7 @@ namespace OmniDeck.Confronto
 
         static readonly Dictionary<string, string> Sons = new Dictionary<string, string>
         {
-            ["confronto_vs"] = "SE_LAND_ADVANCE_HIGH", ["batida"] = "SE_CARD_MOVE_01", ["virar"] = "SE_CARDVIEW_01", ["corte"] = "SE_MENU_SLIDE_03", ["quebra"] = "SE_CARDBREAK_01",
-            ["embrulho"] = "SE_CARD_MOVE_03", ["empate"] = "SE_ATTACK_GUARD", ["venceu"] = "SE_COIN_DECIDE_02", ["perdeu"] = "SE_DEBUFF_ATTACK"
+            ["confronto_vs"] = "SE_LAND_ADVANCE_HIGH", ["moeda"] = "SE_COIN_THROW", ["venceu"] = "SE_COIN_DECIDE", ["perdeu"] = "SE_COIN_DECIDE_02"
         };
 
         /// <summary>Troca o robo no teste do oponente que nao entra.</summary>
@@ -300,13 +324,16 @@ namespace OmniDeck.Confronto
         sealed class Contexto : IContextoEscolha
         {
             const int RetratosNaMemoria = 3;
-            readonly MonoBehaviour dono;
+            readonly TelaContraIA dono;
+            readonly Dictionary<DeckGuardado, Deck> arquivos = new Dictionary<DeckGuardado, Deck>();
+            readonly Stack<(DeckGuardado deck, RawImage[] cartas)> previas = new Stack<(DeckGuardado, RawImage[])>();
+            readonly Dictionary<int, Sprite> caixas = new Dictionary<int, Sprite>();
             readonly List<(string arquivo, Texture2D textura)> retratos = new List<(string, Texture2D)>();
             readonly Dictionary<string, (int, int)> historico = new Dictionary<string, (int, int)>();
             string idioma, pedido;
             List<DeckGuardado> decks;
 
-            public Contexto(MonoBehaviour dono) => this.dono = dono;
+            public Contexto(TelaContraIA dono) => this.dono = dono;
 
             public ListaDeOponentes Oponentes { get; private set; }
             public ICollection<string> Favoritos => Conta.Atual.oponentesFavoritos;
@@ -314,13 +341,102 @@ namespace OmniDeck.Confronto
             public DeckGuardado MeuDeck => decks.FirstOrDefault(d => d.Nome == Config.Get("DeckInUse", string.Empty));
             public (int vitorias, int derrotas) Historico(string id) => historico.TryGetValue(id, out var h) ? h : (0, 0);
             public string Traduzir(string frase, params string[] valores) => ContextoDoJogo.Frase(frase, valores);
-            public void UsarDeck(string nome) => Config.Set("DeckInUse", nome);
+
+            public void UsarDeck(string nome)
+            {
+                Config.Set("DeckInUse", nome);
+                Config.Save();
+            }
+
+            public void EditarDeck(string nome, bool pelaJanela) => dono.EditarDeck(nome, pelaJanela);
+
+            public RegrasDoDuelo Regras
+            {
+                get => Conta.Atual.regrasContraIA;
+                set
+                {
+                    Conta.Atual.regrasContraIA = value;
+                    GuardarRegras();
+                }
+            }
+
+            public void GuardarRegras() => Conta.Guardar();
+
+            public IReadOnlyList<string> Listas => DeckNaLista.Regioes;
+            public string DataDaLista => DeckNaLista.Regiao == DeckNaLista.Todas ? null : DeckNaLista.Atual.Name.Split(' ')[0];
+
+            public string Lista
+            {
+                get => DeckNaLista.Regiao;
+                set
+                {
+                    DeckNaLista.Regiao = value;
+                    foreach (var par in arquivos)
+                        par.Key.Motivo = Colecao.Pendencia(par.Value);
+                    Ordenar(); // a lista de proibidas muda quem pode duelar
+                }
+            }
+
+            GameObject itemDaLista;
+            public GameObject ItemDaListaDeDecks => itemDaLista != null ? itemDaLista
+                : itemDaLista = UnityEngine.AddressableAssets.Addressables.LoadAssetAsync<GameObject>("ItemDeck").WaitForCompletion();
+
+            public void Previa(DeckGuardado deck, Image caixa, RawImage[] cartas)
+            {
+                if (!arquivos.TryGetValue(deck, out var arquivo))
+                    return;
+                dono.StartCoroutine(PorCaixa(arquivo.Case, caixa));
+                if (cartas.Length == 0)
+                    return;
+                foreach (var carta in cartas)
+                    carta.texture = dono.artes.Verso;
+                previas.Push((deck, cartas));
+                if (previas.Count == 1)
+                    dono.StartCoroutine(PorCartas());
+            }
+
+            IEnumerator PorCaixa(int id, Image destino)
+            {
+                if (!caixas.TryGetValue(id, out var icone) || icone == null)
+                {
+                    var leitura = Program.items.LoadItemIconAsync(id.ToString(), Items.ItemType.Case);
+                    while (leitura.MoveNext())
+                        yield return null;
+                    icone = caixas[id] = leitura.Current;
+                }
+                if (destino != null)
+                    (destino.sprite, destino.enabled) = (icone, icone != null);
+            }
+
+            // As imagens pedidas por ultimo carregam primeiro: comecando pelo fim, o alto da lista aparece antes.
+            IEnumerator PorCartas()
+            {
+                yield return null;
+                while (previas.Count > 0)
+                {
+                    var (deck, cartas) = previas.Peek();
+                    if (cartas[0] != null && arquivos.TryGetValue(deck, out var arquivo))
+                    {
+                        var capa = BancoDoJogo.Capa(arquivo);
+                        while (!capa.IsCompleted)
+                            yield return null;
+                        for (var i = 0; i < cartas.Length; i++)
+                        {
+                            if (cartas[i] == null)
+                                continue;
+                            if (capa.Result[i] != 0)
+                                dono.artes.Por(cartas[i], capa.Result[i]);
+                        }
+                    }
+                    previas.Pop();
+                }
+            }
 
             public void AlternarFavorito(string id)
             {
                 if (!Favoritos.Remove(id))
                     Favoritos.Add(id);
-                Conta.Salvar();
+                Conta.Guardar();
             }
 
             /// <summary>Le de novo o que pode ter mudado fora desta tela.</summary>
@@ -336,7 +452,13 @@ namespace OmniDeck.Confronto
                     if (Oponentes.SemRobo.Count > 0)
                         Debug.Log("[Contra a IA] fora da lista, sem robo para o deck ou com carta que falta no banco: " + string.Join(", ", Oponentes.SemRobo));
                 }
-                decks = Directory.GetFiles(Program.deckPath, "*" + Program.ydkExpansion).Select(Ler).OrderBy(d => d.Nome, StringComparer.CurrentCultureIgnoreCase).ToList();
+                // A tela recomeca do zero e as rotinas da vez anterior ja pararam.
+                previas.Clear();
+                arquivos.Clear();
+                var r = Regras;
+                (r.Mao, r.Compra) = (Mathf.Clamp(r.Mao, 1, 10), Mathf.Clamp(r.Compra, 1, 5));
+                decks = Directory.GetFiles(Program.deckPath, "*" + Program.ydkExpansion).Select(Ler).ToList();
+                Ordenar();
                 historico.Clear();
                 foreach (var duelo in DiarioDuelos.Ler(RegistroDuelo.ArquivoDosDuelos).Where(d => !string.IsNullOrEmpty(d.oponente) && !d.empatou))
                 {
@@ -345,12 +467,15 @@ namespace OmniDeck.Confronto
                 }
             }
 
-            static DeckGuardado Ler(string arquivo)
+            void Ordenar() => decks = OrdemDosDecks.Ordenar(decks, d => d.Nome, d => d.Motivo == null).ToList();
+
+            DeckGuardado Ler(string arquivo)
             {
                 var guardado = new DeckGuardado { Nome = Path.GetFileNameWithoutExtension(arquivo) };
                 var deck = new Deck(arquivo);
                 guardado.Cartas = deck.Main.Count;
                 guardado.Motivo = Colecao.Pendencia(deck);
+                arquivos[guardado] = deck;
                 return guardado;
             }
 
@@ -379,6 +504,8 @@ namespace OmniDeck.Confronto
                 if (textura == null)
                 {
                     Debug.LogError("[Contra a IA] retrato ausente: " + arquivo);
+                    if (arquivo != ListaDeOponentes.Reserva && destino != null && pedido == arquivo)
+                        Retrato(destino, ListaDeOponentes.Reserva);
                     yield break;
                 }
                 // Quem trocou de oponente antes de carregar ja pediu outro.
@@ -388,7 +515,7 @@ namespace OmniDeck.Confronto
                     (destino.texture, destino.enabled) = (textura, true);
                 while (retratos.Count > RetratosNaMemoria)
                 {
-                    var velho = retratos.FindIndex(r => r.arquivo != pedido);
+                    var velho = retratos.FindIndex(r => r.arquivo != pedido && r.arquivo != Conta.Atual.personagem + ".png"); // o do jogador tambem esta na tela inicial
                     Resources.UnloadAsset(retratos[velho].textura);
                     retratos.RemoveAt(velho);
                 }

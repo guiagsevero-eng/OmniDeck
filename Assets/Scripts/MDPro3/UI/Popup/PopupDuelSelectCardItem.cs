@@ -80,8 +80,8 @@ namespace MDPro3.UI
                 GetComponent<RectTransform>().sizeDelta = new Vector2(180, 180);
 
 
-            if ((card.p.position & (uint)CardPosition.FaceUp) > 0)
-                cardBack.SetActive(false);
+            if ((card.p.position & (uint)CardPosition.FaceUp) > 0 || Program.instance.ocgcore.currentMessage == GameMessage.ConfirmCards)
+                cardBack.SetActive(false); // revelada: a frente aparece
 
             if (card.chains.Count > 0)
             {
@@ -139,7 +139,7 @@ namespace MDPro3.UI
             var task = TextureManager.LoadCardAsync(code, true);
             while (!task.IsCompleted)
                 yield return null;
-            var mat = TextureManager.GetCardMaterial(code);
+            var mat = TextureManager.GetCardMaterialForList(); // respeita a borda da lista
             cardFace.material = mat;
             cardFace.material.mainTexture = task.Result;
             cardFace.texture = task.Result;

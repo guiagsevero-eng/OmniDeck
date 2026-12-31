@@ -21,6 +21,7 @@ namespace MDPro3
     {
         [Header("Setting")]
         [SerializeField] private SelectionToggle_Setting defaultToggle;
+        private SelectionToggle_Setting sairDaConta;
         [HideInInspector] public SelectionToggle_Setting lastSelectedToggle;
         [HideInInspector] public SelectionButton_Setting lastSelectedButton;
 
@@ -40,7 +41,6 @@ namespace MDPro3
 
             InitializeVolume();
             InitializeScreenMode();
-            InitializeResolution();
             InitializeScale();
             InitializeQuality();
             InitializeFAA();
@@ -73,7 +73,7 @@ namespace MDPro3
             InitializePlayerMessage();
             InitializeSystemMessage();
             InitializeTimming();
-            InitializeAutoRPS();
+            Manager.GetElement("AutoRPS").SetActive(false); // quem comeca e sorteado
 
             InitializePort();
 
@@ -92,14 +92,19 @@ namespace MDPro3
                 defaultToggle.ScrollRectToTop();
             }
             RefreshCharacterName();
-            // As cartas de pre-lancamento sao atualizadas sozinhas na entrada do jogo; o lugar delas virou o atalho das animacoes.
+            // As cartas de pre-lancamento sao atualizadas sozinhas na entrada do jogo; a pagina delas virou a das animacoes.
             var animacoes = Manager.GetElement<SelectionToggle_Setting>("Page5 Expansions");
-            animacoes.gameObject.SetActive(Program.instance.currentServant != Program.instance.ocgcore);
-            animacoes.SetAtalho(InterString.Get("Animações"), () =>
+            animacoes.SetTexto(InterString.Get("Animações"));
+            MostrarAnimacoes(animacoes);
+
+            if (sairDaConta == null)
             {
-                Program.instance.cutin.returnServant = this;
-                Program.instance.menu.OnCutin();
-            });
+                sairDaConta = Instantiate(animacoes, animacoes.transform.parent);
+                sairDaConta.name = "SairDaConta";
+                sairDaConta.transform.SetAsLastSibling();
+                sairDaConta.SetAtalho(InterString.Get("Sair da conta"), OmniDeck.Acesso.SaidaDaConta.Perguntar);
+            }
+            sairDaConta.gameObject.SetActive(Program.instance.currentServant != Program.instance.ocgcore && OmniDeck.Acesso.SaidaDaConta.Pode);
 
             if (Program.instance.currentServant == Program.instance.ocgcore)
             {
@@ -271,179 +276,65 @@ namespace MDPro3
         #region Screen Mode
         private void InitializeScreenMode()
         {
-            var button = Manager.GetElement<SelectionButton_Setting>("Screen");
-            button.SetClickEvent(OnScreenModeChange);
-
-            string value = Config.Get("ScreenMode", "1");
-            if (value == "0")
-            {
-                button.SetModeText(InterString.Get("独占全屏"));
-                button.SetNoteText(InterString.Get("独占全屏（仅Windows端有效）"));
-            }
-            else if (value == "1")
-            {
-                button.SetModeText(InterString.Get("窗口全屏"));
-                button.SetNoteText(InterString.Get("全屏显示"));
-            }
-            else
-            {
-                button.SetModeText(InterString.Get("窗口化"));
-                button.SetNoteText(InterString.Get("窗口化（仅桌面端有效）"));
-            }
-        }
-        private void OnScreenModeChange()
-        {
-            List<string> selections = new List<string>
+            Manager.GetElement<SelectionButton_Setting>("Screen").SetClickEvent(() => UIManager.ShowPopupSelection(new List<string>
             {
                 InterString.Get("显示模式"),
                 string.Empty,
-                InterString.Get("独占全屏"),
-                InterString.Get("窗口全屏"),
-                InterString.Get("窗口化")
-            };
-            UIManager.ShowPopupSelection(selections, OnScreenModeSelection);
+                InterString.Get("Tela cheia"),
+                InterString.Get("Janela")
+            }, OnScreenModeSelection));
+            Manager.GetElement<SelectionButton_Setting>("Resolution").SetClickEvent(OnResolutionChange);
+            if (Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen) // modo antigo, que nao existe mais
+                OmniDeck.ModoDeTela.PorTelaCheia();
+            SystemEvent.OnResolutionChange += PintarTela;
+            PintarTela();
         }
+
         private void OnScreenModeSelection()
         {
-            string selected = UnityEngine.EventSystems.EventSystem.current.
-                currentSelectedGameObject.GetComponent<SelectionButton>().GetButtonText();
-            var button = Manager.GetElement<SelectionButton_Setting>("Screen");
-
-            if (selected == InterString.Get("独占全屏"))
-            {
-                Screen.SetResolution(Screen.currentResolution.width, Screen.currentResolution.height, FullScreenMode.ExclusiveFullScreen);
-                button.SetModeText(InterString.Get("独占全屏"));
-                button.SetNoteText(InterString.Get("独占全屏（仅Windows端有效）"));
-            }
-            else if (selected == InterString.Get("窗口全屏"))
-            {
-                Screen.SetResolution(Screen.currentResolution.width, Screen.currentResolution.height, FullScreenMode.FullScreenWindow);
-                button.SetModeText(InterString.Get("窗口全屏"));
-                button.SetNoteText(InterString.Get("全屏显示"));
-            }
+            if (TextoEscolhido() == InterString.Get("Janela"))
+                OmniDeck.ModoDeTela.PorJanela();
             else
-            {
-                Screen.SetResolution(Screen.currentResolution.width, Screen.currentResolution.height, false);
-                button.SetModeText(InterString.Get("窗口化"));
-                button.SetNoteText(InterString.Get("窗口化（仅桌面端有效）"));
-            }
-
-            Config.Set("ScreenMode", SaveScreenMode(selected));
+                OmniDeck.ModoDeTela.PorTelaCheia();
+            StartCoroutine(PintarDepois());
         }
-        private string SaveScreenMode(string value)
+
+        static string TextoEscolhido() => EventSystem.current.currentSelectedGameObject.GetComponent<SelectionButton>().GetButtonText();
+
+        // A troca de modo so vale no fim do quadro.
+        System.Collections.IEnumerator PintarDepois()
         {
-            string returnValue = "1";
-            if (value == InterString.Get("独占全屏"))
-                returnValue = "0";
-            else if (value == InterString.Get("窗口全屏"))
-                returnValue = "1";
-            else if (value == InterString.Get("窗口化"))
-                returnValue = "2";
-            return returnValue;
+            yield return null;
+            yield return null;
+            PintarTela();
+        }
+
+        void PintarTela()
+        {
+            var cheia = OmniDeck.ModoDeTela.Cheia;
+            var modo = Manager.GetElement<SelectionButton_Setting>("Screen");
+            modo.SetModeText(InterString.Get(cheia ? "Tela cheia" : "Janela"));
+            modo.SetNoteText(InterString.Get(cheia ? "Ocupa o monitor em que o jogo está" : "Abre em 1600 x 900 ou no último tamanho escolhido"));
+            var tamanho = Manager.GetElement<SelectionButton_Setting>("Resolution");
+            tamanho.SetButtonText(InterString.Get("Tamanho da janela"));
+            tamanho.SetNoteText(InterString.Get("Define o tamanho do jogo no modo janela"));
+            tamanho.SetModeText($"{Screen.width} x {Screen.height}");
+            tamanho.gameObject.SetActive(!cheia); // em tela cheia, o tamanho e o do monitor
         }
         #endregion
 
         #region Resolution
-        private void InitializeResolution()
-        {
-            var button = Manager.GetElement<SelectionButton_Setting>("Resolution");
-            button.SetClickEvent(OnResolutionChange);
-
-            string resolution = $"{Screen.width} x {Screen.height}";
-
-#if UNITY_ANDROID
-            if (Config.Have("Resolution"))
-                resolution = Config.Get("Resolution", "1920 x 1080");
-            Screen.SetResolution(int.Parse(Regex.Split(resolution, " x ")[0]), int.Parse(Regex.Split(resolution, " x ")[1]), FullScreenMode.FullScreenWindow);
-#endif
-            button.SetModeText(resolution);
-
-            SystemEvent.OnResolutionChange += SetResolutionText;
-        }
         private void OnResolutionChange()
         {
-            List<string> selections = new List<string>
+            var selections = new List<string> { InterString.Get("Tamanho da janela"), string.Empty };
+            foreach (var t in OmniDeck.ModoDeTela.Tamanhos())
+                selections.Add($"{t.x} x {t.y}");
+            UIManager.ShowPopupSelection(selections, () =>
             {
-                InterString.Get("分辨率"),
-                string.Empty
-            };
-            foreach (var resolution in Screen.resolutions)
-            {
-                string selection = Regex.Split(resolution.ToString(), " @ ")[0];
-#if !UNITY_EDITOR && UNITY_ANDROID
-                int height = int.Parse(Regex.Split(selection, " x ")[0]);
-                int width = int.Parse(Regex.Split(selection, " x ")[1]);
-                if (height > width)
-                {
-                    var cache = height;
-                    height = width;
-                    width = cache;
-                }
-                if (height > 540)
-                {
-                    string r = (width * 540 / height).ToString() + " x " + 540.ToString();
-                    if(!selections.Contains(r))
-                        selections.Add(r);
-                }
-                if(height > 720)
-                {
-                    string r = (width * 720 / height).ToString() + " x " + 720.ToString();
-                    if (!selections.Contains(r))
-                        selections.Add(r);
-                }
-                if (height > 1080)
-                {
-                    string r = (width * 1080 / height).ToString() + " x " + 1080.ToString();
-                    if (!selections.Contains(r))
-                        selections.Add(r);
-                }
-                if (height > 1200)
-                {
-                    string r = (width * 1200 / height).ToString() + " x " + 1200.ToString();
-                    if (!selections.Contains(r))
-                        selections.Add(r);
-                }
-                if (height > 1440)
-                {
-                    string r = (width * 1440 / height).ToString() + " x " + 1440.ToString();
-                    if (!selections.Contains(r))
-                        selections.Add(r);
-                }
-                if (height > 1600)
-                {
-                    string r = (width * 1600 / height).ToString() + " x " + 1600.ToString();
-                    if (!selections.Contains(r))
-                        selections.Add(r);
-                }
-                if (height > 2160)
-                {
-                    string r = (width * 2160 / height).ToString() + " x " + 2160.ToString();
-                    if (!selections.Contains(r))
-                        selections.Add(r);
-                }
-                selection = width.ToString() + " x " + height.ToString();
-#endif
-                if (!selections.Contains(selection))
-                    selections.Add(selection);
-            }
-
-            //selections.Add("3600 x 1620");
-
-            UIManager.ShowPopupSelection(selections, OnResolutioSelection);
-        }
-        private void OnResolutioSelection()
-        {
-            string selected = EventSystem.current.
-                currentSelectedGameObject.GetComponent<SelectionButton>().GetButtonText();
-            Screen.SetResolution(int.Parse(Regex.Split(selected, " x ")[0]), int.Parse(Regex.Split(selected, " x ")[1]), Screen.fullScreen);
-            SetResolutionText();
-            Config.Set("Resolution", selected);
-        }
-        private void SetResolutionText()
-        {
-            string resolution = $"{Screen.width} x {Screen.height}";
-            var button = Manager.GetElement<SelectionButton_Setting>("Resolution");
-            button.SetModeText(resolution);
+                var partes = Regex.Split(TextoEscolhido(), " x ");
+                OmniDeck.ModoDeTela.PorJanela(new Vector2Int(int.Parse(partes[0]), int.Parse(partes[1])));
+                StartCoroutine(PintarDepois());
+            });
         }
         #endregion
 
@@ -1665,20 +1556,66 @@ namespace MDPro3
         }
         #endregion
 
-        #region AutoRPS
-        private void InitializeAutoRPS()
+        #region Animacoes
+        readonly List<(SelectionButton_Setting botao, OmniDeck.Duelo.TipoDeAnimacao? tipo)> ritmos = new List<(SelectionButton_Setting, OmniDeck.Duelo.TipoDeAnimacao?)>();
+        SelectionButton_Setting verCenas;
+
+        // Uma linha por tipo de animacao do duelo. Cada clique sobe 1x; depois de 5x, volta para 1x.
+        void MostrarAnimacoes(SelectionToggle_Setting pagina)
         {
-            var button = Manager.GetElement<SelectionButton_Setting>("AutoRPS");
-            button.SetClickEvent(OnAutoRPSClick);
-            var config = Config.GetBool("AutoRPS", false);
-            button.SetModeText(InterString.Get(config ? "开" : "关"));
+            if (ritmos.Count == 0)
+            {
+                foreach (Transform antigo in pagina.Conteudo)
+                    antigo.gameObject.SetActive(false);
+                Linha(null, "Todas as animações", "Muda a velocidade de todos os tipos de uma vez");
+                foreach (var (tipo, nome, explicacao) in OmniDeck.Duelo.RitmoDoDuelo.Tipos)
+                    Linha(tipo, nome, explicacao);
+                verCenas = Copiar("Ver cenas dos monstros", "Abre a lista com a cena de cada monstro");
+                verCenas.SetModeText(string.Empty);
+                verCenas.SetClickEvent(() =>
+                {
+                    Program.instance.cutin.returnServant = this;
+                    Program.instance.menu.OnCutin();
+                });
+            }
+            verCenas.gameObject.SetActive(Program.instance.currentServant != Program.instance.ocgcore);
+            PintarRitmos();
+
+            void Linha(OmniDeck.Duelo.TipoDeAnimacao? tipo, string nome, string explicacao)
+            {
+                var botao = Copiar(nome, explicacao);
+                botao.SetClickEvent(() => Acelerar(tipo));
+                ritmos.Add((botao, tipo));
+            }
+
+            SelectionButton_Setting Copiar(string nome, string explicacao)
+            {
+                var botao = Instantiate(Manager.GetElement<SelectionButton_Setting>("Screen"), pagina.Conteudo);
+                botao.name = "Animacao " + nome;
+                botao.SetButtonText(InterString.Get(nome));
+                botao.SetNoteText(InterString.Get(explicacao));
+                return botao;
+            }
         }
-        private void OnAutoRPSClick()
+
+        void Acelerar(OmniDeck.Duelo.TipoDeAnimacao? tipo)
         {
-            var button = Manager.GetElement<SelectionButton_Setting>("AutoRPS");
-            var config = Config.GetBool("AutoRPS", false);
-            button.SetModeText(InterString.Get(config ? "关" : "开"));
-            Config.SetBool("AutoRPS", !config);
+            var atual = tipo.HasValue ? OmniDeck.Duelo.RitmoDoDuelo.De(tipo.Value) : OmniDeck.Duelo.RitmoDoDuelo.DeTodos;
+            var novo = atual % OmniDeck.Duelo.RitmoDoDuelo.Maximo + 1;
+            foreach (var (_, outro) in ritmos)
+                if (outro.HasValue && (!tipo.HasValue || outro == tipo))
+                    OmniDeck.Duelo.RitmoDoDuelo.Por(outro.Value, novo);
+            Config.Save();
+            PintarRitmos();
+        }
+
+        void PintarRitmos()
+        {
+            foreach (var (botao, tipo) in ritmos)
+            {
+                var valor = tipo.HasValue ? OmniDeck.Duelo.RitmoDoDuelo.De(tipo.Value) : OmniDeck.Duelo.RitmoDoDuelo.DeTodos;
+                botao.SetModeText(valor == 0 ? InterString.Get("Variadas") : valor + "x");
+            }
         }
         #endregion
 

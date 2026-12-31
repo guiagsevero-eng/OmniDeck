@@ -321,6 +321,21 @@ namespace MDPro3
             textura.mipMapBias = -0.7f;
         }
 
+        /// <summary>Desenha a carta inteira na textura do CardRenderer, com a imagem da carta estendida quando ela existe.</summary>
+        public static bool Desenhar(int code, Texture2D arte)
+        {
+            var estendida = CardRenderer.NeedRushDuelStyle(code) ? null : OmniDeck.Cartas.CartasEstendidas.Abrir(code);
+            try
+            {
+                return Program.instance.cardRenderer.RenderCard(code, arte, estendida);
+            }
+            finally
+            {
+                if (estendida != null)
+                    Destroy(estendida);
+            }
+        }
+
         public static async Task<Texture2D> LoadCardAsync(int code, bool cache = false)
         {
             if (cachedCards.TryGetValue(code, out var returnValue))
@@ -350,7 +365,7 @@ namespace MDPro3
 
             lock (cachedCards)
             {
-                if (!Program.instance.cardRenderer.RenderCard(code, task.Result))
+                if (!Desenhar(code, task.Result))
                 {
                     if (cache)
                         if (!cachedCards.ContainsKey(code))
@@ -388,9 +403,14 @@ namespace MDPro3
 
         }
 
+        /// <summary>Verso padrao da partida: o que aparece em carta virada ou ainda carregando.</summary>
+        public static Texture2D Verso => container == null ? null : container.unknownCard.texture;
+
         public IEnumerator LoadCardToRawImageWithoutMaterialAsync(RawImage rawImage, int code, bool cache = true)
         {
             var task = LoadCardAsync(code, cache);
+            if (!task.IsCompleted && rawImage != null)
+                rawImage.texture = Verso;
             while (!task.IsCompleted)
                 yield return null;
 

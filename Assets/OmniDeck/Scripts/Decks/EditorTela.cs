@@ -10,6 +10,12 @@ namespace OmniDeck.Decks
     /// <summary>O que o editor mostra e nao faz parte do deck: colecao, essencias, favoritas e imagens.</summary>
     public interface IContextoEditor : IColecao
     {
+        /// <summary>Copias que o jogador tem desta arte, nesta raridade.</summary>
+        int Copias(int id, string raridadeId);
+        /// <summary>Copias que o jogador tem desta arte, em qualquer raridade.</summary>
+        int Artes(int id);
+        /// <summary>Booster em que esta arte mais sai. Nulo quando nao sai em nenhum.</summary>
+        string OndeSai(int id);
         int Essencias(string raridadeId);
         bool Favorita(int raiz);
         void AlternarFavorita(int raiz);
@@ -18,7 +24,9 @@ namespace OmniDeck.Decks
         void Arte(RawImage destino, int cartaId);
         string Traduzir(string frase, params string[] valores);
         /// <summary>O jogador abriu esta carta: entra em "Recentes".</summary>
-        void Vista(int raiz);
+        void Vista(int id);
+        /// <summary>Saiu de um booster e o jogador ainda nao abriu: ganha o balao "New".</summary>
+        bool Nova(int id);
         /// <summary>Duelos ja jogados com o deck, do mais antigo ao mais novo.</summary>
         IReadOnlyList<DueloJogado> Duelos(string deck);
         /// <summary>Por raiz, quantas copias pede o deck salvo que mais usa a carta.</summary>
@@ -61,7 +69,7 @@ namespace OmniDeck.Decks
         /// <summary>O deck ainda nao tem arquivo: nao ha o que excluir.</summary>
         public bool Novo { get; set; }
 
-        /// <summary>Pedidos que saem do editor: voltar, salvar, importar, exportar, copiar_lista, excedentes, ampliar, desmontar, fabricar, fabricar_faltam, fabricar_tudo, aparencia, excluir, lista.</summary>
+        /// <summary>Pedidos que saem do editor: voltar, salvar, importar, exportar, copiar_lista, excedentes, ampliar, desmontar:raridade, fabricar:raridade, melhorar:raridade, fabricar_faltam, fabricar_tudo, aparencia, excluir, lista.</summary>
         public event Action<string, int> Pediu;
 
         public void Abrir(EditorDeck editor, ColecaoConsulta novaConsulta, IBancoCartas novoBanco, IReadOnlyList<ListaLimites> novasListas, IContextoEditor novoContexto, int selecionada)
@@ -73,6 +81,8 @@ namespace OmniDeck.Decks
             banco = novoBanco;
             listas = novasListas;
             contexto = novoContexto;
+            RaridadeVista = null;
+            arteNoDeck = null;
             Selecionada = selecionada;
             ZonaSelecionada = editor.Contar(selecionada) > 0 ? banco.De(selecionada)?.ZonaPropria : null;
             Colunas = L.medidas.colunasColecaoPadrao;
@@ -165,12 +175,19 @@ namespace OmniDeck.Decks
         void Pedir(string acao, int carta = 0) => Pediu?.Invoke(acao, carta);
         static Color Cor(string hex) => Pincel.Cor(hex);
 
-        public void Ver(int cartaId, Zona? zona)
+        /// <summary>Raridade do quadro clicado na colecao. Nula mostra todas as da carta.</summary>
+        internal string RaridadeVista { get; private set; }
+        // A arte que esta no deck, enquanto o jogador olha outras que ainda nao tem.
+        (int id, Zona? zona)? arteNoDeck;
+
+        public void Ver(int cartaId, Zona? zona, string raridade = null)
         {
+            RaridadeVista = zona.HasValue ? null : raridade;
+            arteNoDeck = null;
             Selecionada = cartaId;
             ZonaSelecionada = zona;
             if (banco.De(cartaId) != null)
-                contexto.Vista(Ficha(cartaId).Raiz);
+                contexto.Vista(cartaId);
             PintarCarta();
             Marcar();
         }
@@ -179,6 +196,18 @@ namespace OmniDeck.Decks
         {
             foreach (var carta in zonas.Values.SelectMany(z => z.Cartas).Concat(naGrade.Values))
                 carta.Marcar();
+            foreach (var z in zonas.Values)
+                Empilhar(z);
+        }
+
+        // Com muitas cartas na linha elas se sobrepoem: a da direita fica por cima, e a escolhida acima de todas.
+        void Empilhar(ZonaNaTela z)
+        {
+            foreach (var carta in z.Cartas)
+                carta.Rect.SetAsLastSibling();
+            foreach (var carta in z.Cartas)
+                if (carta.Escolhida)
+                    carta.Rect.SetAsLastSibling();
         }
 
         void Favoritar(int raiz)
@@ -209,7 +238,7 @@ namespace OmniDeck.Decks
             if (segundo)
                 PorOuTirar(id, zona, carta.Lugar);
             else
-                Ver(id, zona);
+                Ver(id, zona, carta.Raridade);
         }
 
         /// <summary>Dois cliques ou botao direito: na colecao, poe uma copia no deck; no deck, tira uma.</summary>
@@ -219,6 +248,13 @@ namespace OmniDeck.Decks
                 Editor.Remover(NoDeck(Ficha(id), zona.Value), zona.Value, lugar);
             else
                 Mexer(Editor.MotivoRecusa(id, Ficha(id).ZonaPropria), () => Editor.Adicionar(id, Ficha(id).ZonaPropria));
+        }
+
+        /// <summary>Segurar uma carta: mais uma copia, na mesma parte do deck ou na parte propria dela. O limite da lista vale, e o aviso diz qual e.</summary>
+        public void PorMaisUma(int id, Zona? zona)
+        {
+            var destino = zona ?? Ficha(id).ZonaPropria;
+            Mexer(Editor.MotivoRecusa(id, destino), () => Editor.Adicionar(id, destino));
         }
 
         void Mexer(string recusa, Action fazer)
@@ -295,6 +331,21 @@ namespace OmniDeck.Decks
                     p.Forma(item.transform, "ligada", 0f, 0f, 97f, 50f, Cor("#1f5cb0"), 6f);
                 p.Imagem(item.transform, "essencias/" + r.id, 6f, 5f, 40f, 40f);
                 p.Texto(item.transform, "saldo", 51f, 12f, 46f, 26f, saldo(r.id).ToString(), 19f, p.Do("texto"), true);
+                var x = 90f + 7f + i * passo - 70f;
+                Image nome = null;
+                item.Passou = dentro =>
+                {
+                    if (nome == null && dentro)
+                    {
+                        nome = p.Forma(pai, "nome_" + r.id, x, 74f, 237f, 34f, new Color32(6, 13, 26, 245), 6f, Cor("#2a4a78"));
+                        nome.raycastTarget = false;
+                        p.Texto(nome.transform, "texto", 0f, 0f, 237f, 34f, MDPro3.InterString.Get(r.nome), 18f, p.Do("texto"), true).alignment = TextAlignmentOptions.Center;
+                    }
+                    if (nome == null)
+                        return;
+                    nome.gameObject.SetActive(dentro);
+                    nome.transform.SetAsLastSibling();
+                };
             }
         }
 
@@ -332,15 +383,10 @@ namespace OmniDeck.Decks
                 p.Imagem(areaCarta, "atributos/" + (c.Categoria == Categoria.Monstro ? c.Atributo.ToString().ToLowerInvariant() : Desenho(c)), w - 46f, 8f, 46f, 46f);
 
             var arte = p.Vazio(areaCarta, "imagem", null, 0f, 72f, 192f, 280f, () => Pedir("ampliar", c.Id));
+            arte.Segurado = () => PorMaisUma(c.Id, ZonaSelecionada);
             contexto.Arte(Arte(arte.transform, 192f, 280f, pecas.carta), c.Id);
             var artes = banco.Todas.Where(x => x.Raiz == c.Raiz).OrderBy(x => x.Id).Select(x => x.Id).ToList();
-            if (artes.Count > 1)
-            {
-                var qual = artes.IndexOf(c.Id);
-                var trocar = p.Botao(arte.transform, "trocar_arte", "chip", 0f, 238f, 34f, null, T("Arte [?] de [?]", qual + 1, artes.Count), () => TrocarArte(c.Id, artes[(qual + 1) % artes.Count]), tamanho: 15f, margem: 12f, ligado: true);
-                trocar.Direito = () => TrocarArte(c.Id, artes[(qual + artes.Count - 1) % artes.Count]);
-                ((RectTransform)trocar.transform).anchoredPosition = new Vector2((192f - ((RectTransform)trocar.transform).sizeDelta.x) / 2f, -238f);
-            }
+            var qual = artes.IndexOf(c.Id);
 
             var y = 72f;
             void Dado(string icone, string valor, string rotulo, Color? cor = null)
@@ -364,7 +410,7 @@ namespace OmniDeck.Decks
                 if (!link)
                     Dado("defesa", Valor(c.Def), "DEF");
             }
-            int limite = Editor.Limite(c.Id), tenho = contexto.Copias(c.Raiz);
+            int limite = Editor.Limite(c.Id), tenho = contexto.Artes(c.Id);
             Dado("copiar", limite == 0 ? T("Proibida") : T("Até [?]", Copias(limite)), null, limite == 0 ? p.Do("erro") : (Color?)null);
             Dado("colecao", tenho > 0 ? T("Você tem [?]", tenho) : T("Você não tem"), null, tenho > 0 ? (Color?)null : p.Do("aviso"));
             if (!c.DoAdicional)
@@ -397,15 +443,20 @@ namespace OmniDeck.Decks
             var favorita = contexto.Favorita(c.Raiz);
             Acao(0, "favoritar", favorita ? "favorito_ligado" : "favorito", favorita ? T("Favorita") : T("Favoritar"), () => Favoritar(c.Raiz), favorita);
             Acao(1, "relacionadas", "relacionadas", T("Relacionadas"), () => Relacionadas(c));
-            Acao(2, "ampliar", "ampliar", T("Ampliar"), () => Pedir("ampliar", c.Id));
-            void Acao(int i, string nome, string icone, string rotulo, Action acao, bool ligado = false)
+            // Clicar na carta ja amplia: com outras artes, este lugar e da troca. O botao direito volta uma arte.
+            if (artes.Count > 1)
+                Acao(2, "trocar_arte", "embaralhar", T("Outra arte"), () => TrocarArte(c.Id, artes[(qual + 1) % artes.Count])).Direito = () => TrocarArte(c.Id, artes[(qual + artes.Count - 1) % artes.Count]);
+            else
+                Acao(2, "ampliar", "ampliar", T("Ampliar"), () => Pedir("ampliar", c.Id));
+            BotaoEditor Acao(int i, string nome, string icone, string rotulo, Action acao, bool ligado = false)
             {
                 var b = p.Vazio(areaCarta, nome, "botao", i * (terco + 12f), acoesY, terco, 58f, acao, true, ligado);
                 p.Imagem(b.transform, "icones/" + icone, (terco - 24f) / 2f, 6.5f, 24f, 24f);
                 p.Texto(b.transform, "texto", 0f, 32.5f, terco, 19f, rotulo, 14f, texto, false, HorizontalAlignmentOptions.Center);
+                return b;
             }
 
-            PintarRaridade(c, rarY, w, tenho);
+            PintarRaridade(c, rarY, w);
         }
 
         // "Arquétipo: Anjoléquia". Cada nome mostra as cartas dele; os que nao cabem na linha ficam de fora.
@@ -431,10 +482,24 @@ namespace OmniDeck.Decks
         // No deck, todas as copias com esta arte trocam juntas.
         void TrocarArte(int de, int para)
         {
-            var zona = ZonaSelecionada;
-            Editor.TrocarArte(de, para);
-            Ver(para, zona);
+            var (origem, zona) = arteNoDeck ?? (de, ZonaSelecionada);
+            var c = Ficha(para);
+            // Sem nenhuma copia da carta, a arte comum continua valendo para montar o deck.
+            var livres = c.Id == c.Raiz && contexto.Copias(c.Raiz) == 0 ? int.MaxValue : contexto.Artes(para) - Exatas(para);
+            if (origem == para || livres > 0)
+            {
+                Editor.TrocarArte(origem, para, livres);
+                Ver(para, zona);
+                return;
+            }
+            Ver(para, null);
+            arteNoDeck = (origem, zona);
+            Recado(MotivoDaArte(para));
         }
+
+        int Exatas(int id) => Editor.Deck.Todas.Count(x => x == id);
+
+        string MotivoDaArte(int id) => contexto.Artes(id) > 0 ? T("Todas as suas cópias desta arte já estão no deck.") : T("Você ainda não tem esta arte. Ela sai em um booster.");
 
         void NaPrevia(int id)
         {
@@ -466,30 +531,63 @@ namespace OmniDeck.Decks
         int NoDeck(Carta c, Zona zona) => Editor.Deck.Da(zona).LastOrDefault(id => id == c.Id) is var igual && igual != 0 ? igual
             : Editor.Deck.Da(zona).LastOrDefault(id => banco.De(id)?.Raiz == c.Raiz);
 
-        void PintarRaridade(Carta c, float y, float w, int tenho)
+        /// <summary>Raridades em que da para fabricar a carta. A comum vale para todas.</summary>
+        List<EconomiaCartas.Raridade> Fabricaveis(Carta c) => pecas.Economia.raridades.Where(r => r.Ordem == 0 || c.Raridades.Contains(r.id)).ToList();
+        List<EconomiaCartas.Raridade> NaColecao(Carta c) => pecas.Economia.raridades.Where(r => contexto.Copias(c.Id, r.id) > 0).ToList();
+
+        // Mostra as copias do jogador; sem nenhuma, a comum, que e a que se fabrica direto.
+        void PintarRaridade(Carta c, float y, float w)
         {
-            var r = pecas.Economia.De(c.Raridade);
-            var saldo = contexto.Essencias(r.id);
+            var minhas = NaColecao(c);
+            if (minhas.All(m => m.id != RaridadeVista))
+                RaridadeVista = null;
+            else
+                minhas.RemoveAll(m => m.id != RaridadeVista);
+            var alternativa = c.Id != c.Raiz;
+            var fabricaveis = Fabricaveis(c);
+            var comum = pecas.Economia.raridades[0];
+            var r = minhas.LastOrDefault() ?? comum;
             var caixa = p.Forma(areaCarta, "raridade", 0f, y, w, 126f, Cor("#0c1930"), 6f, Cor("#2a4264")).transform;
             Pincel.SemTema(p.Forma(caixa, "cor", 0f, 0f, 4f, 126f, Cor(r.cor), new Vector4(4f, 0f, 0f, 4f)));
             p.Imagem(caixa, "essencias/" + r.id, 16f, 10f, 52f, 52f);
-            p.Texto(caixa, "nome", 78f, 14f, w - 90f, 23f, r.nome, 19f, p.Do("texto"), true);
-            p.Texto(caixa, "saldo", 78f, 37.5f, w - 90f, 20f, saldo == 1 ? T("1 essência") : T("[?] essências", saldo), 15f, p.Do("textoApoio"));
+            var nome = minhas.Count < 2 ? r.nome : string.Join(" · ", minhas.AsEnumerable().Reverse().Select(m => contexto.Copias(c.Id, m.id) + " " + m.nome));
+            p.Texto(caixa, "nome", 78f, 11.5f, w - 90f, 28f, nome, minhas.Count < 2 ? 19f : 16f, p.Do("texto"), true).overflowMode = TextOverflowModes.Ellipsis;
+            var saldo = contexto.Essencias(comum.id);
+            p.Texto(caixa, "saldo", 78f, 34.5f, w - 90f, 26f, alternativa ? (contexto.OndeSai(c.Id) is string onde ? T("Sai em: [?]", onde) : T("Esta carta não sai em nenhum booster.")) : fabricaveis.Count > 1 ? T("Existe em [?] raridades", fabricaveis.Count) : saldo == 1 ? T("1 essência") : T("[?] essências", saldo), 15f, p.Do("textoApoio")).overflowMode = TextOverflowModes.Ellipsis;
             // Metade para cada um; quem nao cabe na metade toma espaco do outro.
-            float total = w - 41f, a = Conteudo("+" + r.desmontar, T("Desmontar")) + 12f, b = Conteudo("−" + r.fabricar, T("Fabricar")) + 12f;
-            a = Mathf.Max(Mathf.Min(total / 2f, total - b), a);
-            Troca("desmontar", "botao", 16f, a, "+" + r.desmontar, T("Desmontar"), tenho > 0);
-            Troca("fabricar", "primario", 28f + a, total - a, "−" + r.fabricar, T("Fabricar"), saldo >= r.fabricar);
-            float Conteudo(string valor, string rotulo) => 22f + 6f + p.Largura(valor, 19f, true) + 6f + p.Largura(rotulo, 15f, false);
-            void Troca(string acao, string estilo, float x, float largura, string valor, string rotulo, bool ativo)
+            // Mais de uma raridade: o preco e o saldo de cada uma aparecem na janela da escolha.
+            var escolhe = fabricaveis.Count > 1;
+            string preco = escolhe || alternativa ? string.Empty : "−" + comum.fabricar, ganho = "+" + r.desmontar, desmontar = T("Desmontar"), qual = null;
+            float total = w - 41f, b = Conteudo(preco, T(alternativa ? "Ver no booster" : "Fabricar")) + 8f;
+            if (minhas.Count == 1)
             {
-                var botao = p.Vazio(caixa, acao, estilo, x, 70f, largura, 46f, () => Pedir(acao, c.Id), ativo,
-                    apagado: acao == "fabricar" ? () => Pedir(acao, c.Id) : null); // sem essencia, o clique mostra onde conseguir
+                // "Desmontar Comum" em uma linha; nome comprido vai para a linha de baixo.
+                if (Conteudo(ganho, T("Desmontar [?]", r.nome)) + 8f + b <= total)
+                    desmontar = T("Desmontar [?]", r.nome);
+                else
+                    qual = r.nome;
+            }
+            var a = Mathf.Max(Conteudo(ganho, desmontar), qual == null ? 0f : Conteudo(ganho, string.Empty) + p.Largura(qual, 12f, false)) + 8f;
+            a = Mathf.Max(Mathf.Min(total / 2f, total - b), a);
+            Troca("desmontar", "botao", 16f, a, ganho, desmontar, minhas.Count > 0, minhas.Count > 1 ? () => EscolherRaridade(c, true) : (Action)(() => Pedir("desmontar:" + r.id, c.Id)), qual);
+            // A arte alternativa nao se fabrica: ela sai no booster dela.
+            if (alternativa)
+                Troca("pacote", "primario", 28f + a, total - a, preco, T("Ver no booster"), true, () => Pedir("boosters", c.Id));
+            else
+                Troca("fabricar", "primario", 28f + a, total - a, preco, T("Fabricar"), escolhe || saldo >= comum.fabricar, escolhe ? () => EscolherRaridade(c, false) : (Action)(() => Pedir("fabricar:" + comum.id, c.Id)));
+            float Conteudo(string valor, string rotulo) => 22f + 6f + (valor.Length == 0 ? 0f : p.Largura(valor, 19f, true) + 6f) + p.Largura(rotulo, 15f, false);
+            void Troca(string acao, string estilo, float x, float largura, string valor, string rotulo, bool ativo, Action aoClicar, string embaixo = null)
+            {
+                var botao = p.Vazio(caixa, acao, estilo, x, 70f, largura, 46f, aoClicar, ativo, apagado: acao == "fabricar" ? aoClicar : null); // sem essencia, o clique mostra onde conseguir
                 var cor = ativo ? p.Do("texto") : Cor("#5f7396");
-                var cx = (largura - Conteudo(valor, rotulo)) / 2f;
+                var cx = (largura - Mathf.Max(Conteudo(valor, rotulo), embaixo == null ? 0f : Conteudo(valor, string.Empty) + p.Largura(embaixo, 12f, false))) / 2f;
                 p.Imagem(botao.transform, "icones/" + acao, cx, 12f, 22f, 22f, ativo ? 1f : 0.35f);
-                p.Texto(botao.transform, "valor", cx + 28f, 0f, 40f, 46f, valor, 19f, cor, true);
-                p.Texto(botao.transform, "rotulo", cx + 34f + p.Largura(valor, 19f, true), 0f, 90f, 46f, rotulo, 15f, cor);
+                if (valor.Length > 0)
+                    p.Texto(botao.transform, "valor", cx + 28f, 0f, 40f, 46f, valor, 19f, cor, true);
+                var depois = cx + 28f + (valor.Length == 0 ? 0f : p.Largura(valor, 19f, true) + 6f);
+                p.Texto(botao.transform, "rotulo", depois, embaixo == null ? 0f : -7f, largura, 46f, rotulo, 15f, cor);
+                if (embaixo != null)
+                    p.Texto(botao.transform, "qual", depois, 9f, largura, 46f, embaixo, 12f, cor);
             }
         }
 
@@ -515,7 +613,8 @@ namespace OmniDeck.Decks
         sealed class ZonaNaTela
         {
             public RectTransform Area, Vazia;
-            public float Largura;
+            /// <summary>Distancia de uma carta para a seguinte e de uma linha para a outra.</summary>
+            public Vector2 Passo;
             public int Colunas = 1;
             public readonly List<CartaNaTela> Cartas = new List<CartaNaTela>();
         }
@@ -560,15 +659,19 @@ namespace OmniDeck.Decks
             p.Botao(areaCabecalho, "desfazer", "botao", x - 116f, 4f, 44f, "desfazer", null, Editor.Desfazer, 46f, ativo: Editor.PodeDesfazer);
 
             // Partes do deck
-            float side = Editor.Deck.Side.Count > 0 ? M.alturaSide : M.alturaSideVazio, y = M.alturaCabecalhoDeck + vao;
-            var principal = h - y - 3f * M.alturaFaixa - M.alturaAdicional - side - 5f * vao;
+            var y = M.alturaCabecalhoDeck + vao;
+            // Um tamanho so para as tres partes, que nao depende de quantas cartas ha no deck.
+            float sobra = M.deslocamentoPilha * 2f, entre = M.espacoEntreCartas;
+            var linha = (h - y - 3f * M.alturaFaixa - 5f * vao - (M.linhasPrincipal - 1) * entre) / (M.linhasPrincipal + 2);
+            var largura = Mathf.Min((linha - sobra) * M.proporcaoCarta, (w - 4f - (M.cartasPorLinha - 1) * entre) / M.cartasPorLinha - sobra);
+            var principal = M.linhasPrincipal * linha + (M.linhasPrincipal - 1) * entre;
             // As primeiras copias sao as que o jogador tem; as que passarem disso ficam apagadas.
             var usadas = new Dictionary<int, int>();
-            foreach (var (zona, altura) in new[] { (Zona.Principal, principal), (Zona.Adicional, M.alturaAdicional), (Zona.Side, side) })
+            foreach (var (zona, altura) in new[] { (Zona.Principal, principal), (Zona.Adicional, linha), (Zona.Side, linha) })
             {
                 Faixa(zona, y, w);
                 y += M.alturaFaixa + vao;
-                PintarZona(zona, y, w, altura, usadas);
+                PintarZona(zona, y, w, altura, largura, usadas);
                 y += altura + vao;
             }
         }
@@ -632,7 +735,7 @@ namespace OmniDeck.Decks
             return melhor;
         }
 
-        void PintarZona(Zona zona, float y, float w, float h, Dictionary<int, int> usadas)
+        void PintarZona(Zona zona, float y, float w, float h, float largura, Dictionary<int, int> usadas)
         {
             var z = zonas[zona];
             z.Area.anchoredPosition = new Vector2(0f, -y);
@@ -652,16 +755,10 @@ namespace OmniDeck.Decks
             }
             var M = L.medidas;
             float sobra = M.deslocamentoPilha * 2f, vao = M.espacoEntreCartas;
-            var (largura, colunas) = Encaixe(ids.Count, w - 4f, h, vao, sobra, M);
-            var altura = largura / M.proporcaoCarta;
-            z.Colunas = colunas;
-            if (!Mathf.Approximately(z.Largura, largura))
-            {
-                foreach (var carta in z.Cartas)
-                    p.Tirar(carta.Rect);
-                z.Cartas.Clear();
-                z.Largura = largura;
-            }
+            // Passou do que cabe na linha: as cartas chegam mais perto uma da outra, sem mudar de tamanho.
+            var linhas = zona == Zona.Principal ? M.linhasPrincipal : 1;
+            var colunas = z.Colunas = Mathf.Max(M.cartasPorLinha, (ids.Count + linhas - 1) / linhas);
+            var passo = z.Passo = new Vector2(Mathf.Min(largura + sobra + vao, (w - 4f - largura) / (colunas - 1)), largura / M.proporcaoCarta + sobra + vao);
             while (z.Cartas.Count < ids.Count)
                 z.Cartas.Add(new CartaNaTela(this, z.Area, largura));
             for (var i = 0; i < ids.Count; i++)
@@ -670,10 +767,12 @@ namespace OmniDeck.Decks
                 usadas.TryGetValue(raiz, out var antes);
                 usadas[raiz] = antes + 1;
                 z.Cartas[i].Lugar = i;
-                z.Cartas[i].Por(ids[i], 2f + i % colunas * (largura + sobra + vao), sobra + i / colunas * (altura + sobra + vao), zona, antes >= contexto.Copias(raiz));
+                z.Cartas[i].Coberta = (i + 1) % colunas == 0 || i == ids.Count - 1 ? 0f : Mathf.Max(0f, largura - passo.x);
+                z.Cartas[i].Por(ids[i], 2f + i % colunas * passo.x, sobra + i / colunas * passo.y, zona, antes >= contexto.Copias(raiz));
             }
             for (var i = ids.Count; i < z.Cartas.Count; i++)
                 z.Cartas[i].Guardar();
+            Empilhar(z);
         }
 
         void Tracejado(Transform pai, float w, float h, Color cor)
@@ -721,20 +820,14 @@ namespace OmniDeck.Decks
             return selo.rectTransform;
         }
 
-        RectTransform SeloNoDeck(Transform carta, float h, string n)
+        /// <summary>Balao "New", com a ponta virada para a carta. Sai um pouco pelo canto de cima, a direita.</summary>
+        internal static Image BalaoNova(Pincel p, Transform carta, float w, float tamanho)
         {
-            var largura = 14f + 11.25f / 15f * 17f + 4.42f + p.Largura(n, 17f, true);
-            var selo = p.Forma(carta, "no_deck", 0f, h - 28f, largura, 28f, new Color32(12, 122, 70, 242), new Vector4(0f, 7f, 0f, 5f));
-            Pincel.SemTema(selo);
-            Visto(selo.transform, 7f, 0f, 27f, 17f);
-            p.Texto(selo.transform, "n", 7f + 11.25f / 15f * 17f + 4.42f, 0f, largura, 27f, n, 17f, Color.white, true);
-            return selo.rectTransform;
-        }
-
-        void Visto(Transform pai, float x, float y, float h, float tamanho)
-        {
-            var visto = p.Caixa(pai, "visto", x, y + (h - tamanho) / 2f, tamanho * 0.75f, tamanho).gameObject.AddComponent<SinalVisto>();
-            visto.raycastTarget = false;
+            float altura = Mathf.Round(tamanho * 1.5f), largura = p.Largura("New", tamanho, true) + tamanho * 0.9f, raio = altura / 2f;
+            var balao = p.Forma(carta, "nova", w - largura + tamanho * 0.45f, -tamanho * 0.5f, largura, altura, Pincel.Cor("#f0324b"), new Vector4(raio, raio, raio, tamanho * 0.12f), Color.white, Mathf.Max(1f, tamanho * 0.09f));
+            Pincel.SemTema(balao);
+            p.Texto(balao.transform, "texto", 0f, 0f, largura, altura, "New", tamanho, Color.white, true, HorizontalAlignmentOptions.Center);
+            return balao;
         }
 
         // ---------------------------------------------------------------- analise
@@ -801,7 +894,11 @@ namespace OmniDeck.Decks
             [Subtipo.Equipamento] = "Equipamento", [Subtipo.Marcador] = "Marcador"
         };
 
-        public void Fechar() => p.Limpar(areaJanela);
+        public void Fechar()
+        {
+            enterDaJanela = null;
+            p.Limpar(areaJanela);
+        }
 
         // Caixa logo abaixo de um botao; clicar fora fecha.
         RectTransform Janela(string nome, BotaoEditor alvo, float w, float h)
@@ -818,8 +915,9 @@ namespace OmniDeck.Decks
         public void Avisos()
         {
             var problemas = Editor.Validar(Editor.Lista, contexto);
-            var custos = problemas.Where(x => x.Tipo == TipoProblema.FaltaNaColecao).GroupBy(x => banco.De(x.CartaId).Raridade)
-                .Select(g => (raridade: pecas.Economia.De(g.Key), custo: g.Sum(x => x.Quantidade) * pecas.Economia.De(g.Key).fabricar)).ToList();
+            // O que falta para o deck se fabrica em comum, a mais barata.
+            var custos = problemas.Where(x => x.Tipo == TipoProblema.FaltaNaColecao).GroupBy(_ => pecas.Economia.raridades[0])
+                .Select(g => (raridade: g.Key, custo: g.Sum(x => x.Quantidade) * g.Key.fabricar)).ToList();
             const float w = 600f;
             // Lista longa: mostra o que cabe; o resto aparece ao corrigir os primeiros.
             var visiveis = problemas.Take(12).ToList();
@@ -1009,30 +1107,6 @@ namespace OmniDeck.Decks
                 x += rect.sizeDelta.x + 16f;
             }
             Foco(botoes[0]);
-        }
-    }
-
-    /// <summary>Sinal de visto, que a fonte do jogo nao tem.</summary>
-    [RequireComponent(typeof(CanvasRenderer))]
-    public sealed class SinalVisto : MaskableGraphic
-    {
-        protected override void OnPopulateMesh(VertexHelper malha)
-        {
-            malha.Clear();
-            var r = rectTransform.rect;
-            Vector2 Ponto(float x, float y) => new Vector2(r.x + x * r.width, r.y + y * r.height);
-            var espessura = r.height * 0.065f;
-            void Traco(Vector2 a, Vector2 b)
-            {
-                var n = Vector2.Perpendicular((b - a).normalized) * espessura;
-                var i = malha.currentVertCount;
-                foreach (var ponto in new[] { a - n, a + n, b + n, b - n })
-                    malha.AddVert(ponto, color, Vector4.zero);
-                malha.AddTriangle(i, i + 1, i + 2);
-                malha.AddTriangle(i, i + 2, i + 3);
-            }
-            Traco(Ponto(0.14f, 0.5f), Ponto(0.4f, 0.24f));
-            Traco(Ponto(0.36f, 0.22f), Ponto(0.86f, 0.82f));
         }
     }
 

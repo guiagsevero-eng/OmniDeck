@@ -2574,8 +2574,16 @@ namespace MDPro3
             }
         }
 
+        /// <summary>Segundos que cada carta revelada ocupa: vem para o meio da tela, para e volta.</summary>
+        public const float TempoDeRevelar = 1.5f;
+
         public void AnimationConfirm(int id)
         {
+            if ((p.location & (uint)CardLocation.Onfield) == 0)
+            {
+                RevelarNoMeio(id);
+                return;
+            }
             if (!ThisLocationShouldHaveModel(p))
             {
                 CreateModel();
@@ -2624,6 +2632,70 @@ namespace MDPro3
                 ShowFaceDownCardOrNot(NeedShowFaceDownCard());
             });
         }
+        // Na mao do oponente a carta fica de cabeca para baixo e cortada pela borda da tela; no deck e no cemiterio, quase nao aparece.
+        void RevelarNoMeio(int id)
+        {
+            const float ir = 0.25f, parada = 0.85f, alturaNaTela = 0.5f, alturaDaCarta = 8.6f;
+            if (!ThisLocationShouldHaveModel(p))
+            {
+                CreateModel();
+                ModelAt(p);
+                model.SetActive(false);
+            }
+            inAnimation = true;
+            Transform plano = manager.GetElement<Transform>("CardPlane"), pivo = manager.GetElement<Transform>("Pivot"),
+                desvio = manager.GetElement<Transform>("Offset"), giro = manager.GetElement<Transform>("Turn");
+            var antes = (plano.localPosition, plano.localRotation, pivo: pivo.localPosition, desvio: desvio.localPosition, inclina: desvio.localRotation, giro: giro.localRotation);
+            var sequence = DOTween.Sequence().SetLink(model);
+            sequence.AppendInterval(id * TempoDeRevelar);
+            sequence.AppendCallback(() =>
+            {
+                model.SetActive(true);
+                ShowFaceDownCardOrNot(false);
+                AudioManager.PlaySE("SE_CARDVIEW_02");
+                Program.instance.ocgcore.AnunciarCarta(OmniDeck.Duelo.TipoAnuncio.Revelada, this);
+                // De frente para a camera, no meio, sempre com a mesma fatia da altura da tela.
+                var camera = Program.instance.camera_.cameraMain;
+                var longe = alturaDaCarta * pivo.lossyScale.z / alturaNaTela / (2f * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad));
+                var olho = camera.transform;
+                plano.DOMove(olho.position + olho.forward * longe, ir).SetEase(Ease.OutCubic).SetLink(model);
+                plano.DORotateQuaternion(Quaternion.LookRotation(olho.up, -olho.forward), ir).SetEase(Ease.OutCubic).SetLink(model);
+                pivo.DOLocalMove(Vector3.zero, ir).SetLink(model);
+                desvio.DOLocalMove(Vector3.zero, ir).SetLink(model);
+                desvio.DOLocalRotateQuaternion(Quaternion.identity, ir).SetLink(model);
+                giro.DOLocalRotateQuaternion(Quaternion.identity, ir).SetLink(model);
+            });
+            sequence.AppendInterval(ir);
+            sequence.AppendCallback(() =>
+            {
+                var brilho = ABLoader.LoadFromFile("MasterDuel/Effects/other/fxp_card_decide_001", true);
+                brilho.transform.SetPositionAndRotation(desvio.position, desvio.rotation);
+                brilho.transform.localScale = GetCardScale(p);
+                Destroy(brilho, 1f);
+            });
+            sequence.AppendInterval(parada);
+            sequence.AppendCallback(() =>
+            {
+                plano.DOLocalMove(antes.localPosition, ir).SetLink(model);
+                plano.DOLocalRotateQuaternion(antes.localRotation, ir).SetLink(model);
+                pivo.DOLocalMove(antes.pivo, ir).SetLink(model);
+                desvio.DOLocalMove(antes.desvio, ir).SetLink(model);
+                desvio.DOLocalRotateQuaternion(antes.inclina, ir).SetLink(model);
+                if ((p.location & (uint)CardLocation.Hand) == 0)
+                    giro.DOLocalRotateQuaternion(antes.giro, ir).SetLink(model);
+            });
+            sequence.AppendInterval(ir);
+            sequence.OnComplete(() =>
+            {
+                inAnimation = false;
+                if ((p.location & (uint)CardLocation.Hand) > 0)
+                    SetHandToDefault();
+                else if (!ThisLocationShouldHaveModel(p))
+                    Destroy(model);
+                ShowFaceDownCardOrNot(NeedShowFaceDownCard());
+            });
+        }
+
         public void AnimationPositon(float delay = 0)
         {
             if (model == null)

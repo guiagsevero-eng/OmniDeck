@@ -10,18 +10,17 @@ using UnityEngine.UI;
 
 namespace OmniDeck.Confronto
 {
-    public enum EstadoConfronto { Escolha, Confronto, SemResposta, Escolhendo, Contando, Revelando, Efeito, Empate, Vencedor, EscolhendoQuemComeca, OponenteEscolhendo, QuemComeca }
+    public enum EstadoConfronto { Escolha, Confronto, SemResposta, Sorteando, Vencedor, EscolhendoQuemComeca, OponenteEscolhendo, QuemComeca }
 
     /// <summary>Quem duela e com que deck, para o texto da tela.</summary>
     public sealed class DadosDoConfronto
     {
-        public string Eu, MeuDeck, MinhaCaixa;
+        public string Eu;
+        /// <summary>Personagem do perfil. Nulo mostra a figura padrao.</summary>
+        public Texture MeuRetrato;
+        public DeckGuardado MeuDeck;
         public Oponente Ele;
-        /// <summary>Deck trocado do oponente. Nulo: o dele.</summary>
-        public string DeckDele;
         public RegrasDoDuelo Regras;
-        /// <summary>Opcao AutoRPS: o jogo escolhe a jogada.</summary>
-        public bool EscolherSozinho;
     }
 
     /// <summary>
@@ -30,8 +29,6 @@ namespace OmniDeck.Confronto
     /// </summary>
     public sealed partial class ConfrontoTela : MonoBehaviour
     {
-        static readonly string[] Jogadas = { "pedra", "papel", "tesoura" };
-
         Pincel p;
         EscolhaTela escolha;
         ConfrontoConfig config;
@@ -52,12 +49,12 @@ namespace OmniDeck.Confronto
         public bool Aberto => fechar != null;
         public bool Calmo { get; set; } = MovimentoReduzido.Ligado;
         public event Action<EstadoConfronto> Mudou;
-        /// <summary>Pedra 2, papel 3, tesoura 1.</summary>
+        /// <summary>O servidor so decide por pedra 2, papel 3 e tesoura 1: a jogada vai sorteada.</summary>
         public event Action<int> Jogar;
         public event Action<bool> Ordenar;
         public event Action TentarDeNovo, Sair, AbrirDuelo;
         public event Action<string> Som;
-        /// <summary>Jogadas e anuncios da ultima rodada, para os testes.</summary>
+        /// <summary>Anuncios do ultimo sorteio, para os testes.</summary>
         public string UltimaFrase { get; private set; }
         public string FraseDoResultado { get; private set; }
         public (int minha, int dele) UltimoResultado { get; private set; }
@@ -168,10 +165,7 @@ namespace OmniDeck.Confronto
             try
             {
                 await Frente(sinal);
-                await Chegar(() => pediuMao, sinal);
-                for (var rodada = 0; ; rodada++)
-                    if (await Rodada(rodada, sinal))
-                        break;
+                await Sortear(sinal);
                 await Decidir(sinal);
                 Pedir(AbrirDuelo);
             }
@@ -215,117 +209,45 @@ namespace OmniDeck.Confronto
             MostrarFalha(motivo);
         }
 
-        async Awaitable<bool> Rodada(int rodada, CancellationToken sinal)
+        // Uma moeda com o rosto dos dois. O lado que cai e o resultado do servidor; empate la dentro so repete o pedido.
+        async Awaitable Sortear(CancellationToken sinal)
         {
-            var j = config.jokenpo;
-            (pediuMao, resultado) = (false, null);
-            Ir(EstadoConfronto.Escolhendo);
+            var s = config.sorteio;
+            await Chegar(() => pediuMao, sinal);
+            Ir(EstadoConfronto.Sorteando);
             LimparMesa();
             IrParaMesa();
-            Titulo(rodada > 0 ? T("Empatou. Escolha de novo") : T("Pedra, papel ou tesoura?"), T("Quem vencer decide quem começa"));
-
-            var dele = new Carta(this, "dele");
-            dele.Por(new Vector2(j.fechadaDele.x, j.fechadaDele.y + 240f), 0.2f);
-            dele.Ir(j.fechadaDele.Pos, j.fechadaDele.escala, 360f);
-            dele.Rotulo(string.Empty, T("[?] já escolheu", dados.Ele.nome), 1f / j.fechadaDele.escala * 0.92f);
-            string escolhida = null;
-            var cartas = j.opcoes.Select((o, i) =>
+            Titulo(T("Quem escolhe?"), T("A moeda decide quem escolhe a ordem do duelo"));
+            PorMoeda();
+            (int minha, int dele) r;
+            do
             {
-                var carta = new Carta(this, o.id);
-                carta.Frente(o.id, true);
-                carta.Por(new Vector2(o.x, 1300f), j.opcaoEscala);
-                carta.Ir(new Vector2(o.x, j.opcaoY), j.opcaoEscala, 320f, i * 60f);
-                carta.Rotulo(T(NomeDa(o.id)), null, 1f, (i + 1).ToString());
-                carta.Clicar(() => escolhida ??= o.id);
-                return carta;
-            }).ToList();
-            teclas = n => { if (n < cartas.Count) escolhida ??= j.opcoes[n].id; };
-            foco.Ir(cartas[1].Botao);
-            if (dados.EscolherSozinho)
-            {
-                await Esperar(500f, sinal);
-                escolhida ??= Jogadas[UnityEngine.Random.Range(0, 3)];
-            }
-            await Chegar(() => escolhida != null, sinal);
-            teclas = null;
-            Pedir(() => Jogar?.Invoke(j.valores[escolhida]));
-
-            Ir(EstadoConfronto.Contando);
-            Titulo(string.Empty, string.Empty);
-            var minha = cartas[j.opcoes.FindIndex(o => o.id == escolhida)];
-            foreach (var carta in cartas)
-            {
-                carta.Travar();
-                if (carta != minha)
-                    carta.Sair(new Vector2(carta.Centro.x, 900f), 0.8f, 220f);
-            }
-            minha.Rotulo(null, null);
-            dele.Rotulo(null, null);
-            minha.Virar(false, 260f);
-            minha.Ir(new Vector2(j.mesa.eu[0], j.mesa.eu[1]), 1f, j.irMs);
-            dele.Ir(new Vector2(j.mesa.ele[0], j.mesa.ele[1]), 1f, j.irMs);
-            await Esperar(j.irMs + 40f, sinal);
-            for (var i = 0; i < 3; i++)
-                await Batida(j.palavras[i], minha, dele, j.batidaMs, sinal);
-            // A resposta quase sempre ja chegou. Se nao, a ultima batida se repete mais devagar.
-            while (resultado == null)
-            {
-                if (falha != null)
-                    throw new FalhaDoDuelo(falha);
-                await Batida(j.palavras[2], minha, dele, j.batidaMs * 2f, sinal);
-            }
-            Palavra(null);
-
-            Ir(EstadoConfronto.Revelando);
-            var (vMinha, vDele) = UltimoResultado = resultado.Value;
-            string a = Da(vMinha), b = Da(vDele);
-            minha.Frente(a, false);
-            dele.Frente(b, false);
-            minha.Virar(true, j.virarMs);
-            dele.Virar(true, j.virarMs);
-            Soar("virar");
-            await Esperar(j.virarMs * 0.6f, sinal);
-            minha.Rotulo(T(NomeDa(a)), T("Você"));
-            dele.Rotulo(T(NomeDa(b)), dados.Ele.nome);
-            Clarear(0.18f);
-            await Esperar(j.mostrarMs + j.virarMs * 0.4f, sinal);
-
-            Ir(EstadoConfronto.Efeito);
-            foreach (var carta in new[] { minha, dele })
-            {
-                carta.Rotulo(null, null);
-                carta.Sair(new Vector2(carta.Centro.x, 480f), 0.7f, 200f);
-            }
-            if (a == b)
-            {
-                await EfeitoEmpate(a, sinal);
-                Ir(EstadoConfronto.Empate);
-                Soar("empate");
-                Faixa(T("Empate!"), T("Os dois escolheram [?]", T(NomeDa(a)).ToLower()), Cor("#5a6f96"));
-                await Esperar(j.empateMs, sinal);
                 await Chegar(() => pediuMao, sinal);
-                return false;
+                (pediuMao, resultado) = (false, null);
+                Pedir(() => Jogar?.Invoke(UnityEngine.Random.Range(1, 4)));
+                await Chegar(() => resultado != null, sinal);
+                r = resultado.Value;
             }
-            var venci = j.vence[a] == b;
-            var ganhou = venci ? a : b;
-            await Efeito(ganhou, venci ? 1f : -1f, sinal);
+            while (r.minha == r.dele);
+            UltimoResultado = r;
+            euVenci = r.dele % 3 + 1 == r.minha;
+
+            Soar("moeda");
+            Girar(euVenci);
+            await Esperar(s.girarMs, sinal);
             Ir(EstadoConfronto.Vencedor);
-            Soar(venci ? "venceu" : "perdeu");
-            Coroar(venci);
-            Faixa(venci ? T("Você venceu!") : T("[?] venceu", dados.Ele.nome), T(j.frases[ganhou]), venci ? Cor("#1f7ae0") : Cor(dados.Ele.cor));
+            Soar(euVenci ? "venceu" : "perdeu");
+            Titulo(string.Empty, string.Empty);
+            Coroar(euVenci);
+            Faixa(euVenci ? T("Você escolhe!") : T("[?] escolhe", dados.Ele.nome), euVenci ? T("A moeda caiu do seu lado") : T("A moeda caiu do lado do oponente"), euVenci ? Cor("#1f7ae0") : Cor(dados.Ele.cor));
             FraseDoResultado = UltimaFrase;
-            Soltar("particula_estrela", venci ? new[] { "#8fdcff", "#ffffff", "#ffd24a" } : new[] { dados.Ele.cor, "#ffffff" }, 46, 960f, 520f, 900f, 500f, 1.2f, 600f, 40f);
-            await Esperar(j.vencedorMs, sinal);
+            Soltar("particula_estrela", new[] { "#ffe28a", "#ffffff", "#ffd24a" }, 24, 960f, s.moedaY, 620f, 400f, 0.8f, 60f, 40f);
+            await Esperar(s.vencedorMs, sinal);
             SubirFaixa();
             LimparCartas();
-            euVenci = venci;
-            return true;
         }
 
         bool euVenci;
-
-        string Da(int valor) => config.jokenpo.valores.First(v => v.Value == valor).Key;
-        static string NomeDa(string id) => id == "pedra" ? "Pedra" : id == "papel" ? "Papel" : "Tesoura";
 
         async Awaitable Decidir(CancellationToken sinal)
         {
@@ -400,14 +322,14 @@ namespace OmniDeck.Confronto
             }
             var teclado = Keyboard.current;
             if (teclado != null && teclas != null)
-                for (var i = 0; i < 3; i++)
+                for (var i = 0; i < 2; i++)
                     if (teclado[Key.Digit1 + i].wasPressedThisFrame || teclado[Key.Numpad1 + i].wasPressedThisFrame)
                     {
                         teclas(i);
                         return;
                     }
             var direcao = foco.Direcao();
-            var comBotoes = Estado == EstadoConfronto.Escolhendo || Estado == EstadoConfronto.EscolhendoQuemComeca || Estado == EstadoConfronto.SemResposta;
+            var comBotoes = Estado == EstadoConfronto.EscolhendoQuemComeca || Estado == EstadoConfronto.SemResposta;
             if (comBotoes && direcao != Vector2.zero)
                 foco.Andar(direcao);
             else if (NavegacaoFoco.Confirmou || teclado != null && teclado.spaceKey.wasPressedThisFrame)

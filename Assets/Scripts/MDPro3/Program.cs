@@ -61,8 +61,10 @@ namespace MDPro3
         [HideInInspector] public OmniDeck.Economia.TelaLoja loja;
         [HideInInspector] public OmniDeck.Decks.TelaEditorDeck editorOmni;
         [HideInInspector] public OmniDeck.Confronto.TelaContraIA contraIA;
+        [HideInInspector] public OmniDeck.Online.TelaOnline salas;
         [HideInInspector] public OmniDeck.Economia.TelaMissoes missoes;
         [HideInInspector] public OmniDeck.Perfil.TelaPerfil perfil;
+        [HideInInspector] public OmniDeck.Perfil.TelaPersonagem personagem;
         [HideInInspector] public OmniDeck.Economia.TelaColecao colecao;
         [HideInInspector]
         public int depth;
@@ -127,6 +129,7 @@ namespace MDPro3
             OmniDeck.Economia.Conta.Iniciar();
             BanlistManager.Initialize();
             InitializeAllManagers();
+            OmniDeck.Economia.Conta.SepararArtes(); // precisa do banco de cartas, que os managers carregam
             InitializeAllServants();
             ReadParams();
             OmniDeck.UI.HomeAutoTeste.IniciarSePedido();
@@ -268,7 +271,9 @@ namespace MDPro3
             servants.Add(colecao = OmniDeck.Economia.TelaBase.Criar<OmniDeck.Economia.TelaColecao>("Colecao"));
             servants.Add(editorOmni = OmniDeck.Decks.TelaEditorDeck.Criar());
             servants.Add(contraIA = OmniDeck.Confronto.TelaContraIA.Criar());
+            servants.Add(personagem = OmniDeck.Economia.TelaBase.Criar<OmniDeck.Perfil.TelaPersonagem>("Personagem"));
             servants.Add(perfil = OmniDeck.Economia.TelaBase.Criar<OmniDeck.Perfil.TelaPerfil>("Perfil"));
+            servants.Add(salas = OmniDeck.Economia.TelaBase.Criar<OmniDeck.Online.TelaOnline>("Salas"));
             foreach (Servant servant in servants)
                 servant.Initialize();
         }
@@ -444,6 +449,7 @@ namespace MDPro3
             Config.Save();
             ClearCache();
             YgoServer.StopServer();
+            OmniDeck.Online.Nuvem.Desligar();
             ZipHelper.Dispose();
             try
             {

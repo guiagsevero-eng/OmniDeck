@@ -45,7 +45,7 @@ namespace OmniDeck.EditorTools
                     cartas.Add(new Carta
                     {
                         SoEm = id % 9 == 4 ? "TCG" : id % 9 == 7 ? "OCG" : null,
-                        Id = id, Raiz = id, Nome = Ler("nome"), Texto = Ler("texto"), Tipo = Ler("tipo"), Raridade = Ler("raridade"), Categoria = categoria, Subtipos = Subtipos[sub],
+                        Id = id, Raiz = id, Nome = Ler("nome"), Texto = Ler("texto"), Tipo = Ler("tipo"), Raridade = Ler("raridade"), Raridades = new[] { Ler("raridade") }, Categoria = categoria, Subtipos = Subtipos[sub],
                         Arquetipos = Ler("arq") == string.Empty ? Array.Empty<string>() : new[] { Ler("arq") },
                         Nivel = (int?)j["nivel"] ?? 0, Atk = (int?)j["atk"] ?? Carta.SemValor, Def = (int?)j["def"] ?? Carta.SemValor,
                         Atributo = Enum.TryParse<Atributo>(Ler("atr"), true, out var a) ? a : Atributo.Nenhum,
@@ -64,10 +64,14 @@ namespace OmniDeck.EditorTools
             public IReadOnlyList<Carta> Todas => cartas;
             public Carta De(int id) => id > 0 && id <= cartas.Count ? cartas[id - 1] : null;
             public int Copias(int raiz) => copias[raiz];
+            public int Copias(int raiz, string raridade) => raridade == "comum" ? copias[raiz] : 0;
+            public int Artes(int id) => copias[id];
+            public string OndeSai(int id) => null;
             public int Essencias(string raridade) => essencias.TryGetValue(raridade, out var n) ? n : 0;
             public bool Favorita(int raiz) => favoritas.Contains(raiz);
             public void AlternarFavorita(int raiz) { }
             public void Vista(int raiz) { }
+            public bool Nova(int raiz) => raiz == porNome["feiticeira-do-eclipse"];
             public IReadOnlyDictionary<int, int> NosDecks => noDeck;
             public DadosConsulta Dados => new DadosConsulta { Copias = copias, Favoritas = favoritas, Limite = r => limites[r] };
 

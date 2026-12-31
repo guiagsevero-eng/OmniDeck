@@ -80,7 +80,7 @@ namespace MDPro3.UI
                 while(!task.IsCompleted)
                     yield return null;
 
-                var mat = TextureManager.GetCardMaterial(code);
+                var mat = TextureManager.GetCardMaterialForList(); // respeita a borda da lista
                 face.material = mat;
                 face.material.mainTexture = task.Result;
                 face.texture = task.Result;

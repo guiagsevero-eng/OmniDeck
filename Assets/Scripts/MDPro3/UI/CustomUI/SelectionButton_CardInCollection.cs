@@ -107,7 +107,7 @@ namespace MDPro3.UI
 
             if (matTweener.IsActive())
                 matTweener.Kill();
-            normalCardMat.SetTexture("_LoadingTex", TextureManager.container.GetCardUnloadTexture(data));
+            normalCardMat.SetTexture("_LoadingTex", TextureManager.Verso);
             normalCardMat.SetFloat("_LoadingBlend", 1f);
             imageCard.material = normalCardMat;
 

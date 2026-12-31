@@ -16,10 +16,12 @@ namespace OmniDeck
         const int Minimo = 40;
         const string Chave = "ListaDeLimites";
 
-        /// <summary>As duas listas que o jogador pode seguir. No arquivo, a TCG vem com o nome da regiao e a OCG so com a data.</summary>
-        public static readonly string[] Regioes = { "OCG", "TCG" };
+        /// <summary>Sem lista: toda carta liberada, ate 3 copias.</summary>
+        public const string Todas = "ALL";
+        /// <summary>O que o jogador pode seguir. No arquivo, a TCG vem com o nome da regiao e a OCG so com a data.</summary>
+        public static readonly string[] Regioes = { "TCG", "OCG", Todas };
 
-        /// <summary>A escolha vale para o editor e para os duelos contra a IA.</summary>
+        /// <summary>A escolha vale para o editor e para os duelos contra a IA. Sem escolha, TCG.</summary>
         public static string Regiao
         {
             get => Regioes.Contains(Config.Get(Chave, Regioes[0])) ? Config.Get(Chave, Regioes[0]) : Regioes[0];
@@ -32,7 +34,7 @@ namespace OmniDeck
 
         public static Banlist Atual => MaisNova(Regiao);
 
-        public static Banlist MaisNova(string regiao) =>
+        public static Banlist MaisNova(string regiao) => regiao == Todas ? BanlistManager.Banlists.First(l => l.Name == BanlistManager.EmptyBanlistName) :
             BanlistManager.Banlists.Where(l => Regex.IsMatch(l.Name, regiao == "TCG" ? @"^\d{4}\.\d{2} TCG$" : @"^\d{4}\.\d{2}( OCG)?$"))
                 .OrderByDescending(l => l.Name, StringComparer.Ordinal).FirstOrDefault() ?? BanlistManager.Banlists[0];
 

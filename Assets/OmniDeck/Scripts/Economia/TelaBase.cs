@@ -31,6 +31,8 @@ namespace OmniDeck.Economia
         protected abstract void MontarPagina();
         protected virtual bool MostraSaldo => true;
         protected virtual int AvisosDaAba(int indice) => 0;
+        /// <summary>Aba escondida nao ocupa lugar na lista, e as outras mantem o numero delas.</summary>
+        protected virtual bool AbaVisivel(int indice) => true;
 
         public int Aba => aba;
         public int Folha => folha;
@@ -115,10 +117,15 @@ namespace OmniDeck.Economia
 
             Kit.Imagem(palco, "Lateral", -400f, 0f, 900f, 1080f, null, Kit.Tom(0.7f, 0.10f, 0.72f));
             Kit.Texto(palco, "Titulo", 122f, 26f, 620f, 68f, InterString.Get(Titulo).ToUpper(), 42f, HorizontalAlignmentOptions.Left, true);
+            if (!AbaVisivel(aba))
+                aba = folha = 0;
+            var linha = 0;
             for (var i = 0; i < Abas.Count; i++)
             {
+                if (!AbaVisivel(i))
+                    continue;
                 var indice = i;
-                var botao = Kit.Botao(palco, "Aba" + i, 120f, Y + i * 82f, 320f, 68f, () => IrPara(indice), i == aba);
+                var botao = Kit.Botao(palco, "Aba" + i, 120f, Y + linha++ * 82f, 320f, 68f, () => IrPara(indice), i == aba);
                 Kit.Texto(botao.transform, "Rotulo", 24f, 0f, 250f, 68f, InterString.Get(Abas[i]), 28f);
                 if (AvisosDaAba(i) > 0)
                     Aviso(botao.transform, 282f, 22f);
@@ -204,7 +211,7 @@ namespace OmniDeck.Economia
             lista.Clear();
         }
 
-        static void Destruir(GameObject objeto)
+        protected static void Destruir(GameObject objeto)
         {
             objeto.SetActive(false);
             objeto.transform.SetParent(null, false);
@@ -241,7 +248,12 @@ namespace OmniDeck.Economia
         }
 
         // Com o detalhe da carta aberto, Esc, botao direito e roda sao dele.
-        protected override bool NeedResponseInput() => base.NeedResponseInput() && !Program.instance.ui_.cardDetail.showing;
+        protected override bool NeedResponseInput() => base.NeedResponseInput() && !Program.instance.ui_.cardDetail.showing && !digitava && !Digitando;
+
+        // O Esc que sai do campo de busca nao pode tambem fechar a tela: vale o quadro anterior.
+        bool digitava;
+        static bool Digitando => EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null
+            && EventSystem.current.currentSelectedGameObject.TryGetComponent<TMP_InputField>(out var campo) && campo.isFocused;
 
         public override void OnReturn()
         {
@@ -276,6 +288,7 @@ namespace OmniDeck.Economia
                     Virar(1);
             }
             base.PerFrameFunction();
+            digitava = Digitando;
         }
 
         public override void SelectLastSelectable()
@@ -406,11 +419,67 @@ namespace OmniDeck.Economia
             Enfileirar(CarregarTextura(imagem, () => TextureManager.LoadArtAsync(carta), true, null));
         }
 
+        /// <summary>Capa do pacote, inteira, no meio do retangulo. Pacote sem capa usa a arte propria do OmniDeck.</summary>
+        public void Capa(Transform pai, float x, float y, float w, float h, Booster booster)
+        {
+            var imagem = Kit.Caixa(pai, "Capa", x, y, w, h).gameObject.AddComponent<RawImage>();
+            imagem.raycastTarget = false;
+            imagem.enabled = false;
+            var arquivo = Boosters.Capa(booster);
+            if (arquivo == null)
+            {
+                Enfileirar(CapaPropria(imagem));
+                return;
+            }
+            Enfileirar(CarregarTextura(imagem, () => LerCapa(arquivo, true), false, () => Caber(imagem, imagem.texture.width / (float)imagem.texture.height)));
+        }
+
+        static void Caber(RawImage imagem, float proporcao)
+        {
+            var rect = imagem.rectTransform;
+            var espaco = rect.sizeDelta;
+            var w = Mathf.Min(espaco.x, espaco.y * proporcao);
+            rect.sizeDelta = new Vector2(w, w / proporcao);
+            rect.anchoredPosition += new Vector2((espaco.x - w) / 2f, (w / proporcao - espaco.y) / 2f);
+        }
+
+        static IEnumerator CapaPropria(RawImage imagem)
+        {
+            OmniDeck.Decks.TelaEditorDeck.Preparar();
+            while (OmniDeck.Decks.TelaEditorDeck.Telas == null)
+                yield return null;
+            if (imagem == null)
+                yield break;
+            imagem.texture = OmniDeck.Decks.TelaEditorDeck.Telas.abertura.GetComponentInChildren<OmniDeck.Decks.AberturaPacoteController>(true).pecas.folhaPacote;
+            imagem.uvRect = new Rect(0.5f, 0f, 0.25f, 1f);
+            Caber(imagem, 500f / 720f);
+            imagem.enabled = true;
+        }
+
+        /// <summary>Nula quando o arquivo nao pode ser lido. Quem chama destroi a textura.</summary>
+        internal static async System.Threading.Tasks.Task<Texture2D> LerCapa(string arquivo, bool soMostrar)
+        {
+            try
+            {
+                var bytes = await System.IO.File.ReadAllBytesAsync(arquivo);
+                var textura = new Texture2D(2, 2, TextureFormat.RGBA32, soMostrar) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
+                if (textura.LoadImage(bytes, soMostrar))
+                    return textura;
+                Destroy(textura);
+            }
+            catch (System.IO.IOException erro)
+            {
+                Debug.LogWarning($"[Economia] capa {arquivo}: {erro.Message}");
+            }
+            return null;
+        }
+
         protected RawImage ImagemDeCarta(Transform pai, float x, float y, float w, float h, int carta, bool tenho, Action pronta = null)
         {
             var imagem = Kit.Caixa(pai, "Carta", x, y, w, h).gameObject.AddComponent<RawImage>();
             imagem.raycastTarget = false;
-            imagem.enabled = false;
+            imagem.texture = TextureManager.Verso;
+            imagem.enabled = imagem.texture != null;
             imagem.color = tenho ? Color.white : new Color(0.22f, 0.22f, 0.25f);
             Enfileirar(CarregarTextura(imagem, () => TextureManager.LoadCardAsync(carta), false, pronta));
             return imagem;

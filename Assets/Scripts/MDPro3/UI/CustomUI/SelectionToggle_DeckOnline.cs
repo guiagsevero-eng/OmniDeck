@@ -48,6 +48,8 @@ namespace MDPro3.UI
             if (card0 != 0)
             {
                 var task = TextureManager.LoadCardAsync(card0, true);
+                if (!task.IsCompleted)
+                    cardImage0.texture = TextureManager.Verso;
                 while (!task.IsCompleted)
                     yield return null;
                 cardImage0.texture = task.Result;
@@ -71,6 +73,8 @@ namespace MDPro3.UI
             if (card1 != 0)
             {
                 var task = TextureManager.LoadCardAsync(card1, true);
+                if (!task.IsCompleted)
+                    cardImage1.texture = TextureManager.Verso;
                 while (!task.IsCompleted)
                     yield return null;
                 cardImage1.texture = task.Result;
@@ -94,6 +98,8 @@ namespace MDPro3.UI
             if (card2 != 0)
             {
                 var task = TextureManager.LoadCardAsync(card2, true);
+                if (!task.IsCompleted)
+                    cardImage2.texture = TextureManager.Verso;
                 while (!task.IsCompleted)
                     yield return null;
                 cardImage2.texture = task.Result;

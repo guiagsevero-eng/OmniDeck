@@ -223,20 +223,14 @@ namespace MDPro3
         }
         #endregion
 
+        /// <summary>Centro da carta de cima do deck, pelo que esta desenhado. As cartas de embaralhar ficam escondidas bem acima e nao contam.</summary>
         public static Vector3 GetDeckModelTopPosition(ElementObjectManager manager)
         {
-            var subManager = manager.GetElement<ElementObjectManager>("CardShuffleTop");
-            var returnValue = subManager.GetElement<Transform>("CardModel01_back").position;
-            var position = subManager.GetElement<Transform>("CardModel02_back").position;
-            if (position.y > returnValue.y)
-                returnValue = position;
-            position = subManager.GetElement<Transform>("CardModel03_back").position;
-            if (position.y > returnValue.y)
-                returnValue = position;
-            position = subManager.GetElement<Transform>("CardModel04_back").position;
-            if (position.y > returnValue.y)
-                returnValue = position;
-            return returnValue;
+            var topo = manager.transform.position;
+            foreach (var parte in manager.GetComponentsInChildren<Renderer>())
+                if (parte.name.StartsWith("CardModel") && parte.enabled)
+                    topo.y = Mathf.Max(topo.y, parte.bounds.max.y);
+            return topo;
         }
 
         public static void ClearDirectoryRecursively(DirectoryInfo directory)

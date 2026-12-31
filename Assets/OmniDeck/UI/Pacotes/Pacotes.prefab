@@ -130,6 +130,16 @@ MonoBehaviour:
     clipe: {fileID: 0}
   - evento: pular
     clipe: {fileID: 0}
+  - evento: entrada
+    clipe: {fileID: 0}
+  - evento: raio
+    clipe: {fileID: 0}
+  - evento: promocao
+    clipe: {fileID: 0}
+  - evento: cartas_sobem
+    clipe: {fileID: 0}
+  - evento: procurada
+    clipe: {fileID: 0}
 --- !u!1 &1177592856942825897
 GameObject:
   m_ObjectHideFlags: 0

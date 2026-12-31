@@ -18,13 +18,30 @@ namespace OmniDeck.Economia
             public HashSet<string> resgatadas = new HashSet<string>();
         }
 
+        /// <summary>Um ganho ou gasto de Omnis, com o saldo que ficou.</summary>
+        public class Lancamento
+        {
+            public string id, quando, motivo;
+            public int valor, saldo;
+        }
+
         public class Dados
         {
             public int versao = Versao;
             public int moedas;
             public int bilhetes;
+            /// <summary>Os ultimos ganhos e gastos, o mais novo por ultimo.</summary>
+            public List<Lancamento> extrato = new List<Lancamento>();
+            /// <summary>Por pacote, boosters seguidos sem Ultra ou melhor.</summary>
+            public Dictionary<string, int> semUltra = new Dictionary<string, int>();
             public HashSet<int> itens = new HashSet<int>();
             public Dictionary<int, int> cartas = new Dictionary<int, int>();
+            /// <summary>Por arte da carta, quantas copias sao de cada raridade fora da comum. As outras copias dela sao comuns.</summary>
+            public Dictionary<int, Dictionary<string, int>> raridades = new Dictionary<int, Dictionary<string, int>>();
+            /// <summary>Raizes na ordem em que as cartas chegaram, a mais nova por ultimo.</summary>
+            public List<int> chegadas = new List<int>();
+            /// <summary>Raizes que sairam de um booster pela primeira vez e o jogador ainda nao abriu no editor.</summary>
+            public HashSet<int> novas = new HashSet<int>();
             public Dictionary<string, int> essencias = new Dictionary<string, int>();
             /// <summary>Ultimas cartas abertas no editor, a mais nova primeiro.</summary>
             public List<int> recentes = new List<int>();
@@ -40,12 +57,20 @@ namespace OmniDeck.Economia
             public string nome = string.Empty;
             public bool nomeReservado;
             public int foto, fotoEnviada;
+            /// <summary>Personagem escolhido no perfil, que representa o jogador no confronto. Vazio usa a figura padrao.</summary>
+            public string personagem = string.Empty;
+            /// <summary>Personagens comprados na loja.</summary>
+            public HashSet<string> personagens = new HashSet<string>();
+            public Confronto.RegrasDoDuelo regrasContraIA = new Confronto.RegrasDoDuelo();
+            public string deckEmUso = string.Empty;
+            /// <summary>Resumo da ultima copia da colecao que chegou ao site.</summary>
+            public string colecaoEnviada = string.Empty;
         }
 
-        public const int MoedasIniciais = 0;
+        public const int MoedasIniciais = 0, MaximoDeLancamentos = 300;
         // 3: quem recebeu o primeiro deck antes de ele vir com as moedas de boas-vindas ganha as moedas uma vez.
-        const int Versao = 3;
-        const string Perfis = "Data/perfis/", Visitante = "visitante";
+        const int Versao = 5;
+        const string Perfis = "Data/perfis/", Visitante = "visitante", DonoDoDeck = "DeckInUseDaConta";
 
         static string caminho = Perfis + Visitante + "/economia.json";
         static bool pendente;
@@ -54,29 +79,49 @@ namespace OmniDeck.Economia
         public static event Action Mudou;
 
         /// <summary>
-        /// Cada conta tem a propria pasta de progresso e decks; sem conta, vale a do visitante.
+        /// Cada conta tem a propria pasta de progresso e decks. A do visitante so existe nos testes.
         /// Precisa rodar com Program.items ja carregado e antes de qualquer tela.
         /// </summary>
         public static void Iniciar()
         {
-            var args = Environment.GetCommandLineArgs();
-            var i = Array.IndexOf(args, "-economia");
-            EmTeste = i >= 0 && i + 1 < args.Length;
-            var id = Acesso.Contas.Atual.Id;
-            caminho = EmTeste ? args[i + 1] : $"{Perfis}{(string.IsNullOrEmpty(id) ? Visitante : Regex.Replace(id, "[^A-Za-z0-9_-]", "_"))}/economia.json";
+            EmTeste = CaminhoDeTeste() != null;
+            caminho = CaminhoDe(Acesso.Contas.Atual.Id);
             Program.deckPath = Path.GetDirectoryName(caminho).Replace('\\', '/') + "/Deck/";
             Directory.CreateDirectory(Program.deckPath);
             Carregar();
             Cosmeticos.AjustarAparencia();
             Perfil.PerfilDoJogador.Aplicar();
+            // O deck em uso fica na configuracao do computador; ao trocar de conta, volta o desta.
+            if (Config.Get(DonoDoDeck, caminho) != caminho)
+                Config.Set("DeckInUse", Atual.deckEmUso);
+            Config.Set(DonoDoDeck, caminho);
             if (!File.Exists(Program.deckPath + Config.Get("DeckInUse", string.Empty) + Program.ydkExpansion))
                 Config.Set("DeckInUse", "@ui");
-            Application.quitting += () =>
-            {
-                Perfil.PerfilDoJogador.LerFoto();
-                Salvar();
-            };
+            Application.quitting += GuardarPreferencias;
         }
+
+        public static void GuardarPreferencias()
+        {
+            Perfil.PerfilDoJogador.LerFoto();
+            var deck = Config.Get("DeckInUse", string.Empty);
+            pendente |= deck != Atual.deckEmUso;
+            Atual.deckEmUso = deck;
+            Salvar();
+        }
+
+        static string CaminhoDeTeste()
+        {
+            var args = Environment.GetCommandLineArgs();
+            var i = Array.IndexOf(args, "-economia");
+            return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+        }
+
+        static string CaminhoDe(string id) =>
+            CaminhoDeTeste() ?? $"{Perfis}{(string.IsNullOrEmpty(id) ? Visitante : Regex.Replace(id, "[^A-Za-z0-9_-]", "_"))}/economia.json";
+
+        /// <summary>A conta ja escolheu nome e foto nesta instalacao. Pode ser chamado antes de Iniciar.</summary>
+        public static bool TemPerfil(string id) =>
+            !string.IsNullOrEmpty(id) && !string.IsNullOrEmpty((Ler(CaminhoDe(id)) ?? Ler(CaminhoDe(id) + ".bak"))?.nome);
 
         public static bool EmTeste { get; private set; }
         public static string Caminho => caminho;
@@ -94,16 +139,23 @@ namespace OmniDeck.Economia
             if (lido.versao < Versao)
             {
                 if (lido.loginDias > 0)
-                    lido.moedas += Recompensas.BoasVindas;
+                    Lancar(lido, Recompensas.BoasVindas - Recompensas.JaPago(lido.versao), InterString.Get("Presente de boas-vindas"));
                 lido.versao = Versao;
                 pendente = true;
             }
+            pendente |= Oficina.SepararArtes(lido);
             Atual = lido;
             Colecao.Esquecer();
             Cosmeticos.LiberarIniciais();
             Missoes.Renovar();
             Salvar();
             Debug.Log($"[Economia] {Atual.moedas} moedas, {Atual.itens.Count} itens, {Atual.cartas.Count} cartas");
+        }
+
+        public static void SepararArtes()
+        {
+            if (Oficina.SepararArtes(Atual))
+                Alterar();
         }
 
         static Dados Ler(string arquivo)
@@ -138,6 +190,13 @@ namespace OmniDeck.Economia
             Mudou?.Invoke();
         }
 
+        /// <summary>Grava uma preferencia que nenhuma tela precisa saber que mudou.</summary>
+        public static void Guardar()
+        {
+            pendente = true;
+            Salvar();
+        }
+
         /// <summary>Grava em arquivo novo e so entao troca, para uma queda no meio nao perder o progresso.</summary>
         public static void Salvar()
         {
@@ -159,28 +218,41 @@ namespace OmniDeck.Economia
             }
         }
 
-        public static bool Gastar(int valor)
+        /// <summary>Unico caminho por onde os Omnis entram.</summary>
+        public static void Creditar(int valor, string motivo) => Lancar(Atual, valor, motivo);
+
+        static void Lancar(Dados dados, int valor, string motivo)
+        {
+            if (valor == 0)
+                return;
+            dados.moedas += valor;
+            dados.extrato.Add(new Lancamento { id = Guid.NewGuid().ToString("N"), quando = DateTime.Now.ToString("yyyy-MM-dd HH:mm"), motivo = motivo, valor = valor, saldo = dados.moedas });
+            if (dados.extrato.Count > MaximoDeLancamentos)
+                dados.extrato.RemoveRange(0, dados.extrato.Count - MaximoDeLancamentos);
+        }
+
+        public static bool Gastar(int valor, string motivo)
         {
             if (valor < 0 || Atual.moedas < valor)
                 return false;
-            Atual.moedas -= valor;
+            Lancar(Atual, -valor, motivo);
             return true;
         }
 
         /// <summary>Entrega um premio. Item que ja e seu vira o preco dele em moedas.</summary>
-        public static void Entregar(Premio premio)
+        public static void Entregar(Premio premio, string motivo)
         {
             switch (premio.tipo)
             {
                 case Premio.Tipo.Moedas:
-                    Atual.moedas += premio.valor;
+                    Creditar(premio.valor, motivo);
                     break;
                 case Premio.Tipo.Bilhetes:
                     Atual.bilhetes += premio.valor;
                     break;
                 case Premio.Tipo.Item:
                     if (!Atual.itens.Add(premio.valor))
-                        Atual.moedas += Cosmeticos.Preco(premio.valor);
+                        Creditar(Cosmeticos.Preco(premio.valor), motivo + " · " + InterString.Get("item repetido"));
                     break;
             }
         }

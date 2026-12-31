@@ -39,9 +39,8 @@
   "deslocamentoPilha": 5,
   "alturaFaixa": 40,
   "alturaCabecalhoDeck": 52,
-  "alturaAdicional": 104,
-  "alturaSide": 104,
-  "alturaSideVazio": 52,
+  "linhasPrincipal": 4,
+  "cartasPorLinha": 10,
   "alturaAnalise": 112,
   "colunasColecao": [
    4,

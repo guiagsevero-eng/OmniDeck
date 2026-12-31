@@ -48,7 +48,6 @@ namespace MDPro3
             rect.localPosition = Vector3.zero;
             var tela = rect.GetComponent<AnunciosTela>();
             tela.Montar(new ContextoAnuncios(this));
-            tela.TrocarModo += OnTiming;
             Tools.ChangeLayer(rect.gameObject, popup.gameObject.layer);
             Anuncios = tela;
         }
@@ -188,13 +187,8 @@ namespace MDPro3
 
         void MostrarModo(bool visivel)
         {
-            ComAnuncios(a =>
-            {
-                a.Modo(visivel ? chainCondition.ToString() : null);
-                Tools.ChangeLayer(a.gameObject, popup.gameObject.layer);
-            });
-            // Sem a peca nova, o botao antigo continua servindo.
-            buttonTiming.gameObject.SetActive(visivel && Anuncios == null);
+            ComAnuncios(a => Tools.ChangeLayer(a.gameObject, popup.gameObject.layer));
+            buttonTiming.gameObject.SetActive(visivel);
         }
 
         // Fala do robo: perto do retrato dele, fora do caminho da etiqueta.
@@ -216,7 +210,6 @@ namespace MDPro3
 
             public bool Livre => Program.instance.currentSubServant == null;
             public bool Teclas => !Program.instance.ui_.chatPanel.showing && !inputMode && !Program.instance.ui_.cardDetail.showing;
-            public bool Botoes => duelo.buttons.activeInHierarchy;
             public int? Segundos => duelo.timerHandler != null && duelo.timerHandler.timeLimit > 0 && duelo.timerHandler.player == 0 ? duelo.timerHandler.Restante : (int?)null;
             public string Traduzir(string frase, params string[] valores) => ContextoDoJogo.Frase(frase, valores);
 

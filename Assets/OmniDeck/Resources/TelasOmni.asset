@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: TelasOmni
   m_EditorClassIdentifier: Assembly-CSharp::OmniDeck.Decks.TelasOmni
   editorDeck: {fileID: 6592649597369188076, guid: dac96688832e6e1479d7f399d61db8ee, type: 3}
+  abertura: {fileID: 7387058650966069035, guid: 45adcd19800e8534e9f0b457f61ea0cb, type: 3}

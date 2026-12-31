@@ -215,7 +215,7 @@ MonoBehaviour:
   - nome: selos/raridade
     sprite: {fileID: 21300000, guid: 4f8aca8dd38f0b94da61d1551c181392, type: 3}
   - nome: verso_carta
-    sprite: {fileID: 21300000, guid: f8d3a083ae9bf9e4e83019e46690528c, type: 3}
+    sprite: {fileID: 21300000, guid: a611691c15964a542b8f19a704a483d2, type: 3}
   - nome: moeda
     sprite: {fileID: 21300000, guid: 2de40e2fc500b4946889385f0642d94f, type: 3}
   - nome: essencias/comum

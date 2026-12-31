@@ -9,6 +9,50 @@ using UnityEngine;
 
 namespace OmniDeck.Decks
 {
+    /// <summary>Ordem das listas de decks: primeiro os que podem duelar; em cada grupo, caractere especial, numero e letra.</summary>
+    public static class OrdemDosDecks
+    {
+        public static IEnumerable<T> Ordenar<T>(IEnumerable<T> decks, Func<T, string> nome, Func<T, bool> pode) =>
+            decks.OrderBy(d => !pode(d)).ThenBy(nome, Comparer<string>.Create(Comparar));
+
+        /// <summary>Acento e maiuscula nao contam. Numeros valem pelo valor: "Deck 2" vem antes de "Deck 10".</summary>
+        public static int Comparar(string a, string b)
+        {
+            string x = ColecaoConsulta.SemAcento(a), y = ColecaoConsulta.SemAcento(b);
+            int i = 0, j = 0;
+            while (i < x.Length && j < y.Length)
+            {
+                int tipo = Tipo(x[i]), outro = Tipo(y[j]);
+                if (tipo != outro)
+                    return tipo - outro;
+                if (tipo != 1)
+                {
+                    if (x[i] != y[j])
+                        return x[i] - y[j];
+                    i++;
+                    j++;
+                    continue;
+                }
+                string n = Numero(x, ref i), m = Numero(y, ref j);
+                var r = n.Length != m.Length ? n.Length - m.Length : string.CompareOrdinal(n, m);
+                if (r != 0)
+                    return r;
+            }
+            var sobra = x.Length - i - (y.Length - j);
+            return sobra != 0 ? sobra : string.CompareOrdinal(a, b);
+        }
+
+        static int Tipo(char c) => char.IsLetter(c) ? 2 : c >= '0' && c <= '9' ? 1 : 0;
+
+        static string Numero(string texto, ref int i)
+        {
+            var inicio = i;
+            while (i < texto.Length && Tipo(texto[i]) == 1)
+                i++;
+            return texto.Substring(inicio, i - inicio).TrimStart('0');
+        }
+    }
+
     /// <summary>Importar varios, excluir e exportar decks da pasta do jogador.</summary>
     public static class PastaDeDecks
     {
@@ -43,6 +87,21 @@ namespace OmniDeck.Decks
                 Config.Save();
             }
             return foram;
+        }
+
+        /// <summary>Grava uma copia de cada deck, com a mesma aparencia e um nome livre. Devolve quantos deram certo.</summary>
+        public static int Duplicar(IEnumerable<string> nomes)
+        {
+            var feitos = 0;
+            foreach (var nome in nomes.ToList())
+            {
+                if (!File.Exists(Caminho(nome)))
+                    continue;
+                var deck = new Deck(Caminho(nome)) { deckId = string.Empty }; // a copia e outro deck
+                if (deck.Save(ArquivoDeck.NomeLivre(nome, n => File.Exists(Caminho(n)), InterString.Get("Deck importado")), DateTime.Now))
+                    feitos++;
+            }
+            return feitos;
         }
 
         public sealed class Importacao

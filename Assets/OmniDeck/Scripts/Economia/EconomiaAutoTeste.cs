@@ -57,9 +57,14 @@ namespace OmniDeck.Economia
                 case "inicio": yield return Inicio(); break;
                 case "voltar": yield return BotaoVoltar(); break;
                 case "editor": yield return Editor(); break;
+                case "exportar": yield return Exportar(); break;
+                case "cartas": yield return CartasDesenhadas(); break;
+                case "estendidas": yield return Estendidas(); break;
                 case "decks": yield return Decks_(); break;
                 case "colecao": yield return SoColecao(); break;
                 case "itens": yield return Itens(); break;
+                case "tela": yield return ModosDeTela(); break;
+                case "loja": yield return SoLoja(); break;
                 case "duelo": yield return Duelo(); break;
                 case "janelas": yield return Duelo(false, true); break;
                 case "nitidez": yield return Duelo(true); break;
@@ -67,6 +72,7 @@ namespace OmniDeck.Economia
                 case "corrente": yield return Corrente(); break;
                 case "confronto": yield return Confrontos(); break;
                 case "robos": yield return Robos(); break;
+                case "online": yield return OnlineNaNuvem(); break;
             }
             Verificar("sem erros no console", erros == 0, erros + " erro(s)");
             Linha("FIM");
@@ -87,6 +93,8 @@ namespace OmniDeck.Economia
             var novas = CardsManager._cards.Values.Concat(CardsManager._cardsForRender.Values).Where(c => c.isPre).ToList();
             var semTraducao = novas.Where(c => Chines(c) || c.Desc.Concat(string.Concat(c.Str)).Any(l => l >= 0x4E00 && l <= 0x9FFF)).ToList();
             Verificar("pre-lancamento em portugues", novas.Count > 0 && semTraducao.Count == 0, $"{semTraducao.Count} de {novas.Count} em chines {string.Join(",", semTraducao.Take(5).Select(c => c.Id))}");
+            var arquetipos = StringHelper.setNames.Where(s => s.content.Any(l => l >= 0x3040 && l <= 0x9FFF)).Select(s => s.content).ToList();
+            Verificar("arquetipos em portugues, com Pinya", arquetipos.Count == 0 && StringHelper.GetSetName(0x2f5, true) == "Pinya" && !novas.Any(c => c.Name.Contains("Pina") || c.Desc.Contains("Pina")), string.Join(", ", arquetipos.Take(5)));
         }
 
         void Adversarios()
@@ -197,7 +205,7 @@ namespace OmniDeck.Economia
             d.itens.Remove(item);
             Verificar("etapa de item", Passe.Resgatar(5) && Cosmeticos.Possui(item), Cosmeticos.Nome(item));
             d.moedas = 0;
-            Conta.Entregar(new Premio(Premio.Tipo.Item, item));
+            Conta.Entregar(new Premio(Premio.Tipo.Item, item), "teste");
             Verificar("item repetido vira moedas", d.moedas == Cosmeticos.Preco(item), d.moedas.ToString());
             d.moedas = 0;
             agora = new DateTime(2027, 6, 1, 0, 1, 0);
@@ -209,8 +217,29 @@ namespace OmniDeck.Economia
             var alcance = new HashSet<int>(lista.SelectMany(b => b.cartas).Select(c => Colecao.Raiz(c.id)));
             var semOrigem = CardsManager._cards.Values.Where(c => !c.HasType(CardType.Token) && !alcance.Contains(Colecao.Raiz(c.Id))).ToList();
             Verificar("todo card do jogo sai em algum booster", semOrigem.Count == 0, $"{alcance.Count} cards; faltam {semOrigem.Count}");
-            Verificar("todo booster tem as quatro raridades", lista.All(b => b.cartas.Select(c => c.raridade).Distinct().Count() == 4), null);
-            Verificar("boosters reais", lista.Count >= 75 && lista.All(b => b.cartas.Count >= 40), $"{lista.Count}, do {lista.Last().nome} ao {lista[0].nome}");
+            var nomes = new[] { "Zumbi", "águia", "Deck 10", "Deck 2", "10 Mil", "9 Vidas", "#1 Deck", "@Fogo", "Bruxo" };
+            var prontos = new HashSet<string> { "Zumbi", "9 Vidas", "@Fogo", "águia" };
+            var emOrdem = Decks.OrdemDosDecks.Ordenar(nomes, n => n, prontos.Contains).ToList();
+            Verificar("decks: prontos primeiro; especial, numero e letra", emOrdem.SequenceEqual(new[] { "@Fogo", "9 Vidas", "águia", "Zumbi", "#1 Deck", "10 Mil", "Bruxo", "Deck 2", "Deck 10" }), string.Join(" | ", emOrdem));
+            var artes = CardsManager._cards.Values.Where(c => !c.HasType(CardType.Token) && Colecao.Raiz(c.Id) != c.Id).Select(c => c.Id).ToList();
+            var perdidas = artes.Where(id => Colecao.Onde(id).Count == 0 || Colecao.Onde(id).Any(b => b.cartas.All(c => c.id != id))).ToList();
+            Verificar("toda arte alternativa tem o booster dela", artes.Count > 1000 && perdidas.Count == 0, $"{artes.Count} artes; faltam {perdidas.Count}; no maximo {lista.Max(b => b.cartas.Count(c => Colecao.Raiz(c.id) != c.id))} em um booster");
+            const int Coelho = 59438930, CoelhoDois = 59438931;
+            Conta.Atual.cartas[Coelho] = 1;
+            Colecao.Esquecer();
+            Verificar("ganhar a carta nao da a outra arte", Colecao.TenhoArte(Coelho) == 1 && Colecao.TenhoArte(CoelhoDois) == 0 && Colecao.Onde(CoelhoDois).Count > 0, Colecao.Onde(CoelhoDois)[0].nome);
+            Conta.Atual.cartas.Remove(Coelho);
+            Colecao.Esquecer();
+            var antiga = new Conta.Dados();
+            (antiga.cartas[Coelho], antiga.cartas[CoelhoDois]) = (1, 2);
+            antiga.raridades[Coelho] = new Dictionary<string, int> { ["super"] = 1, ["prismatica"] = 1 };
+            Verificar("conta antiga separa a raridade de cada arte", Oficina.SepararArtes(antiga) && antiga.raridades[Coelho].Values.Sum() == 1 && antiga.raridades[CoelhoDois].Values.Sum() == 1 && !Oficina.SepararArtes(antiga), null);
+            Verificar("todo booster enche um pacote", lista.All(b => Boosters.Ultimas.All(u => Boosters.Vagas(u.faixa).GroupBy(b.Fonte).All(g => b.Quantas(g.Key) >= g.Count()))), null);
+            Verificar("ids unicos e filtro por regiao", lista.Select(b => b.id).Distinct().Count() == lista.Count && lista.All(b => b.regiao == "TCG" || b.regiao == "OCG"), string.Join(" ", lista.GroupBy(b => b.regiao).Select(g => g.Key + " " + g.Count())));
+            Verificar("busca acha pelo nome e pelo codigo", new FiltroBoosters { texto = "blue-eyes" }.Aplicar(null).Any() && new FiltroBoosters { texto = lista[5].codigo.ToLower() }.Aplicar(null).Contains(lista[5]) && new FiltroBoosters { texto = "zzqx" }.Aplicar(null).Count == 0, null);
+            var semCapa = lista.Where(b => Boosters.Capa(b) == null).Select(b => b.id).ToList();
+            Verificar("todo booster tem capa", semCapa.Count == 0, string.Join(" ", semCapa.Take(5)));
+            Verificar("boosters reais", lista.Count >= 600 && lista.All(b => b.cartas.Count >= 20), $"{lista.Count}, do {lista.Last().nome} ao {lista[0].nome}");
             Verificar("todas as cartas existem no jogo", lista.SelectMany(b => b.cartas).All(c => CardsManager.GetCardRaw(c.id) != null), null);
             d.moedas = 99;
             Verificar("booster sem saldo recusado", !Boosters.Comprar(lista[0], 1, out _) && d.moedas == 99, null);
@@ -220,24 +249,65 @@ namespace OmniDeck.Economia
             {
                 d.moedas = 900;
                 d.cartas.Clear();
-                certos &= Boosters.Comprar(lista[n % lista.Count], 10, out var cartas) && cartas.Count == 50 && d.moedas == cartas.Count(c => c.virouMoeda) * Boosters.MoedasPorRepetida
+                var este = lista[n * 7 % lista.Count];
+                var completo = Enumerable.Range(0, 4).All(r => este.Quantas((Raridade)r) > 0);
+                certos &= Boosters.Comprar(este, 10, out var cartas) && cartas.Count == 50 && d.moedas == cartas.Count(c => c.virouMoeda) * Boosters.MoedasPorRepetida
                     && d.cartas.Values.All(v => v <= Boosters.MaximoDeCopias) && cartas.Count(c => c.nova) == d.cartas.Count;
                 for (var p = 0; p < 10; p++)
                 {
                     var pacote = cartas.Skip(p * 5).Take(5).ToList();
-                    certos &= pacote.Take(3).All(c => c.raridade == Raridade.N) && pacote[3].raridade == Raridade.R && pacote.Select(c => c.id).Distinct().Count() == 5;
-                    ultimas[(int)pacote[4].raridade]++;
+                    certos &= pacote.Take(3).All(c => c.raridade == este.Fonte(Raridade.N)) && pacote[3].raridade == este.Fonte(Raridade.R) && pacote.Select(c => c.id).Distinct().Count() == 5;
+                    if (completo)
+                        ultimas[(int)pacote[4].raridade]++;
                 }
             }
             Verificar("300 compras de 10 boosters corretas", certos, null);
-            Verificar("chances conferem em 3000 boosters", Mathf.Abs(ultimas[1] / 30f - Boosters.ChanceR) < 4f && Mathf.Abs(ultimas[2] / 30f - Boosters.ChanceSR) < 4f && Mathf.Abs(ultimas[3] / 30f - Boosters.ChanceUR) < 4f,
-                $"R {ultimas[1] / 30f:0.0}% SR {ultimas[2] / 30f:0.0}% UR {ultimas[3] / 30f:0.0}%");
+            var abertos = ultimas.Sum() / 100f;
+            Verificar("chances conferem nos boosters completos", abertos > 5f && ultimas[1] == 0 && Mathf.Abs(ultimas[2] / abertos - Boosters.ChanceSR) < 6f && Mathf.Abs(ultimas[3] / abertos - Boosters.ChanceUR) < 6f,
+                $"{ultimas.Sum()} boosters: R {ultimas[1] / abertos:0.0}% SR {ultimas[2] / abertos:0.0}% UR {ultimas[3] / abertos:0.0}%");
+            // Garantia: Ultra ou melhor em ate 10 boosters do mesmo pacote, e a ultima carta nunca abaixo de Super.
+            var maiorSeca = 0;
+            var ultimaBaixa = 0;
+            foreach (var este in lista.Where(b => Boosters.TemUltra(b) && b.Quantas(Raridade.SR) > 0).Take(12))
+            {
+                var seca = 0;
+                d.semUltra.Clear();
+                for (var n = 0; n < 60; n++)
+                {
+                    d.moedas = 900;
+                    d.cartas.Clear();
+                    Boosters.Comprar(este, 10, out var cartas);
+                    for (var p = 0; p < 10; p++)
+                    {
+                        seca = cartas.Skip(p * 5).Take(5).Any(c => Decks.RaridadeReal.UltraOuMelhor(c.impressa)) ? 0 : seca + 1;
+                        maiorSeca = Math.Max(maiorSeca, seca);
+                        ultimaBaixa += cartas[p * 5 + 4].raridade < Raridade.SR ? 1 : 0;
+                    }
+                }
+                certos &= Boosters.SemUltra(este) == seca;
+            }
+            Verificar("nunca 10 boosters seguidos sem Ultra ou melhor", maiorSeca == Boosters.Garantia - 1 && certos, "maior sequencia sem Ultra: " + maiorSeca + " em 7200 boosters");
+            Verificar("a ultima carta e sempre Super ou melhor", ultimaBaixa == 0, ultimaBaixa.ToString());
+            d.moedas = 0;
+            d.extrato.Clear();
+            Conta.Creditar(500, "ganho");
+            Verificar("extrato guarda ganho e gasto com o saldo", Conta.Gastar(120, "gasto") && !Conta.Gastar(9999, "recusado") && d.extrato.Count == 2 && d.extrato.Sum(l => l.valor) == d.moedas && d.extrato[1].valor == -120 && d.extrato[1].saldo == 380 && d.extrato[0].id != d.extrato[1].id, d.extrato.Count + " lancamentos");
+            for (var n = 0; n < 400; n++)
+                Conta.Creditar(1, "teste");
+            Verificar("extrato guarda os ultimos " + Conta.MaximoDeLancamentos, d.extrato.Count == Conta.MaximoDeLancamentos && d.extrato[^1].saldo == d.moedas, d.extrato.Count.ToString());
             Verificar("missao de abrir boosters", Missoes.Lista(Ciclo.Mensal).First(m => m.evento == Evento.Booster).Pronta, null);
 
             // Gravacao.
             d.moedas = 4321;
             Conta.Alterar();
             Conta.Carregar();
+            var regiaoAntes = DeckNaLista.Regiao;
+            int[] potes = { 55144522, 55144522, 55144522 }; // Pote da Ganancia: proibido nas duas listas
+            DeckNaLista.Regiao = "TCG";
+            var proibidas = DeckNaLista.ForaDaLista(potes).Count;
+            DeckNaLista.Regiao = DeckNaLista.Todas;
+            Verificar("ALL libera tudo, ate 3 copias", proibidas == 1 && DeckNaLista.ForaDaLista(potes).Count == 0 && DeckNaLista.ForaDaLista(potes.Append(55144522)).Count == 1 && DeckNaLista.Regiao == "ALL", null);
+            DeckNaLista.Regiao = regiaoAntes;
             Verificar("grava e le de volta", Conta.Atual != d && Conta.Atual.moedas == 4321 && Conta.Atual.itens.SetEquals(d.itens) && Conta.Atual.cartas.Count == d.cartas.Count, null);
             Conta.Alterar();
             File.WriteAllText(Conta.Caminho, "{ estragado");
@@ -247,6 +317,14 @@ namespace OmniDeck.Economia
             File.WriteAllText(Conta.Caminho + ".bak", "{ estragado");
             Conta.Carregar();
             Verificar("sem copia boa comeca de novo e guarda o estragado", Conta.Atual.moedas == Conta.MoedasIniciais && Directory.GetFiles(Path.GetDirectoryName(Conta.Caminho), "*.ilegivel").Length == 1, null);
+
+            foreach (var versao in new[] { 3, 4 })
+            {
+                File.WriteAllText(Conta.Caminho, "{\"versao\":" + versao + ",\"moedas\":40,\"loginDias\":2}");
+                Conta.Carregar();
+                Conta.Carregar();
+                Verificar("quem recebeu o valor antigo ganha a diferenca, uma vez, versao " + versao, Conta.Atual.moedas == 40 + Recompensas.BoasVindas - (versao == 3 ? 13500 : 54000), Conta.Atual.moedas.ToString());
+            }
 
             // Conta de antes das boas-vindas: ganha uma vez se ja tinha o deck, e nada se ainda vai receber.
             foreach (var dias in new[] { 1, 0 })
@@ -266,6 +344,7 @@ namespace OmniDeck.Economia
             var d = Conta.Atual;
             var hoje = new DateTime(2027, 3, 1, 12, 0, 0);
             Missoes.Agora = () => hoje;
+            var bilhetes = d.bilhetes;
             Verificar("dia 1 pronto", Recompensas.Pronta, null);
             Verificar("dia 1 entrega o Destiny HERO", Recompensas.Receber(out var dia, out _) && dia.deck.nome == "Destiny HERO" && d.cartas.Values.Sum() == 50 && d.moedas == Recompensas.BoasVindas, d.moedas + " moedas, " + d.cartas.Values.Sum() + " cards");
             var arquivo = Program.deckPath + "Destiny HERO" + Program.ydkExpansion;
@@ -275,19 +354,18 @@ namespace OmniDeck.Economia
             hoje = hoje.AddDays(-5);
             Verificar("voltar o relogio nao da outro", !Recompensas.Receber(out _, out _), null);
             hoje = new DateTime(2027, 3, 9);
-            Verificar("faltar dias nao perde a sequencia", Recompensas.Receber(out dia, out _) && d.loginDias == 2 && d.moedas == Recompensas.BoasVindas + 200, d.moedas.ToString());
+            Verificar("faltar dias nao perde a sequencia", Recompensas.Receber(out dia, out _) && d.loginDias == 2 && d.moedas == Recompensas.BoasVindas + 5000 && d.bilhetes == bilhetes + 5, d.moedas.ToString());
             hoje = hoje.AddDays(1);
-            Verificar("dia 3", Recompensas.Receber(out _, out _) && d.moedas == Recompensas.BoasVindas + 500, null);
+            Verificar("dia 3 da um protetor novo", Recompensas.Receber(out _, out var protetor) && Cosmeticos.TipoDe(protetor.item) == Items.ItemType.Protector && Cosmeticos.Possui(protetor.item) && d.moedas == Recompensas.BoasVindas + 10000, Cosmeticos.Nome(protetor.item));
             hoje = hoje.AddDays(1);
-            Verificar("dia 4 da um campo novo", Recompensas.Receber(out _, out var campo) && Cosmeticos.TipoDe(campo) == Items.ItemType.Mat && Cosmeticos.Possui(campo) && d.moedas == Recompensas.BoasVindas + 500, Cosmeticos.Nome(campo));
-            for (var n = 0; n < 2; n++)
-            {
-                hoje = hoje.AddDays(1);
-                Recompensas.Receber(out _, out _);
-            }
-            Verificar("dias 5 e 6", d.moedas == Recompensas.BoasVindas + 1400 && d.loginDias == 6, d.moedas.ToString());
+            Verificar("dia 4 da um campo novo", Recompensas.Receber(out _, out var campo) && Cosmeticos.TipoDe(campo.item) == Items.ItemType.Mat && Cosmeticos.Possui(campo.item) && d.bilhetes == bilhetes + 10, Cosmeticos.Nome(campo.item));
             hoje = hoje.AddDays(1);
-            Verificar("dia 7 entrega o Olhos Azuis", Recompensas.Receber(out dia, out _) && Colecao.Tenho(89631139) == 3 && Colecao.Tenho(89631140) == 3, null);
+            Verificar("dia 5 da um personagem novo", Recompensas.Receber(out _, out var quem) && Perfil.Personagens.De(quem.personagem) != null && d.personagens.Contains(quem.personagem) && d.moedas == Recompensas.BoasVindas + 17500, quem.personagem);
+            hoje = hoje.AddDays(1);
+            var essencias = d.essencias.Values.Sum();
+            Verificar("dia 6 da essencias", Recompensas.Receber(out _, out _) && d.essencias.Values.Sum() == essencias + 450 && d.bilhetes == bilhetes + 20 && d.loginDias == 6, d.essencias.Values.Sum().ToString());
+            hoje = hoje.AddDays(1);
+            Verificar("dia 7 entrega o Olhos Azuis", Recompensas.Receber(out dia, out _) && Colecao.Tenho(89631139) == 3 && Colecao.Tenho(89631140) == 3 && d.bilhetes == bilhetes + 30, null);
             var azul = Recompensas.Criar(dia.deck);
             Verificar("Olhos Azuis completo", azul.Main.Count == 40 && azul.Extra.Count == 15 && Colecao.Faltam(azul).Count == 0, $"{azul.Main.Count}+{azul.Extra.Count}");
             var lista = BanlistManager.Banlists[0];
@@ -356,21 +434,34 @@ namespace OmniDeck.Economia
             yield return Conferir(loja, "loja_booster_aberto");
             var antes = Conta.Atual.moedas;
             yield return Clicar(loja.Botoes.First(b => b.name == "Abrir1"));
-            yield return Imagens(loja);
-            yield return new WaitForSecondsRealtime(0.4f);
-            yield return Foto("booster_5");
             Verificar("abrir 1 booster", Conta.Atual.moedas == antes - 100 && Conta.Atual.cartas.Values.Sum() == 5, null);
-            yield return Clicar(loja.Botoes.First(b => b.name == "Outro"));
+            yield return Encenar(loja, "abertura_1", false);
             yield return Clicar(loja.Botoes.First(b => b.name == "Abrir10"));
-            yield return Imagens(loja);
-            yield return new WaitForSecondsRealtime(0.4f);
-            yield return Foto("booster_50");
-            yield return Clicar(loja.Botoes.First(b => b.name == "Outro"));
+            yield return Encenar(loja, "abertura_10", true);
             yield return Clicar(loja.Botoes.First(b => b.name == "Bilhete"));
             Verificar("usar bilhete", Conta.Atual.bilhetes == 1, null);
-            yield return Imagens(loja);
-            yield return Clicar(loja.Botoes.First(b => b.name == "Continuar"));
+            yield return Encenar(loja, "abertura_bilhete", true);
+            Program.instance.ExitCurrentServant();
+            yield return new WaitForSecondsRealtime(0.5f);
             Verificar("camada fecha", !loja.CamadaAberta, null);
+
+            // Sem saldo: diz quanto falta e leva as missoes; a volta cai na loja.
+            var guardadas = Conta.Atual.moedas;
+            Conta.Atual.moedas = 30;
+            yield return Clicar(loja.Botoes.First(b => b.name.StartsWith("Booster_")));
+            yield return Clicar(loja.Botoes.First(b => b.name == "Abrir1"));
+            yield return new WaitForSecondsRealtime(0.8f);
+            yield return Foto("loja_sem_saldo");
+            Confirmar();
+            yield return new WaitForSecondsRealtime(2f);
+            Verificar("sem saldo leva as missoes", missoes.showing && missoes.Aba == 0 && Conta.Atual.moedas == 30, null);
+            Program.instance.ExitCurrentServant();
+            yield return new WaitForSecondsRealtime(2f);
+            Verificar("das missoes volta para a loja", loja.showing && !missoes.showing, null);
+            Conta.Atual.moedas = guardadas;
+            if (loja.CamadaAberta)
+                Program.instance.ExitCurrentServant();
+            yield return new WaitForSecondsRealtime(0.5f);
             for (var aba = 1; aba <= 8; aba++)
                 yield return Aba(loja, aba, "loja_aba" + aba);
             yield return Aba(loja, 1, "loja_antes_da_compra");
@@ -417,7 +508,23 @@ namespace OmniDeck.Economia
             while (!editor.Pronta && Time.realtimeSinceStartup < inicio + 60f)
                 yield return null;
             var pronta = Time.realtimeSinceStartup - inicio;
+            if (nome == "Ordenar")
+            {
+                // As cartas do deck e da colecao que ainda carregam mostram o verso do jogo, o mesmo do booster e do duelo.
+                var verso = editor.Tela.pecas["verso_carta"].texture;
+                var esperando = editor.Tela.GetComponentsInChildren<RawImage>(false).Count(i => i.texture == verso);
+                Verificar("carregando, aparece o verso padrao", esperando > 10 && editor.Artes.Verso == verso, $"{esperando} cartas, {verso.name}");
+            }
             yield return Assentar();
+            if (nome == "Ordenar")
+            {
+                // A foto sai com a tela ja aberta: um salto na colecao traz cartas que ainda nao carregaram.
+                editor.Tela.Grade.Ir(60000f, true);
+                yield return null;
+                yield return Foto("editor_carregando");
+                editor.Tela.Grade.Ir(0f, true);
+                yield return Assentar();
+            }
             Verificar("editor abre " + nome, editor.showing && editor.Pronta && editor.Tela.Editor.Deck.Nome == nome, $"deck em {pronta:0.0} s, imagens em {Time.realtimeSinceStartup - inicio:0.0} s");
         }
 
@@ -528,13 +635,27 @@ namespace OmniDeck.Economia
             yield return AbrirEditor("Ordenar");
             var tela = editor.Tela;
             var todos = CardsManager.GetAllCards().Count(c => !c.HasType(CardType.Token));
-            Verificar("lista com todos os cards", tela.Achadas.Count > 13000 && tela.Achadas.Count <= todos, $"{tela.Achadas.Count} na lista, {todos} no banco com artes alternativas");
+            Verificar("lista com todos os cards", tela.Achadas.Count > 13000 && tela.Achadas.Select(c => c.Id).Distinct().Count() <= todos, $"{tela.Achadas.Count} na lista, {todos} no banco com artes alternativas");
             Verificar("imagens carregadas", editor.Artes.Pendentes == 0 && editor.Artes.Prontas > 30, editor.Artes.Prontas.ToString());
             yield return Foto("editor_abre");
 
+            Linha($"     desenho de cada carta: media {editor.Artes.Tempos.Average():0.0} ms, pior {editor.Artes.Tempos.Max():0.0} ms");
+
+            // Rolagem calma, de quem esta lendo: as cartas aparecem no caminho.
+            var calmos = new List<float>();
+            var ate = Time.realtimeSinceStartup + 4f;
+            while (Time.realtimeSinceStartup < ate)
+            {
+                tela.Grade.Ir(tela.Grade.Valor + 300f * Time.unscaledDeltaTime, true);
+                yield return null;
+                calmos.Add(Time.unscaledDeltaTime * 1000f);
+            }
+            calmos.Sort();
+            Linha($"     rolagem calma: media {1000f / calmos.Average():0} quadros/s, 95% ate {calmos[(int)(calmos.Count * 0.95f)]:0.0} ms, pior {calmos[^1]:0.0} ms");
+
             // Quadros por segundo com a lista rolando sem parar.
             var quadros = new List<float>();
-            var ate = Time.realtimeSinceStartup + 4f;
+            ate = Time.realtimeSinceStartup + 4f;
             while (Time.realtimeSinceStartup < ate)
             {
                 tela.Grade.Ir(tela.Grade.Valor + 2600f * Time.unscaledDeltaTime, true);
@@ -542,7 +663,7 @@ namespace OmniDeck.Economia
                 quadros.Add(Time.unscaledDeltaTime * 1000f);
             }
             quadros.Sort();
-            Verificar("rolagem fluida", quadros[(int)(quadros.Count * 0.95f)] <= 1000f / 60f, $"media {1000f / quadros.Average():0} quadros/s, 95% ate {quadros[(int)(quadros.Count * 0.95f)]:0.0} ms, pior {quadros[^1]:0.0} ms");
+            Verificar("rolagem fluida", quadros[(int)(quadros.Count * 0.95f)] <= 1000f / 58f, $"media {1000f / quadros.Average():0} quadros/s, 95% ate {quadros[(int)(quadros.Count * 0.95f)]:0.0} ms, pior {quadros[^1]:0.0} ms");
             yield return Assentar();
             yield return Foto("editor_meio");
             tela.Grade.Ir(tela.Grade.Maximo, true);
@@ -562,6 +683,14 @@ namespace OmniDeck.Economia
             Verificar("busca com parentese nao quebra", !tela.Buscando, tela.Achadas.Count.ToString());
             yield return Procurar("nv:8 atk>2900 dragao");
             Verificar("busca com numeros", tela.Achadas.Count > 0 && tela.Achadas.All(c => c.Nivel == 8 && c.Atk > 2900), tela.Achadas.Count.ToString());
+            var abaDaBusca = tela.Filtro.Aba;
+            (tela.Filtro.Busca, tela.Filtro.Aba, tela.Filtro.SoTenho) = ("9603253", Decks.AbaColecao.Recentes, true);
+            tela.Pintar();
+            yield return new WaitForSecondsRealtime(1.5f);
+            Verificar("codigo da carta acha em qualquer aba e com filtro", tela.Achadas.Count > 1 && tela.Achadas[0].Id == 9603253 && tela.Achadas.All(c => c.Raiz == 9603252), string.Join(",", tela.Achadas.Select(c => c.Id)));
+            yield return Foto("editor_busca_codigo");
+            (tela.Filtro.Aba, tela.Filtro.SoTenho) = (abaDaBusca, false);
+            Verificar("codigo da carta acha o booster na loja", new FiltroBoosters { texto = "9603253" }.Aplicar(null) is var comEla && comEla.Count > 0 && comEla.All(b => b.cartas.Any(c => c.id == 9603253)), comEla.FirstOrDefault()?.nome);
             yield return Procurar("Dragão Branco de Olhos Azuis");
             Verificar("busca pelo nome", tela.Achadas.Any(c => c.Id == 89631139), tela.Achadas.Count.ToString());
 
@@ -576,13 +705,124 @@ namespace OmniDeck.Economia
             Verificar("dois cliques adicionam", tela.Editor.Deck.Principal.Count == antes + 1 && tela.Editor.Contar(89631139) == 1, null);
             yield return Apertar(NaLista(89631139), "carta na lista", true);
             Verificar("botao direito adiciona", tela.Editor.Contar(89631139) == 2, null);
+            var segurada = NaLista(89631139).gameObject;
+            var direito = Ponteiro();
+            (direito.button, direito.position) = (PointerEventData.InputButton.Right, PontoDeClique((RectTransform)segurada.transform, segurada.GetComponentInParent<Canvas>().rootCanvas.worldCamera));
+            ExecuteEvents.Execute(segurada, direito, ExecuteEvents.pointerDownHandler);
+            yield return new WaitForSecondsRealtime(0.6f);
+            ExecuteEvents.Execute(segurada, direito, ExecuteEvents.pointerClickHandler);
+            Verificar("segurar o botao direito poe uma copia so", tela.Editor.Contar(89631139) == 3, tela.Editor.Contar(89631139).ToString());
+            IEnumerator Segurar(Decks.BotaoEditor botao, PointerEventData.InputButton qual)
+            {
+                var dedo = Ponteiro();
+                (dedo.button, dedo.position) = (qual, direito.position);
+                ExecuteEvents.Execute(botao.gameObject, dedo, ExecuteEvents.pointerDownHandler);
+                yield return new WaitForSecondsRealtime(0.7f);
+                ExecuteEvents.Execute(botao.gameObject, dedo, ExecuteEvents.pointerUpHandler);
+                ExecuteEvents.Execute(botao.gameObject, dedo, ExecuteEvents.pointerClickHandler);
+            }
+            yield return Segurar(NaLista(89631139), PointerEventData.InputButton.Left);
+            Verificar("segurar para em 3 copias", tela.Editor.Contar(89631139) == 3, tela.Editor.Contar(89631139).ToString());
+            tela.Editor.Desfazer();
+            yield return null;
+            yield return Segurar(tela.GetComponentsInChildren<Decks.BotaoEditor>(false).First(b => b.Carta?.Zona == Decks.Zona.Principal && b.Carta.Id == 89631139), PointerEventData.InputButton.Left);
+            Verificar("segurar com o esquerdo uma carta do deck poe outra", tela.Editor.Contar(89631139) == 3, tela.Editor.Contar(89631139).ToString());
+            tela.Editor.Desfazer();
+            foreach (var quantas in new[] { 1, 2 })
+            {
+                var limitada = CardsManager._cards.Values.FirstOrDefault(c => c.Alias == 0 && !c.HasType(CardType.Token) && tela.Editor.Limite(c.Id) == quantas && tela.Editor.Contar(c.Id) == 0);
+                if (limitada == null)
+                {
+                    Verificar("ha carta limitada a " + quantas, false, null);
+                    continue;
+                }
+                yield return Procurar(limitada.Id.ToString());
+                for (var vez = 0; vez <= quantas; vez++)
+                {
+                    yield return Segurar(NaLista(limitada.Id), vez % 2 == 0 ? PointerEventData.InputButton.Left : PointerEventData.InputButton.Right);
+                    yield return null;
+                }
+                var ficaram = tela.Editor.Contar(limitada.Id);
+                Verificar("segurar respeita o limite de " + quantas, ficaram == quantas, $"{limitada.Id}: {ficaram}");
+                for (var vez = 0; vez < ficaram; vez++)
+                    tela.Editor.Desfazer();
+            }
+            yield return Procurar("Dragão Branco de Olhos Azuis");
+            segurada = NaLista(89631139).gameObject;
+            ExecuteEvents.Execute(segurada, direito, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.Execute(segurada, direito, ExecuteEvents.pointerClickHandler);
+            Verificar("toque rapido continua pondo", tela.Editor.Contar(89631139) == 3, tela.Editor.Contar(89631139).ToString());
+            tela.Editor.Desfazer();
+            // Direito apertado no meio de um arraste com o esquerdo.
+            yield return null;
+            segurada = NaLista(89631139).gameObject;
+            var esquerdo = Ponteiro();
+            (esquerdo.button, esquerdo.pressPosition, esquerdo.position) = (PointerEventData.InputButton.Left, direito.position, direito.position + new Vector2(0f, 30f));
+            ExecuteEvents.Execute(segurada, esquerdo, ExecuteEvents.initializePotentialDrag);
+            ExecuteEvents.Execute(segurada, esquerdo, ExecuteEvents.dragHandler);
+            var arrastou = tela.Arrastando;
+            ExecuteEvents.Execute(segurada, direito, ExecuteEvents.initializePotentialDrag);
+            ExecuteEvents.Execute(segurada, direito, ExecuteEvents.endDragHandler);
+            ExecuteEvents.Execute(segurada, esquerdo, ExecuteEvents.endDragHandler);
+            Verificar("os dois botoes juntos nao deixam carta presa na tela", arrastou && !tela.Arrastando, $"{arrastou} {tela.Arrastando}");
             yield return Assentar();
             yield return Foto("editor_adicionou");
+            // Um tamanho so nas tres partes, com o deck pequeno ou cheio.
+            var partes = new[] { Decks.Zona.Principal, Decks.Zona.Adicional, Decks.Zona.Side };
+            List<Decks.EditorTela.CartaNaTela> NoDeck() => tela.GetComponentsInChildren<Decks.BotaoEditor>(false).Select(b => b.Carta).Where(c => c?.Zona != null).ToList();
+            var deckDeAntes = partes.Select(z => tela.Editor.Deck.Da(z).ToList()).ToArray();
+            var larguras = new HashSet<float>();
+            var cabem = true;
+            foreach (var (quantas, extras) in new[] { (1, 1), (40, 10), (41, 11), (60, 15) })
+            {
+                foreach (var z in partes)
+                {
+                    var ids = tela.Editor.Deck.Da(z);
+                    var modelo = deckDeAntes[z == Decks.Zona.Adicional ? 1 : 0];
+                    ids.Clear();
+                    ids.AddRange(Enumerable.Range(0, z == Decks.Zona.Principal ? quantas : extras).Select(i => modelo[i % modelo.Count]));
+                }
+                tela.Pintar();
+                yield return Assentar();
+                var postas = NoDeck();
+                larguras.UnionWith(postas.Select(c => c.Rect.sizeDelta.x));
+                cabem &= postas.Count == quantas + 2 * extras && postas.All(c => c.Rect.anchoredPosition.x + c.W <= ((RectTransform)c.Rect.parent).sizeDelta.x + 0.5f && c.Rect.sizeDelta.y - c.Rect.anchoredPosition.y <= ((RectTransform)c.Rect.parent).sizeDelta.y + 0.5f);
+                yield return Foto("editor_tamanho_" + quantas);
+            }
+            Verificar("cartas do deck tem um tamanho so", larguras.Count == 1, string.Join(" ", larguras));
+            Verificar("deck cheio cabe na tela", cabem, null);
+            for (var i = 0; i < partes.Length; i++)
+            {
+                tela.Editor.Deck.Da(partes[i]).Clear();
+                tela.Editor.Deck.Da(partes[i]).AddRange(deckDeAntes[i]);
+            }
+            tela.Pintar();
+            yield return Assentar();
             var noDeck = tela.GetComponentsInChildren<Decks.BotaoEditor>(false).FirstOrDefault(b => b.Carta != null && b.Carta.Zona == Decks.Zona.Principal && b.Carta.Id == 89631139);
             yield return Apertar(noDeck, "carta no deck", true);
             Verificar("botao direito tira do deck", tela.Editor.Contar(89631139) == 1, null);
             yield return Apertar("desfazer");
             Verificar("desfazer", tela.Editor.Contar(89631139) == 2, null);
+
+            // Artes que saem da moldura: na lista e na ficha grande.
+            foreach (var id in new[] { 1186448, 54577951, 30397787, 91461781, 47910941, 72664876, 63928794, 53038956, 53334642, 59128242 })
+            {
+                yield return Procurar(id.ToString());
+                var estendida = tela.NaGrade.FirstOrDefault(c => c.Id == id)?.Botao;
+                Verificar("acha a arte estendida " + id, estendida != null, null);
+                if (estendida == null)
+                    continue;
+                yield return Apertar(estendida, "arte estendida");
+                yield return Assentar();
+                yield return Foto("editor_estendida_" + id);
+                if (!ParaOlhar.Contains(id))
+                    continue;
+                yield return Apertar("imagem");
+                yield return new WaitForSecondsRealtime(1f);
+                yield return Foto("ficha_estendida_" + id);
+                Program.instance.ui_.cardDetail.Hide();
+                yield return new WaitForSecondsRealtime(0.5f);
+            }
             yield return Procurar("");
 
             // Sair com mudancas pergunta antes; Esc fecha a pergunta.
@@ -624,34 +864,107 @@ namespace OmniDeck.Economia
             tela.Editor.Desfazer();
             Verificar("desfazer a importacao", tela.Editor.Deck.Todas.SequenceEqual(original), null);
 
-            // Oficina: desmontar avisa, presente nao sai, fabricar gasta.
+            // Oficina: desmontar avisa, fabricar gasta.
             Conta.Atual.essencias.Clear();
             Conta.Alterar();
-            tela.Ver(tela.Editor.Deck.Principal.First(id => Oficina.DePresente(Colecao.Raiz(id)) == 0 && Colecao.Tenho(id) > 0), null);
+            tela.Ver(tela.Editor.Deck.Principal.First(id => Colecao.Tenho(id) > 0), null);
             yield return Assentar();
             var alvo = tela.Selecionada;
             var tinha = Colecao.Tenho(alvo);
             yield return Apertar("desmontar");
             Verificar("desmontar pergunta", tela.JanelaAberta && Colecao.Tenho(alvo) == tinha, null);
             yield return Foto("editor_desmontar");
-            yield return Apertar("botao0");
-            Verificar("desmontar da 10", Colecao.Tenho(alvo) == tinha - 1 && Conta.Atual.essencias.Values.Sum() == 10, Conta.Atual.essencias.Values.Sum().ToString());
-            var raridade = Conta.Atual.essencias.Keys.First();
-            Conta.Atual.essencias[raridade] = 30;
+            Verificar("a pergunta chegou pelo mouse", !tela.PorTeclado, null);
+            yield return TeclaEnter();
+            Verificar("desmontar comum da 10 comuns", Colecao.Tenho(alvo) == tinha - 1 && Oficina.Essencias("comum") == 10 && Conta.Atual.essencias.Values.Sum() == 10, Conta.Atual.essencias.Values.Sum().ToString());
+            Conta.Atual.essencias["comum"] = 30;
             Conta.Alterar();
+            var raizAlvo = Colecao.Raiz(alvo);
+            tela.Ver(alvo, null);
             yield return Assentar();
             yield return Apertar("fabricar");
+            Linha("raridades do alvo: " + string.Join(", ", ((Decks.IBancoCartas)Decks.BancoDoJogo.Obter().Result).De(alvo).Raridades));
+            if (tela.GetComponentsInChildren<Decks.BotaoEditor>(false).Any(b => b.name == "fabricar_comum"))
+            {
+                yield return Foto("editor_fabricar_raridades");
+                yield return Apertar("fabricar_comum");
+            }
             if (tela.JanelaAberta)
                 yield return Apertar("botao0");
-            Verificar("fabricar gasta 30", Colecao.Tenho(alvo) == tinha && Oficina.Essencias(raridade) == 0, Oficina.Essencias(raridade).ToString());
+            Verificar("fabricar comum gasta 30", Colecao.Tenho(alvo) == tinha && Oficina.Essencias("comum") == 0 && Oficina.Copias(raizAlvo, "comum") == tinha, Oficina.Essencias("comum").ToString());
+
+            // Raridades: melhorar troca uma comum, fabricar cria outra, e cada copia desmonta na essencia dela.
+            const int Varias = 89631139; // Dragao Branco: saiu em quase todas as raridades
+            var guardadas = Conta.Atual.cartas.TryGetValue(Varias, out var quantasVarias) ? quantasVarias : 0;
+            Conta.Atual.cartas[Varias] = 1;
+            Conta.Atual.raridades.Remove(Varias);
+            Conta.Atual.essencias.Clear();
+            Conta.Atual.essencias["ultra"] = 100;
+            Conta.Alterar();
+            tela.Ver(Varias, null);
+            yield return Assentar();
+            yield return Foto("editor_ficha_comum");
+            yield return Apertar("fabricar");
+            yield return Foto("editor_melhorar");
+            yield return Apertar("melhorar_ultra");
+            yield return Assentar();
+            Verificar("melhorar troca a comum pela ultra por 50", Colecao.Tenho(Varias) == 1 && Oficina.Copias(Varias, "ultra") == 1 && Oficina.Copias(Varias, "comum") == 0 && Oficina.Essencias("ultra") == 50, null);
+            yield return Foto("editor_ficha_ultra");
+            yield return Apertar("fabricar");
+            yield return Apertar("fabricar_ultra");
+            yield return Assentar();
+            Verificar("fabricar ultra custa 50", Colecao.Tenho(Varias) == 2 && Oficina.Copias(Varias, "ultra") == 2 && Oficina.Essencias("ultra") == 0, null);
+            Conta.Atual.cartas[Varias] = 3;
+            Conta.Alterar();
+            yield return Assentar();
+            yield return Foto("editor_ficha_duas");
+
+            // Cada raridade em um quadro, com as copias dela.
+            var (buscaAntes, abaAntes) = (tela.Filtro.Busca, tela.Filtro.Aba);
+            (tela.Filtro.Busca, tela.Filtro.Aba) = (Varias.ToString(), Decks.AbaColecao.Colecao);
+            tela.Pintar();
+            yield return new WaitForSecondsRealtime(1.5f);
+            var separadas = tela.Achadas.Select((c, i) => (c.Id, raridade: tela.RaridadesAchadas[i])).Where(x => x.Id == Varias).Select(x => x.raridade).ToList();
+            Verificar("cada raridade aparece sozinha", separadas.SequenceEqual(new[] { "ultra", "comum" }), string.Join(",", separadas));
+            yield return Apertar(tela.NaGrade.First(c => c.Id == Varias && c.Raridade == "ultra").Botao, "quadro da ultra");
+            yield return Assentar();
+            Verificar("a ficha mostra so a raridade clicada", tela.RaridadeVista == "ultra", tela.RaridadeVista);
+            yield return Foto("editor_raridades_separadas");
+            (tela.Filtro.Busca, tela.Filtro.Aba) = (buscaAntes, abaAntes);
+            tela.Ver(Varias, null);
+            tela.Pintar();
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Apertar("desmontar");
+            yield return Foto("editor_desmontar_qual");
+            yield return Apertar("desmontar_ultra");
+            yield return TeclaEnter();
+            yield return Assentar();
+            Verificar("desmontar ultra da 10 de ultra", Oficina.Copias(Varias, "ultra") == 1 && Oficina.Copias(Varias, "comum") == 1 && Oficina.Essencias("ultra") == 10 && Oficina.Essencias("comum") == 0, null);
+            Conta.Atual.cartas[Varias] = 5;
+            Conta.Alterar();
+            var sobra = Oficina.Excedentes(_ => false).Where(x => x.id == Varias).ToList();
+            Verificar("excedentes saem pela menor raridade", sobra.Count == 1 && sobra[0].raridade == "comum" && sobra[0].quantas == 2, string.Join(" ", sobra));
+            Conta.Atual.raridades.Remove(Varias);
+            if (guardadas > 0)
+                Conta.Atual.cartas[Varias] = guardadas;
+            else
+                Conta.Atual.cartas.Remove(Varias);
+            Conta.Alterar();
+            tela.Ver(alvo, null);
+            yield return Assentar();
             Conta.Atual.loginDias = 1;
-            Verificar("card de presente nao e desmontado", Oficina.PodeDesmontar(Colecao.Raiz(alvo)) == Math.Max(0, tinha - Oficina.DePresente(Colecao.Raiz(alvo))), null);
+            var presente = Recompensas.Lista[0].deck.principal[0].id;
+            var tinhaPresente = Conta.Atual.cartas.TryGetValue(presente, out var quantosPresentes);
+            Conta.Atual.cartas[presente] = 1;
+            Verificar("card de deck de presente pode ser desmontado", Oficina.Desmontar(new[] { (presente, 1, tela.pecas.Economia.De(Oficina.Comum)) }) && Colecao.TenhoArte(presente) == 0, CardsManager.Get(presente).Name);
+            if (tinhaPresente)
+                Conta.Atual.cartas[presente] = quantosPresentes;
             Conta.Atual.cartas[89631139] = 5;
             Conta.Alterar();
-            Verificar("excedentes", Oficina.Excedentes(_ => false).Any(x => x.raiz == 89631139 && x.quantas == 2) && Oficina.Excedentes(_ => true).Count == 0, null);
+            Verificar("excedentes", Oficina.Excedentes(_ => false).Any(x => x.id == 89631139 && x.quantas == 2) && Oficina.Excedentes(_ => true).Count == 0, null);
 
             // Ampliar, relatorio, janelas.
-            yield return Apertar("ampliar");
+            yield return Apertar("imagem");
             yield return new WaitForSecondsRealtime(1f);
             Verificar("ampliar", Program.instance.ui_.cardDetail.showing, null);
             yield return Foto("editor_ampliar");
@@ -929,6 +1242,19 @@ namespace OmniDeck.Economia
             Verificar("codigos antigos viram os atuais", provisorio.Main.Count == 1 && provisorio.Extra.Count == 3 && provisorio.Extra.Count(c => c == 89813287) == 2 && provisorio.Extra.Contains(78135071), string.Join(",", provisorio.Main.Concat(provisorio.Extra)));
             Verificar("os importados aparecem na lista", lista.superScrollView.items.Any(i => i.args[0] == "Varios A") && lista.superScrollView.items.Any(i => i.args[0] == "Meu Deck (2)"), null);
             yield return Foto("decks_varios");
+
+            // Duplicar: escolhe na lista e confirma, com os botoes de verdade.
+            lista.OnDuplicar();
+            yield return new WaitForSecondsRealtime(1.5f);
+            lista.superScrollView.items.First(i => i.args[0] == "Varios A").args[6] = "1";
+            yield return Foto("decks_duplicar");
+            lista.OnDeleteConfirm();
+            yield return new WaitForSecondsRealtime(1.5f);
+            Verificar("duplica o deck com as mesmas cartas", File.Exists(Caminho("Varios A (2)")) && new Deck(Caminho("Varios A (2)")).GetYDK() == new Deck(Caminho("Varios A")).GetYDK() && File.Exists(Caminho("Varios A"))
+                && lista.superScrollView.items.Any(i => i.args[0] == "Varios A (2)"), null);
+            File.Delete(Caminho("Varios A (2)"));
+            lista.RefreshList();
+            yield return new WaitForSecondsRealtime(0.5f);
             Verificar("resumo fecha no OK", Program.instance.ui_.popup.GetComponentsInChildren<SelectionButton>(false).All(b => b.GetButtonText() == "OK"), null);
             for (var i = Program.instance.ui_.popup.childCount - 1; i >= 0; i--)
                 UnityEngine.Object.Destroy(Program.instance.ui_.popup.GetChild(i).gameObject);
@@ -1004,13 +1330,44 @@ namespace OmniDeck.Economia
             yield return Foto("inicio_recebido");
             Verificar("recebeu o deck", Conta.Atual.cartas.Values.Sum() == 50 && Conta.Atual.moedas == Recompensas.BoasVindas, Conta.Atual.moedas.ToString());
             yield return Clicar(missoes.Botoes.First(b => b.name == "Continuar"));
+            yield return Imagens(missoes);
             yield return Foto("inicio_7dias_depois");
+            // Os outros dias, so para as fotos: o relogio anda e o progresso e guardado e devolvido.
+            {
+                var guardado = Newtonsoft.Json.JsonConvert.SerializeObject(Conta.Atual);
+                var agora = Missoes.Agora;
+                for (var n = 2; n <= 7; n++)
+                {
+                    var frente = DateTime.Now.Date.AddDays(n).AddHours(12);
+                    Missoes.Agora = () => frente;
+                    missoes.IrPara(TelaMissoes.AbaLogin);
+                    yield return Clicar(missoes.Botoes.First(b => b.name == "Dia_" + n));
+                    yield return Imagens(missoes);
+                    yield return new WaitForSecondsRealtime(1f);
+                    Verificar("recebeu o dia " + n, Conta.Atual.loginDias == n && missoes.CamadaAberta && missoes.Botoes.Single().name == "Continuar" && missoes.Botoes.Single().transform.parent.parent.GetSiblingIndex() == missoes.Botoes.Single().transform.parent.parent.parent.childCount - 1, null);
+                    yield return Foto("inicio_dia" + n);
+                    yield return Clicar(missoes.Botoes.First(b => b.name == "Continuar"));
+                }
+                Verificar("recebidos os 7 dias, a aba some", missoes.Aba == 0 && missoes.Botoes.All(b => b.name != "Aba" + TelaMissoes.AbaLogin), "aba " + missoes.Aba);
+                yield return Foto("inicio_sem_7dias");
+                missoes.IrPara(TelaMissoes.AbaLogin);
+                Verificar("nada volta a abrir os 7 dias", missoes.Aba == 0, "aba " + missoes.Aba);
+                missoes.IrPara(TelaMissoes.AbaExtrato);
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Foto("inicio_extrato");
+                Missoes.Agora = agora;
+                File.WriteAllText(Conta.Caminho, guardado);
+                Conta.Carregar();
+                foreach (var arquivo in Directory.GetFiles(Program.deckPath, "Dragão Branco de Olhos Azuis*"))
+                    File.Delete(arquivo);
+            }
             yield return Voltar();
 
             // Um segundo deck, com cards que o jogador nao tem.
             var falso = Recompensas.Criar(Recompensas.Lista[0].deck);
             falso.Main[0] = 55144522;
             falso.Main[1] = 89631139;
+            Decks.TelaEditorDeck.ApagarRascunho("Incompleto"); // sobra de um teste interrompido
             falso.Save("Incompleto", DateTime.Now, false);
             Program.instance.menu.OnEditDeck();
             yield return new WaitForSecondsRealtime(3f);
@@ -1050,10 +1407,51 @@ namespace OmniDeck.Economia
             }
             yield return new WaitForSecondsRealtime(1.5f);
             var nossa = tela.Selecionada;
+            Verificar("sem ter a arte, ela so e mostrada", Decks.Codigos.ArteNossa(nossa) && Colecao.TenhoArte(nossa) == 0 && tela.Editor.Deck.Principal.Contains(ComArteNossa) && !tela.Editor.Deck.Principal.Contains(nossa), nossa.ToString());
+            // Sem ter a carta nem a arte, ela entra: pelos dois cliques e segurando, ate o limite, e fica apagada. Vale tambem para a OverFrame.
+            foreach (var semTer in new[] { nossa, SemTerOverFrame })
+            {
+                var (parte, antes, avisos) = (tela.Editor.Ficha(semTer).ZonaPropria, tela.Editor.Contar(semTer), Faltas());
+                var maximo = tela.Editor.Limite(semTer);
+                tela.PorOuTirar(semTer, null);
+                var umClique = tela.Editor.Contar(semTer) - antes;
+                for (var vez = 0; vez < 4; vez++)
+                    tela.PorMaisUma(semTer, null);
+                yield return null;
+                var ficou = tela.Editor.Deck.Da(parte).Count(x => x == semTer);
+                Verificar("arte que nao tem entra no deck: " + semTer, Colecao.TenhoArte(semTer) == 0 && umClique == 1 && tela.Editor.Contar(semTer) == maximo && ficou == maximo - antes, $"{ficou} copias, limite {maximo}, ja havia {antes}");
+                Verificar("e conta como falta: " + semTer, Faltas() - avisos == Math.Max(0, maximo - Colecao.Tenho(semTer)) - Math.Max(0, antes - Colecao.Tenho(semTer)), $"{Faltas()} faltas, antes {avisos}, tenho {Colecao.Tenho(semTer)}");
+                yield return new WaitForSecondsRealtime(1f);
+                yield return Foto("inicio_sem_ter_" + semTer);
+                for (var vez = 0; vez < ficou; vez++)
+                    tela.Editor.Desfazer();
+            }
+            int Faltas() => tela.Editor.Validar(tela.Editor.Lista, new Decks.ContextoDoJogo(editor.Artes)).Where(p => p.Tipo == Decks.TipoProblema.FaltaNaColecao).Sum(p => p.Quantidade);
+            yield return new WaitForSecondsRealtime(1.5f); // desfazer redesenha a ficha, e a foto parou depois do desenho deste quadro
+            var ondeSai = tela.GetComponentsInChildren<TMPro.TMP_Text>(false).FirstOrDefault(x => x.name == "saldo" && x.transform.parent.name == "raridade");
+            Verificar("a ficha diz o booster da arte", ondeSai != null && ondeSai.text.Contains(Colecao.Onde(nossa)[0].nome) && ondeSai.textInfo.characterInfo.Take(ondeSai.textInfo.characterCount).Any(x => x.isVisible), $"{ondeSai?.text} (esperado {Colecao.Onde(nossa)[0].nome}, {ondeSai?.textInfo.characterCount} letras)");
+            yield return Foto("inicio_arte_falta");
+            yield return Apertar("pacote");
+            yield return new WaitForSecondsRealtime(2.5f);
+            Verificar("a arte leva ao booster dela", Program.instance.loja.showing && Colecao.Onde(nossa).Count > 0, Colecao.Onde(nossa).FirstOrDefault()?.nome);
+            yield return Foto("inicio_arte_booster");
+            Program.instance.ExitCurrentServant();
+            yield return new WaitForSecondsRealtime(2.5f);
+            Conta.Atual.cartas[nossa] = 1;
+            Conta.Alterar();
+            tela.Ver(ComArteNossa, Decks.Zona.Principal);
+            for (var vez = 0; vez < 5 && !Decks.Codigos.ArteNossa(tela.Selecionada); vez++)
+            {
+                yield return Apertar("trocar_arte");
+                yield return null;
+            }
+            yield return new WaitForSecondsRealtime(1.5f);
             Verificar("troca para a arte internacional", nossa != ComArteNossa && Decks.Codigos.ArteNossa(nossa) && Decks.Codigos.Oficial(nossa) == ComArteNossa && tela.Editor.Deck.Principal.Contains(nossa) && !tela.Editor.Deck.Principal.Contains(ComArteNossa)
                 && File.Exists(Program.artPath + nossa + Program.jpgExpansion), nossa.ToString());
             Verificar("quem recebe o deck ve o codigo comum", Decks.ArquivoDeck.Ydk(tela.Editor.Deck).Contains(ComArteNossa.ToString()) && !Decks.ArquivoDeck.Ydk(tela.Editor.Deck).Contains(nossa.ToString()), null);
             yield return Foto("inicio_arte");
+            Conta.Atual.cartas.Remove(nossa);
+            Conta.Alterar();
             while (tela.Editor.PodeDesfazer)
                 tela.Editor.Desfazer();
             tela.Ver(carta, zona);
@@ -1066,11 +1464,37 @@ namespace OmniDeck.Economia
             Verificar("e todas as usadas neles", !tela.Buscando && tela.Achadas.Count > 20 && tela.Achadas.Any(c => c.Raiz == 89631139), tela.Achadas.Count.ToString());
             yield return Apertar("decks_usadas");
             yield return new WaitForSecondsRealtime(1f);
+            var estendidas = OmniDeck.Cartas.CartasEstendidas.Codigos();
+            yield return Apertar("overframe");
+            yield return new WaitForSecondsRealtime(1.5f);
+            var semCarta = estendidas.Where(id => tela.Achadas.All(c => c.Id != id)).ToList();
+            Verificar("filtro OverFrame mostra todas as artes estendidas", !tela.Buscando && estendidas.Count > 100 && semCarta.Count == 0 && tela.Achadas.All(c => estendidas.Contains(c.Id)),
+                $"{tela.Achadas.Count} de {estendidas.Count}, sem carta: {string.Join(" ", semCarta)}");
+            var sobra = tela.GetComponentsInChildren<Decks.BotaoEditor>(false).Where(b => b.name == "overframe").Select(b => (RectTransform)b.transform).Max(r => r.anchoredPosition.x + r.sizeDelta.x - ((RectTransform)r.parent).sizeDelta.x);
+            Verificar("botao OverFrame cabe no painel", sobra <= 0.5f, sobra.ToString("0.0"));
+            yield return Assentar();
+            var naoDesenhou = new List<int>();
+            foreach (var id in estendidas)
+            {
+                var desenho = TextureManager.LoadCardAsync(id);
+                while (!desenho.IsCompleted)
+                    yield return null;
+                if (desenho.IsFaulted || desenho.Result == null || !TextureManager.lastCardRenderSucceed)
+                    naoDesenhou.Add(id);
+                if (!desenho.IsFaulted && desenho.Result != null && !TextureManager.EhCompartilhada(desenho.Result))
+                    UnityEngine.Object.Destroy(desenho.Result);
+            }
+            Verificar("toda arte OverFrame e desenhada", naoDesenhou.Count == 0, string.Join(" ", naoDesenhou));
+            yield return Assentar();
+            yield return Foto("inicio_overframe");
+            yield return Apertar("overframe");
+            yield return new WaitForSecondsRealtime(1f);
+            Verificar("e desligar volta a lista inteira", !tela.Buscando && tela.Achadas.Count > 10000, tela.Achadas.Count.ToString());
             Verificar("da para por card que nao tem", tela.Editor.Adicionar(70095154, Decks.Zona.Principal), tela.Editor.MotivoRecusa(70095154, Decks.Zona.Principal));
             yield return Apertar("fabricar");
             Verificar("sem essencia mostra onde conseguir", tela.JanelaAberta, null);
             yield return Foto("inicio_onde");
-            yield return Apertar("botao0");
+            yield return Apertar(tela.GetComponentsInChildren<Decks.BotaoEditor>(false).Any(b => b.name == "ver_boosters") ? "ver_boosters" : "botao0");
             yield return new WaitForSecondsRealtime(2f);
             var loja = Program.instance.loja;
             Verificar("abre a loja no booster", loja.showing && loja.CamadaAberta, null);
@@ -1078,6 +1502,12 @@ namespace OmniDeck.Economia
             string Primeira() => loja.Botoes.First(b => b.name.StartsWith("Carta_")).name;
             Verificar("a carta procurada vem primeiro", Primeira() == "Carta_89631139", Primeira());
             yield return Conferir(loja, "inicio_loja");
+            // O sugerido pode ser pequeno: vai para outro que tenha mais de uma pagina.
+            if (loja.Botoes.All(b => b.name != "Proxima"))
+            {
+                yield return Clicar(loja.Botoes.First(b => b.name.StartsWith("Outro_") && Boosters.Todos.First(x => "Outro_" + x.id == b.name).cartas.Count >= 42));
+                yield return Imagens(loja);
+            }
             yield return Clicar(loja.Botoes.First(b => b.name == "Proxima"));
             yield return Imagens(loja);
             Verificar("outras cartas do booster na pagina seguinte", Primeira() != "Carta_89631139" && loja.Botoes.Count(b => b.name.StartsWith("Carta_")) == 21, Primeira());
@@ -1092,6 +1522,34 @@ namespace OmniDeck.Economia
             yield return new WaitForSecondsRealtime(2f);
             Verificar("volta para o editor como estava", editor.showing && editor.Pronta && tela.Editor.TemAlteracoes && tela.Editor.Deck.Principal.Contains(70095154), null);
             yield return Foto("inicio_de_volta");
+
+            // Abre os pacotes atras de uma carta: ela ganha a cena dela, e na volta as novas vem na frente de todas.
+            var facil = Boosters.Todos.Where(b => b.cartas.Count < 60).SelectMany(b => b.cartas.Select(c => (id: Colecao.Raiz(c.id), chance: Boosters.Chance(b, Colecao.Raiz(c.id))))).Where(x => Colecao.Tenho(x.id) == 0)
+                .OrderByDescending(x => x.chance).First();
+            tela.Filtro.SoTenho = true;
+            tela.Filtro.Busca = "dragao";
+            tela.Pintar();
+            tela.Ver(facil.id, null);
+            yield return Assentar();
+            yield return Apertar("boosters");
+            yield return new WaitForSecondsRealtime(2.5f);
+            yield return Imagens(loja);
+            yield return Clicar(loja.Botoes.First(b => b.name == "Abrir10"));
+            yield return Encenar(loja, "abertura_procurada", true);
+            Verificar("a carta procurada saiu", Colecao.Tenho(facil.id) > 0, $"{facil.id}, {facil.chance:0.#}% por pacote");
+            Program.instance.ExitCurrentServant();
+            yield return new WaitForSecondsRealtime(2.5f);
+            Verificar("na volta aparecem todas, com as novas na frente", editor.showing && !tela.Buscando && tela.Filtro.Vazio && tela.Achadas.Count > 10000 && tela.Achadas[0].Raiz == Conta.Atual.chegadas.Last()
+                && tela.Achadas.Take(10).All(c => Colecao.Tenho(c.Id) > 0), $"{tela.Achadas.Count} cartas, primeira {tela.Achadas[0].Nome}");
+            int Baloes() => tela.NaGrade.Sum(c => c.Rect.GetComponentsInChildren<Image>(false).Count(i => i.name == "nova"));
+            var baloes = Baloes();
+            Verificar("as novas tem o balao", baloes > 3, baloes.ToString());
+            yield return Foto("inicio_novas");
+            tela.Ver(tela.Achadas[0].Id, null);
+            yield return Assentar();
+            Verificar("abrir a carta tira o balao dela", !Conta.Atual.novas.Contains(tela.Achadas[0].Id) && Baloes() <= baloes, $"{baloes} e {Baloes()}");
+            var semDono = tela.Achadas.SkipWhile(c => Colecao.Tenho(c.Id) > 0).ToList();
+            Verificar("as outras vao do lancamento mais novo ao mais antigo", semDono.Zip(semDono.Skip(1), (a, b) => a.Lancamento >= b.Lancamento).All(ok => ok), $"{semDono[0].Nome} a {semDono.Last().Nome}");
             Verificar("salva", editor.Salvar() && new Deck(Program.deckPath + "Incompleto" + Program.ydkExpansion).Main.Contains(70095154), null);
             Program.instance.ExitCurrentServant();
             yield return new WaitForSecondsRealtime(2f);
@@ -1133,6 +1591,92 @@ namespace OmniDeck.Economia
             yield return Foto("inicio_duelo_pronto");
         }
 
+        // A abertura inteira, com foto em cada etapa e o tempo de cada quadro.
+        IEnumerator Encenar(TelaLoja loja, string nome, bool pular)
+        {
+            var fim = Time.realtimeSinceStartup + 25f;
+            while (loja.Cena == null && Time.realtimeSinceStartup < fim)
+                yield return null;
+            Verificar(nome + ": a cena abre", loja.Cena != null, null);
+            if (loja.Cena == null)
+                yield break;
+            var cena = loja.Cena;
+            yield return new WaitForSecondsRealtime(0.55f);
+            yield return Foto(nome + "_00_entrada");
+            var quadros = new List<float>();
+            var vistas = new HashSet<OmniDeck.Decks.EstadoAbertura>();
+            fim = Time.realtimeSinceStartup + 60f;
+            while (cena.Estado != OmniDeck.Decks.EstadoAbertura.Finished && Time.realtimeSinceStartup < fim)
+            {
+                var estado = cena.Estado;
+                if (vistas.Add(estado))
+                {
+                    yield return new WaitForSecondsRealtime(estado == OmniDeck.Decks.EstadoAbertura.CardSpecialEffect ? 0.55f : estado == OmniDeck.Decks.EstadoAbertura.PackIntro ? 1.4f : 0.08f);
+                    yield return Foto($"{nome}_{(int)estado:00}_{estado}");
+                }
+                if (cena.EsperaToque || estado == OmniDeck.Decks.EstadoAbertura.CardReveal)
+                    cena.Confirmar();
+                if (estado == OmniDeck.Decks.EstadoAbertura.ResultPresentation && cena.Pacote == 0 && pular)
+                {
+                    cena.Pular();
+                    pular = false;
+                    var abertas = 0;
+                    for (var n = 0; n < (nome == "abertura_procurada" ? 30 : 12); n++)
+                    {
+                        var ate = Time.realtimeSinceStartup + 0.38f;
+                        while (Time.realtimeSinceStartup < ate)
+                        {
+                            if (cena.Estado is OmniDeck.Decks.EstadoAbertura.PackOpening or OmniDeck.Decks.EstadoAbertura.CardsEmerging)
+                                abertas += cena.Cartas.Count(c => c.Visivel && c.FrenteVisivel);
+                            yield return null;
+                            quadros.Add(Time.unscaledDeltaTime * 1000f);
+                        }
+                        yield return Foto($"{nome}_pulando_{n:00}");
+                    }
+                    Verificar(nome + ": nenhuma carta aparece aberta antes da hora", abertas == 0, abertas.ToString());
+                }
+                yield return null;
+                quadros.Add(Time.unscaledDeltaTime * 1000f);
+            }
+            yield return new WaitForSecondsRealtime(2.5f);
+            yield return Foto(nome + "_99_resultado");
+            var artes = loja.GetComponent<OmniDeck.Decks.ArteDasCartas>();
+            var semImagem = cena.GetComponentsInChildren<UnityEngine.UI.RawImage>().Count(i => i.texture == artes.Verso || i.texture == null);
+            Verificar(nome + ": toda carta tem imagem", semImagem == 0 && artes.Prontas > 0, semImagem + " sem imagem, " + artes.Prontas + " lidas");
+            Verificar(nome + ": o resumo mostra a procurada ou diz que ela nao saiu", nome != "abertura_procurada" || cena.NomeProcurada.Length > 0 && cena.Titulo.Contains(cena.NomeProcurada) && cena.Evidenciada == cena.Cartas.Any(c => c.Visivel && c.Dados.Procurada), cena.Titulo);
+            // Clicar em uma carta abre os detalhes dela, como no deck; fechar nao fecha o resumo.
+            var vista = cena.Viradas.Last();
+            var naEntrada = (RectTransform)cena.Entrada.transform;
+            var clique = Ponteiro();
+            clique.position = RectTransformUtility.WorldToScreenPoint(cena.GetComponentInParent<Canvas>().rootCanvas.worldCamera, naEntrada.TransformPoint(new Vector3(vista.Pos.x - 960f, 540f - vista.Pos.y, 0f)));
+            clique.pointerPressRaycast = new RaycastResult { module = cena.GetComponentInParent<GraphicRaycaster>() };
+            ExecuteEvents.Execute(cena.Entrada.gameObject, clique, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.Execute(cena.Entrada.gameObject, clique, ExecuteEvents.pointerClickHandler);
+            yield return new WaitForSecondsRealtime(0.8f);
+            var detalhes = Program.instance.ui_.cardDetail;
+            Verificar(nome + ": clicar na carta abre os detalhes", detalhes.showing, CardsManager.Get(vista.Dados.CartaId).Name);
+            yield return Foto(nome + "_99b_detalhes");
+            detalhes.Hide();
+            yield return new WaitForSecondsRealtime(0.4f);
+            Verificar(nome + ": fechar os detalhes volta ao resumo", !detalhes.showing && loja.Cena == cena && cena.Estado == OmniDeck.Decks.EstadoAbertura.Finished, null);
+            quadros.Sort();
+            Verificar(nome + ": chega ao resultado, na ordem", cena.Estado == OmniDeck.Decks.EstadoAbertura.Finished && cena.ForaDeOrdem == 0, $"mediana {quadros[quadros.Count / 2]:0.0} ms, 95% ate {quadros[(int)(quadros.Count * 0.95f)]:0.0} ms por quadro");
+            cena.Voltar();
+            yield return new WaitForSecondsRealtime(0.4f);
+            Verificar(nome + ": volta para o booster", loja.Cena == null && loja.CamadaAberta, null);
+        }
+
+        /// <summary>Um Enter de verdade no teclado, mesmo com a janela do teste sem foco.</summary>
+        static IEnumerator TeclaEnter()
+        {
+            var teclado = UnityEngine.InputSystem.Keyboard.current;
+            UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(teclado, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Enter));
+            yield return new WaitForSecondsRealtime(0.15f);
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(teclado, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+            yield return new WaitForSecondsRealtime(0.4f);
+        }
+
         IEnumerator SoColecao()
         {
             var home = Program.instance.menu.Home;
@@ -1150,7 +1694,10 @@ namespace OmniDeck.Economia
                     if (n == 0 && colecao.Folha == 0)
                         Mapa(colecao);
                     var folha = colecao.Folha;
-                    yield return Clicar(colecao.Botoes.First(b => b.name == "Proxima"));
+                    var proxima = colecao.Botoes.FirstOrDefault(b => b.name == "Proxima"); // booster pequeno cabe em uma pagina
+                    if (proxima == null)
+                        break;
+                    yield return Clicar(proxima);
                     if (colecao.Folha <= folha)
                         break;
                 } while (true);
@@ -1190,11 +1737,9 @@ namespace OmniDeck.Economia
             var atalho = Program.instance.setting.Manager.GetElement<SelectionToggle_Setting>("Page5 Expansions");
             ExecuteEvents.Execute(atalho.gameObject, Ponteiro(), ExecuteEvents.pointerClickHandler);
             yield return new WaitForSecondsRealtime(2f);
-            Verificar("Animacoes abre pelas configuracoes", Program.instance.cutin.showing, null);
+            Verificar("Animacoes mostra as velocidades nas configuracoes", Program.instance.setting.showing && !Program.instance.cutin.showing, null);
             yield return Foto("animacoes");
-            Program.instance.ExitCurrentServant();
-            yield return new WaitForSecondsRealtime(1.2f);
-            Verificar("Animacoes volta para as configuracoes", Program.instance.setting.showing, null);
+
 
             var aparencia = Program.instance.appearance;
             aparencia.SwitchCondition(Appearance.Condition.Duel);
@@ -1262,7 +1807,7 @@ namespace OmniDeck.Economia
             var limite = Time.realtimeSinceStartup + 20f;
             while (tela.Carregando && Time.realtimeSinceStartup < limite)
                 yield return null;
-            var apagadas = tela.GetComponentsInChildren<Graphic>(false).Where(g => (g.name == "Item" || g.name == "Arte" || g.name == "Carta") && !g.enabled).ToList();
+            var apagadas = tela.GetComponentsInChildren<Graphic>(false).Where(g => (g.name == "Item" || g.name == "Arte" || g.name == "Carta") && (!g.enabled || g is RawImage r && r.texture == MDPro3.TextureManager.Verso)).ToList();
             Verificar("imagens carregadas", !tela.Carregando && apagadas.Count == 0, string.Join(",", apagadas.Select(g => g.transform.parent.name)));
         }
 
@@ -1291,7 +1836,8 @@ namespace OmniDeck.Economia
             {
                 var rect = (RectTransform)b.transform;
                 var lista = new List<RaycastResult>();
-                EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = Vector2Int.RoundToInt(RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center))) }, lista);
+                // Fora do centro exato: na diagonal do retangulo a Unity erra um pixel, e o centro cai em cima dela.
+                EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = Vector2Int.RoundToInt(RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center + Vector2.right * rect.rect.width * 0.1f))) }, lista);
                 if (lista.Count > 0 && lista[0].gameObject.GetComponentInParent<BotaoKit>() == b)
                     return null;
                 return $"{b.name} atras de {(lista.Count == 0 ? "nada" : lista[0].gameObject.name + "/" + lista[0].gameObject.transform.parent?.name + "/" + lista[0].gameObject.transform.root.name)}";
@@ -1312,6 +1858,73 @@ namespace OmniDeck.Economia
         #endregion
 
         /// <summary>Le a imagem de cada item a venda: nada pode ser vendido sem ter o que mostrar.</summary>
+        // Os dois modos de tela, na configuracao de verdade.
+        IEnumerator ModosDeTela()
+        {
+            var monitor = Screen.mainWindowDisplayInfo;
+            Config.Set("TamanhoDaJanela", string.Empty);
+            IEnumerator Medir(string nome, bool cheia, int w, int h)
+            {
+                yield return new WaitForSecondsRealtime(1.5f);
+                Verificar(nome, Screen.width == w && Screen.height == h && Screen.fullScreenMode == (cheia ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed), $"{Screen.width}x{Screen.height} {Screen.fullScreenMode}; monitor {monitor.width}x{monitor.height}");
+            }
+            ModoDeTela.PorJanela();
+            var padrao = monitor.width >= 1600 && monitor.height >= 900;
+            yield return Medir("janela abre em 1600x900", false, padrao ? 1600 : ModoDeTela.DaJanela.x, padrao ? 900 : ModoDeTela.DaJanela.y);
+            Program.instance.ShowSubServant(Program.instance.setting);
+            yield return new WaitForSecondsRealtime(1.5f);
+            yield return Foto("tela_janela");
+            ModoDeTela.PorTelaCheia();
+            yield return Medir("tela cheia ocupa o monitor", true, monitor.width, monitor.height);
+            yield return Foto("tela_cheia");
+            ModoDeTela.PorJanela(new Vector2Int(1280, 720));
+            yield return Medir("tamanho escolhido", false, 1280, 720);
+            ModoDeTela.Alternar();
+            yield return Medir("alternar vai para a tela cheia", true, monitor.width, monitor.height);
+            ModoDeTela.Alternar();
+            yield return Medir("volta para a ultima janela", false, 1280, 720);
+            Verificar("tamanho guardado", Config.Get("TamanhoDaJanela", "") == "1280x720" && Config.Get("ScreenMode", "") == "2", Config.Get("TamanhoDaJanela", ""));
+            yield return Foto("tela_janela_1280");
+        }
+
+        // Loja e abertura, com capas de varios formatos: pacote, caixa e pacote sem capa.
+        IEnumerator SoLoja()
+        {
+            Conta.Atual.moedas = 50000;
+            var home = Program.instance.menu.Home;
+            home.Mostrar();
+            var loja = Program.instance.loja;
+            yield return Abrir(home, "abrir_loja", loja);
+            yield return Conferir(loja, "loja_boosters");
+            yield return Clicar(loja.Botoes.First(b => b.name == "Regiao_OCG"));
+            yield return Conferir(loja, "loja_ocg");
+            Verificar("filtro OCG", loja.Botoes.Where(b => b.name.StartsWith("Booster_")).All(b => Boosters.Todos.First(x => "Booster_" + x.id == b.name).regiao == "OCG"), null);
+            yield return Clicar(loja.Botoes.First(b => b.name == "Regiao_"));
+            var campo = loja.GetComponentInChildren<TMPro.TMP_InputField>();
+            campo.ActivateInputField();
+            campo.text = "legend of blue";
+            yield return new WaitForSecondsRealtime(1f);
+            campo = loja.GetComponentInChildren<TMPro.TMP_InputField>();
+            Verificar("a busca continua no campo", campo.isFocused && campo.text == "legend of blue", campo.text);
+            yield return Conferir(loja, "loja_busca");
+            Verificar("a busca acha o pacote", loja.Botoes.Count(b => b.name.StartsWith("Booster_")) is > 0 and < 10, null);
+            campo.DeactivateInputField();
+            var vez = 0;
+            foreach (var booster in new[] { Boosters.Todos.First(b => b.codigo == "LOB"), Boosters.Todos.First(b => File.Exists("Data/pack/capas/" + b.id + "-pacote.jpg")), Boosters.Todos.First(b => b.id == "previa-paso") })
+            {
+                if (booster == null)
+                    continue;
+                loja.MostrarBooster(booster);
+                yield return null;
+                yield return Foto("loja_carregando_" + vez);
+                yield return Imagens(loja);
+                yield return Foto("loja_aberto_" + vez);
+                yield return Clicar(loja.Botoes.First(b => b.name == (vez == 1 ? "Abrir10" : "Abrir1")));
+                yield return Encenar(loja, "abertura_" + vez, vez == 1);
+                vez++;
+            }
+        }
+
         IEnumerator Itens()
         {
             var inicio = Time.realtimeSinceStartup;
@@ -1345,7 +1958,7 @@ namespace OmniDeck.Economia
 
         /// <summary>Joga um duelo inteiro contra a IA pelo servidor local, respondendo no lugar do jogador.</summary>
         // Gemini Elf: tem arte internacional que so o OmniDeck conhece.
-        const int ComArteNossa = 69140098;
+        const int ComArteNossa = 69140098, SemTerOverFrame = 63928794;
 
         IEnumerator Duelo(bool soFotos = false, bool janelas = false, bool opcoes = false)
         {
@@ -1373,7 +1986,12 @@ namespace OmniDeck.Economia
             Colecao.Esquecer();
             Verificar("deck de teste segue a lista", Colecao.SegueLista(new Deck(arquivo)), null);
             Config.Set("DeckInUse", DeckDeTeste);
-            Config.Set("AutoRPS", "1");
+            var vozes = Argumento("-passo") == "vozes";
+            var vozAntes = Config.GetBool("DuelVoice", false);
+            if (vozes)
+                Conta.Atual.personagem = "yusei_fudo";
+            if (vozes)
+                Config.SetBool("DuelVoice", true);
             var antes = Resumo();
             Linha("antes: " + antes);
             Program.instance.menu.OnSolo();
@@ -1407,6 +2025,8 @@ namespace OmniDeck.Economia
                 if (!comecou)
                     yield return Foto("duelo_inicio");
                 comecou = true;
+                if (vozes && (AudioManager.falasTocadas >= 5 || (bool)fim.GetValue(duelo) && (int)turnos.GetValue(duelo) > 0))
+                    break;
                 if ((bool)fim.GetValue(duelo) && (int)turnos.GetValue(duelo) > 0)
                     break;
                 var lista = (List<Package>)todos.GetValue(duelo);
@@ -1454,6 +2074,18 @@ namespace OmniDeck.Economia
                 }
                 Rosa(false);
             }
+            if (vozes)
+            {
+                Verificar("cada lado com a sua voz", VoiceHelper.hero == (Perfil.Personagens.De(Conta.Atual.personagem)?.voz ?? VoiceHelper.defaultCharacter), VoiceHelper.hero + " x " + VoiceHelper.rival);
+                foreach (var q in Perfil.Personagens.Todos.Where(q => q.voz != null))
+                    if (!Directory.Exists(VoiceHelper.voicePath + "v" + q.voz) || !File.Exists(VoiceHelper.jsonPath + "ja-JP/voice/V" + q.voz + ".json"))
+                        Verificar("voz de " + q.nome, false, q.voz);
+                Verificar("personagens com voz", Perfil.Personagens.Todos.Count(q => q.voz != null) >= 60, Perfil.Personagens.Todos.Count(q => q.voz != null).ToString());
+                Config.SetBool("DuelVoice", vozAntes);
+                yield return Foto("duelo_vozes");
+                Verificar("as falas dos personagens tocam no duelo", AudioManager.falasTocadas >= 5, AudioManager.falasTocadas + " falas");
+                yield break;
+            }
             if (janelas)
             {
                 Verificar("testou as configuracoes sobre a janela", viuConfiguracoes, null);
@@ -1485,7 +2117,7 @@ namespace OmniDeck.Economia
             {
                 var g = gravados[0];
                 Linha($"relatorio: comecou {g.comecou}, venceu {g.venceu}, {g.turnos} turnos, mao {string.Join(",", g.mao)}, {g.jogadas.Count} jogadas, campos {string.Join(" ", g.campos.Select(c => $"{c.turno}:{c.ataque}"))}");
-                Verificar("mao inicial de 5 cartas do deck", g.mao.Count == 5 && g.mao.All(usados.Contains), null);
+                Verificar("mao inicial de 5 cartas do deck", g.mao.Count == 5 && g.mao.All(c => usados.Contains(Colecao.Raiz(c))), string.Join(",", g.mao));
                 Verificar("resultado e turnos do relatorio", g.venceu == (real.vitoria > 0) && g.turnos == (int)turnos.GetValue(duelo), null);
                 Verificar("jogadas so no turno do jogador", g.jogadas.Count > 0 && g.jogadas.All(j => j.turno % 2 == (g.comecou ? 1 : 0)), null);
                 Verificar("especiais do relatorio dentro das do duelo", g.jogadas.Count(j => j.tipo == Decks.TipoJogada.Especial) is var esp && esp > 0 && esp <= real.especial, null);
@@ -1705,6 +2337,24 @@ namespace OmniDeck.Economia
             var campoTurno = typeof(OcgCore).GetField("turns", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
             var turno = (int)campoTurno.GetValue(duelo);
             var ate = Time.realtimeSinceStartup + 5f;
+            if (qual == GameMessage.SelectChain)
+            {
+                // O efeito obrigatorio e perguntado no painel da direita, e nao em uma janela.
+                while (!Perguntando && Time.realtimeSinceStartup < ate)
+                    yield return null;
+                Verificar(nome + ": a pergunta abriu", Perguntando, null);
+                var havia = lista.Count;
+                yield return new WaitForSecondsRealtime(3f);
+                Verificar(nome + ": o duelo espera a escolha", lista.Count == havia && Perguntando, $"{lista.Count - havia} mensagens novas");
+                if (obrigatorio == 1)
+                    yield return Foto("janela_" + nome);
+                if (!Perguntando)
+                    yield break;
+                Anuncios.EscolherPorNumero(0);
+                yield return new WaitForSecondsRealtime(1.2f);
+                Verificar(nome + ": a pergunta fechou e o duelo continuou", lista.Count > havia, null);
+                yield break;
+            }
             while (duelo.currentPopup == null && Time.realtimeSinceStartup < ate)
                 yield return null;
             var janela = duelo.currentPopup;

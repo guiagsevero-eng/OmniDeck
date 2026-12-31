@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "regra": "Raridade fixa por carta, sem upgrade. Desmontar dá essência da raridade da carta. Fabricar gasta essência da mesma raridade.",
+ "regra": "Cada cópia tem a raridade com que saiu do pacote. Desmontar dá essência da raridade da cópia. Fabricar e melhorar gastam essência da raridade escolhida: 30 na comum, 50 nas outras.",
  "valoresSaoSugestao": true,
  "raridades": [
   {
@@ -18,7 +18,7 @@
    "icone": "02_rara.png",
    "cor": "#c2d6f2",
    "chance": 26,
-   "fabricar": 30,
+   "fabricar": 50,
    "desmontar": 10
   },
   {
@@ -27,7 +27,7 @@
    "icone": "08_super.png",
    "cor": "#3fb4ff",
    "chance": 14,
-   "fabricar": 30,
+   "fabricar": 50,
    "desmontar": 10
   },
   {
@@ -36,7 +36,7 @@
    "icone": "10_ultra.png",
    "cor": "#ffb83a",
    "chance": 7.5,
-   "fabricar": 30,
+   "fabricar": 50,
    "desmontar": 10
   },
   {
@@ -45,7 +45,7 @@
    "icone": "15_ultimate.png",
    "cor": "#3fe08a",
    "chance": 3.5,
-   "fabricar": 30,
+   "fabricar": 50,
    "desmontar": 10
   },
   {
@@ -54,7 +54,7 @@
    "icone": "16_secreta.png",
    "cor": "#f05cd0",
    "chance": 2.2,
-   "fabricar": 30,
+   "fabricar": 50,
    "desmontar": 10
   },
   {
@@ -63,7 +63,7 @@
    "icone": "20_prismatica.png",
    "cor": "#a8e8ff",
    "chance": 1.1,
-   "fabricar": 30,
+   "fabricar": 50,
    "desmontar": 10
   },
   {
@@ -72,7 +72,7 @@
    "icone": "24_quarter_century.png",
    "cor": "#f0d8a0",
    "chance": 0.45,
-   "fabricar": 30,
+   "fabricar": 50,
    "desmontar": 10
   },
   {
@@ -81,7 +81,7 @@
    "icone": "28_starlight.png",
    "cor": "#ffffff",
    "chance": 0.2,
-   "fabricar": 30,
+   "fabricar": 50,
    "desmontar": 10
   },
   {
@@ -90,7 +90,7 @@
    "icone": "30_grand_master.png",
    "cor": "#ff6a6a",
    "chance": 0.05,
-   "fabricar": 30,
+   "fabricar": 50,
    "desmontar": 10
   }
  ],

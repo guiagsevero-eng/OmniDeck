@@ -26,6 +26,8 @@ namespace OmniDeck.EditorTools
             estilo.simbolo = Carregar<Sprite>(Icones + "02_topo/logo_simbolo.png");
             estilo.cartas = Carregar<Sprite>(Icones + "05_navegacao/ic_decks.png");
             estilo.seta = Carregar<Sprite>(Icones + "03_botoes/ic_seta.png");
+            estilo.moeda = Carregar<Sprite>(HomeImporter.MoedasPath + "moeda_padrao.png");
+            estilo.moedaGrande = Carregar<Sprite>(HomeImporter.MoedasPath + "Grande/moeda_padrao.png");
             EditorUtility.SetDirty(estilo);
             AssetDatabase.SaveAssets();
             Debug.Log("[Estilo] pronto");

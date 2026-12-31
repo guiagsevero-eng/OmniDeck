@@ -21,7 +21,7 @@ namespace OmniDeck.Decks
         readonly Image[] prisma = new Image[2];
         readonly Image relevo, cruzada, estrelas, faixa;
         readonly CanvasGroup legenda;
-        readonly RectTransform pilula, selo;
+        readonly RectTransform pilula;
         readonly Image icone;
         readonly TextMeshProUGUI nome, situacao;
         readonly GameObject nova;
@@ -33,7 +33,9 @@ namespace OmniDeck.Decks
         AberturaConfig.Raridade efeito;
         Color cor;
         float tempo;
-        bool suspense, calmo, destacada;
+        bool suspense, calmo, destacada, tremendo;
+        AberturaConfig.DadosEspecial especial;
+        float especialT, tremorT;
 
         public CartaRevelada Dados { get; private set; }
         /// <summary>Ja virou ou esta virando.</summary>
@@ -76,18 +78,14 @@ namespace OmniDeck.Decks
             legenda = grupo.gameObject.AddComponent<CanvasGroup>();
             legenda.blocksRaycasts = false;
             if (pequena)
-            {
-                selo = p.Caixa(grupo, "selo", 0f, 0f, w, h);
-                nova = p.Forma(grupo, "nova", 0f, h - 62f, p.Largura(contexto.Traduzir("Nova"), 42f, true) + 40f, 62f, Pincel.Cor("#0c7a46"), new Vector4(0f, 18f, 0f, 13f)).gameObject;
-                Pincel.SemTema(nova.GetComponent<Image>());
-                p.Texto(nova.transform, "texto", 20f, 0f, 200f, 62f, contexto.Traduzir("Nova"), 42f, p.Do("texto"), true);
-            }
+                nova = EditorTela.BalaoNova(p, grupo, w, 50f).gameObject;
             else
             {
                 pilula = Pincel.SemTema(p.Forma(grupo, "pilula", 0f, 410f, 100f, 42f, new Color32(3, 6, 17, 166), 21f)).rectTransform;
                 icone = p.Imagem(pilula, "essencias/comum", 10f, 0f, 42f, 42f);
                 nome = p.Texto(pilula, "raridade", 60f, 0f, 260f, 42f, string.Empty, 21f, Color.white, true);
                 situacao = p.Texto(grupo, "situacao", -20f, 453f, w + 40f, 23f, string.Empty, 17f, Color.white, false, HorizontalAlignmentOptions.Center);
+                nova = EditorTela.BalaoNova(p, grupo, w, 26f).gameObject;
             }
             Guardar();
 
@@ -123,27 +121,23 @@ namespace OmniDeck.Decks
             destacada = alta; // na grade, so estas tem brilho atras; as outras contam com o contorno
             efeito = pecas.Abertura.De(dados.RaridadeId);
             cor = Pincel.Cor(efeito.cor);
-            Aberta = Vista = suspense = false;
+            Aberta = Vista = suspense = tremendo = false;
+            especial = null;
             tempo = 0f;
             Halo = null;
             virada.Ja(0f);
             luz.Ja(0f);
             texto.Ja(0f);
             contexto.Arte(frente, dados.CartaId);
-            bool Tem(string qual) => (!pequena || alta) && efeito.peliculas.Contains(qual);
+            bool Tem(string qual) => pecas.Abertura.peliculasLigadas && (!pequena || alta) && efeito.peliculas.Contains(qual);
             prisma[0].gameObject.SetActive(Tem("prisma"));
             prisma[1].gameObject.SetActive(Tem("prisma"));
             relevo.gameObject.SetActive(Tem("relevo"));
             cruzada.gameObject.SetActive(Tem("cruzada"));
             estrelas.gameObject.SetActive(Tem("estrelas"));
             faixa.gameObject.SetActive(Tem("faixa"));
-            if (pequena)
-            {
-                p.Limpar(selo);
-                EditorTela.SeloRaridade(p, selo, dados.RaridadeId, w - 1f, 88f);
-                nova.SetActive(dados.Nova);
-            }
-            else
+            nova.SetActive(dados.Nova);
+            if (!pequena)
             {
                 nome.text = raridade.nome;
                 nome.color = cor;
@@ -177,8 +171,34 @@ namespace OmniDeck.Decks
             luz.Ir(ligado ? 1f : 0f, 250f, Curva.Suave);
         }
 
+        /// <summary>Uma luz fraca no verso conta que ali tem coisa boa.</summary>
+        public void Insinuar() => luz.Ir(0.5f, 350f, Curva.Suave);
+
+        /// <summary>Onde a carta ampliada fica: no meio da altura e um pouco mais perto do centro da tela.</summary>
+        public Vector2 NoAlto(float cresce) => new Vector2(Mathf.LerpUnclamped(Casa.x, 960f, (cresce - 1f) * 0.25f), Mathf.Lerp(Casa.y, 540f, (cresce - 1f) * 1.4f));
+
+        /// <summary>Escolhida, espera a vez balancando.</summary>
+        public void Tremer(bool ligado)
+        {
+            if (tremendo != ligado)
+                tremorT = 0f;
+            tremendo = ligado;
+        }
+
+        /// <summary>Virada das raridades altas: cresce, gira seguindo as chaves e volta ao lugar.</summary>
+        public void Apresentar(AberturaConfig.DadosEspecial chaves)
+        {
+            Tremer(false);
+            Virar(0f);
+            virada.Ja(1f);
+            if (!calmo)
+                (especial, especialT) = (chaves, 0f);
+            Pintar();
+        }
+
         public void Virar(float ms)
         {
+            Tremer(false);
             Suspense(false);
             if (efeito.brilho != null)
                 luz.Ir(pequena && !destacada ? ContornoSozinho : Contorno, 250f, Curva.Suave);
@@ -187,6 +207,13 @@ namespace OmniDeck.Decks
             Aberta = true;
             tempo = 0f;
             virada.Ir(1f, ms, Curva.Virada);
+        }
+
+        /// <summary>Contorno forte na cor pedida: e a carta que o jogador veio buscar.</summary>
+        public void Evidenciar(Color destaque)
+        {
+            cor = destaque;
+            luz.Ir(1f, 250f, Curva.Suave);
         }
 
         public void MostrarLegenda() => texto.Ir(1f, 250f, Curva.Suave);
@@ -203,6 +230,8 @@ namespace OmniDeck.Decks
         /// <summary>Leva tudo ao fim: usado quando o jogador pede para mostrar de uma vez.</summary>
         public void Assentar()
         {
+            especial = null;
+            tremendo = false;
             lugar.Assentar();
             virada.Assentar();
             luz.Assentar();
@@ -215,6 +244,9 @@ namespace OmniDeck.Decks
             if (!Visivel)
                 return;
             tempo += ms;
+            tremorT += ms;
+            if (especial != null && (especialT += ms) >= especial.totalMs)
+                especial = null;
             lugar.Avancar(ms);
             virada.Avancar(ms);
             luz.Avancar(ms);
@@ -225,8 +257,21 @@ namespace OmniDeck.Decks
         void Pintar()
         {
             lugar.Aplicar(raiz);
+            if (tremendo && !calmo)
+            {
+                var s = pecas.Abertura.sequencia;
+                var volta = tremorT % (s.tremorMs + s.tremorPausaMs);
+                if (volta < s.tremorMs)
+                    raiz.localEulerAngles += new Vector3(0f, 0f, s.tremorGraus * Mathf.Sin(volta / s.tremorMs * Mathf.PI * 5f));
+            }
+            if (especial != null)
+            {
+                var cresce = Trilha.Em(especial.escala, especialT);
+                raiz.localScale *= cresce;
+                raiz.anchoredPosition = Movimento.NoPalco(NoAlto(cresce));
+            }
             // 0 a 90 graus mostra o verso; de 90 em diante, a frente, sem espelhar.
-            var graus = virada.Atual * 180f;
+            var graus = especial != null ? Trilha.Em(especial.giro, especialT) : virada.Atual * 180f;
             var deFrente = graus >= 90f;
             (deFrente ? giroFrente : giroVerso).Graus = deFrente ? graus - 180f : graus;
             giro.anchoredPosition = suspense && !calmo ? new Vector2(Mathf.PingPong(tempo / 90f, 1f) * 3f - 1.5f, 0f) : Vector2.zero;
@@ -244,7 +289,7 @@ namespace OmniDeck.Decks
             contorno.color = new Color(cor.r, cor.g, cor.b, forca);
             legenda.alpha = texto.Atual;
             // O recorte das peliculas so vale com a carta reta.
-            var peliculas = virada.Atual >= 1f && efeito != null && efeito.peliculas.Length > 0;
+            var peliculas = especial == null && virada.Atual >= 1f && efeito != null && efeito.peliculas.Length > 0;
             if (mascara.gameObject.activeSelf != peliculas)
                 mascara.gameObject.SetActive(peliculas);
             if (peliculas)

@@ -30,6 +30,7 @@ namespace MDPro3
         static bool ignoreNextChaining;
         public static bool ignoreNextPendulumSummon;
         static bool lastVoiceIsRelease;
+        static bool heroMudo, rivalMudo;
 
         public struct VoiceData
         {
@@ -63,7 +64,10 @@ namespace MDPro3
         public static void Load()
         {
             var condition = Program.instance.ocgcore.condition;
-            var chara = Config.Get(condition + "Character0", defaultCharacter);
+            var chara = OmniDeck.Perfil.Personagens.Voz(true, Config.Get(condition + "Character0", defaultCharacter));
+            heroMudo = chara == "";
+            if (heroMudo)
+                chara = defaultCharacter;
             var configLanguage = Language.GetConfig();
 
             if(language != configLanguage || hero != chara)
@@ -76,7 +80,10 @@ namespace MDPro3
                 heroLines = LoadLines(configLanguage, hero);
             }
 
-            chara = Config.Get(condition + "Character1", defaultCharacter);
+            chara = OmniDeck.Perfil.Personagens.Voz(false, Config.Get(condition + "Character1", defaultCharacter));
+            rivalMudo = chara == "";
+            if (rivalMudo)
+                chara = defaultCharacter;
             if(language != configLanguage || rival != chara)
             {
                 rival = chara;
@@ -758,7 +765,7 @@ namespace MDPro3
                 Debug.LogError(e);
             }
 
-
+            returnValue.RemoveAll(v => v.me ? heroMudo : rivalMudo);
             return returnValue;
         }
 

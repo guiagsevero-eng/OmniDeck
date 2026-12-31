@@ -28,7 +28,7 @@ namespace OmniDeck.Acesso
         /// <summary>Quem esta conectado, ou quem estava na sessao que expirou.</summary>
         string Usuario { get; }
         bool Conectado { get; }
-        /// <summary>Identificador fixo da conta, usado para separar o progresso. Nulo para visitante.</summary>
+        /// <summary>Identificador fixo da conta, usado para separar o progresso. Nulo sem conta.</summary>
         string Id { get; }
 
         Task<bool> ResponderAsync(CancellationToken ct);
@@ -37,7 +37,14 @@ namespace OmniDeck.Acesso
         Task<ResultadoLogin> CriarAsync(string email, string senha, CancellationToken ct);
         Task<ResultadoLogin> RecuperarSenhaAsync(string email, CancellationToken ct);
         Task<SessaoSalva> RestaurarSessaoAsync(CancellationToken ct);
+        /// <summary>Sem internet: sabe de quem e a sessao guardada, sem entrar nela. Falso quando nao ha nenhuma.</summary>
+        bool ReconhecerSemRede();
         Task SairAsync();
+
+        /// <summary>A conta pode provar quem e para o servidor do OmniDeck Online.</summary>
+        bool PodeJogarOnline { get; }
+        /// <summary>Token curto do Firebase para o servidor do OmniDeck Online. Nulo sem conta do Firebase ou sem rede. Nunca vai para log nem arquivo.</summary>
+        Task<string> TokenAsync(CancellationToken ct);
 
         /// <summary>Caminho completo dos documentos no banco do projeto.</summary>
         string RaizDosDados { get; }

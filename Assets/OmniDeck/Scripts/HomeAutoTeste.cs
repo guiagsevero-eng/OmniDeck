@@ -129,7 +129,7 @@ namespace OmniDeck.UI
 
             // Navegacao de verdade: abre cada tela e volta.
             RoteadorHome.Simular = false;
-            foreach (var (acao, tela) in new (string, MDPro3.UI.Servant)[] { ("abrir_modo_ia", Program.instance.contraIA), ("abrir_modo_online", Program.instance.online),
+            foreach (var (acao, tela) in new (string, MDPro3.UI.Servant)[] { ("abrir_modo_ia", Program.instance.contraIA), ("abrir_modo_online", Program.instance.salas),
                 ("abrir_decks", Program.instance.selectDeck), ("abrir_desafios", Program.instance.puzzle), ("abrir_replays", Program.instance.replay),
                 ("abrir_colegas", Program.instance.mate), ("abrir_loja", Program.instance.loja), ("abrir_colecao", Program.instance.colecao),
                 ("abrir_missoes", Program.instance.missoes), ("abrir_presentes", Program.instance.missoes), ("abrir_configuracoes", Program.instance.setting) })

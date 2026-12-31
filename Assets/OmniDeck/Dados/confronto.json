@@ -52,7 +52,7 @@
   "esperaMs": 2200,
   "esperaMaximaMs": 20000
  },
- "jokenpo": {
+ "sorteio": {
   "retratoEscala": 0.8,
   "eu": {
    "x": 196,
@@ -63,73 +63,13 @@
    "y": 790
   },
   "mudarMs": 420,
-  "opcoes": [
-   {
-    "id": "pedra",
-    "x": 700
-   },
-   {
-    "id": "papel",
-    "x": 960
-   },
-   {
-    "id": "tesoura",
-    "x": 1220
-   }
-  ],
-  "opcaoY": 590,
-  "opcaoEscala": 0.95,
-  "fechadaDele": {
-   "x": 1724,
-   "y": 330,
-   "escala": 0.46
-  },
-  "mesa": {
-   "eu": [
-    745,
-    480
-   ],
-   "ele": [
-    1175,
-    480
-   ]
-  },
-  "irMs": 360,
-  "batidaMs": 270,
-  "palavras": [
-   "Pedra",
-   "Papel",
-   "Tesoura!"
-  ],
-  "virarMs": 320,
-  "mostrarMs": 520,
-  "efeitoMs": {
-   "tesoura": 1450,
-   "pedra": 1250,
-   "papel": 1500,
-   "empate": 900
-  },
-  "vencedorMs": 1000,
-  "empateMs": 750,
-  "valores": {
-   "tesoura": 1,
-   "pedra": 2,
-   "papel": 3
-  },
-  "vence": {
-   "tesoura": "papel",
-   "papel": "pedra",
-   "pedra": "tesoura"
-  },
-  "frases": {
-   "tesoura": "Tesoura corta papel",
-   "papel": "Papel embrulha pedra",
-   "pedra": "Pedra quebra tesoura"
-  }
+  "moedaY": 360,
+  "girarMs": 850,
+  "vencedorMs": 700
  },
  "quemComeca": {
-  "oponentePensaMs": 900,
-  "anuncioMs": 1300
+  "oponentePensaMs": 500,
+  "anuncioMs": 900
  },
  "seguranca": {
   "claraoMaximo": 0.3,

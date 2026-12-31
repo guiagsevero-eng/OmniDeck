@@ -11,7 +11,7 @@ namespace OmniDeck.Decks
     /// <summary>Painel da colecao: busca fora da thread principal e grade em que so existem as cartas que aparecem.</summary>
     public sealed partial class EditorTela
     {
-        const float EsperaDaBusca = 0.12f, VaoGrade = 9f, TituloGrade = 30f;
+        const float EsperaDaBusca = 0.12f, VaoGrade = 9f;
 
         RectTransform areaControles;
         TMP_InputField busca;
@@ -20,7 +20,7 @@ namespace OmniDeck.Decks
         bool subir, temDivino;
         Subtipo subtiposDoBanco;
         int tenhoDasAchadas;
-        List<Carta> achadas = new List<Carta>(), sugestoes = new List<Carta>();
+        List<Carta> achadas = new List<Carta>();
         readonly Dictionary<int, CartaNaTela> naGrade = new Dictionary<int, CartaNaTela>();
         readonly Stack<CartaNaTela> guardadas = new Stack<CartaNaTela>();
         RectTransform areaTitulos;
@@ -36,7 +36,7 @@ namespace OmniDeck.Decks
         void MontarColecao()
         {
             float w = areaColecao.sizeDelta.x, h = areaColecao.sizeDelta.y;
-            busca = CampoEditor.Criar(p, areaColecao, "busca", 0f, 52f, w, 50f, 50f, 60f, 0f, string.Empty, T("Nome, descrição"), 20f);
+            busca = CampoEditor.Criar(p, areaColecao, "busca", 0f, 52f, w, 50f, 50f, 60f, 0f, string.Empty, T("Nome, descrição ou código"), 20f);
             busca.characterLimit = 80;
             busca.onValueChanged.AddListener(texto =>
             {
@@ -50,7 +50,6 @@ namespace OmniDeck.Decks
             Legenda(h - 20f, w);
             naGrade.Clear();
             guardadas.Clear();
-            sugestoes.Clear();
             achadas = new List<Carta>();
             grade = RolagemEditor.Criar(p, areaColecao, "grade", -8f, 250f, w + 12f, 100f, w + 4f);
             grade.Passo = 120f;
@@ -68,6 +67,16 @@ namespace OmniDeck.Decks
             subir = true;
             PintarControles();
             Buscar();
+        }
+
+        /// <summary>Chegaram cartas: todas, sem filtro nenhum, com as novas na frente.</summary>
+        public void MostrarNovas()
+        {
+            Filtro.Limpar();
+            Filtro.Aba = AbaColecao.Colecao;
+            Filtro.Ordem = OrdemColecao.MaisNovas;
+            PintarBarra();
+            Procurar();
         }
 
         void Buscar()
@@ -117,28 +126,61 @@ namespace OmniDeck.Decks
 
         void Achou(List<Carta> cartas)
         {
-            achadas = cartas;
-            tenhoDasAchadas = achadas.Count(c => contexto.Copias(c.Raiz) > 0);
+            Separar(cartas);
+            tenhoDasAchadas = achadas.Count(c => contexto.Artes(c.Id) > 0);
             PintarControles();
             PintarGrade();
             if (areaJanela.Find("filtros") != null)
                 Filtros(); // o botao da janela diz quantas cartas foram achadas
         }
 
+        /// <summary>Um quadro para cada raridade que o jogador tem da carta. Os filtros de deck comparam a carta inteira e ficam com um so.</summary>
+        void Separar(List<Carta> cartas)
+        {
+            var quadros = new List<(Carta carta, string raridade)>(cartas.Count + 64);
+            foreach (var c in cartas)
+            {
+                var antes = quadros.Count;
+                if (Filtro.Decks == FiltroDecks.Nao && contexto.Artes(c.Id) > 0)
+                {
+                    var minhas = NaColecao(c);
+                    var pedidas = Filtro.Raridades.Count == 0 ? minhas : minhas.Where(r => Filtro.Raridades.Contains(r.id)).ToList();
+                    if (pedidas.Count == 0 && Filtro.SoTenho && !int.TryParse(Filtro.Busca, out _))
+                        continue; // tem a carta, mas nenhuma copia na raridade pedida
+                    foreach (var r in (pedidas.Count == 0 ? minhas : pedidas).AsEnumerable().Reverse())
+                        quadros.Add((c, r.id));
+                }
+                if (quadros.Count == antes)
+                    quadros.Add((c, null));
+            }
+            // A busca ordenou as cartas; aqui valem as copias de cada quadro.
+            if (string.IsNullOrWhiteSpace(Filtro.Busca) && Filtro.Aba != AbaColecao.Recentes)
+            {
+                if (Filtro.Ordem == OrdemColecao.Quantidade)
+                    quadros = quadros.OrderByDescending(q => q.raridade == null ? 0 : contexto.Copias(q.carta.Id, q.raridade)).ToList();
+                else if (Filtro.Ordem == OrdemColecao.Raridade)
+                    quadros = quadros.OrderByDescending(q => pecas.Economia.De(q.raridade ?? q.carta.Raridade).Ordem).ToList();
+            }
+            achadas = quadros.Select(q => q.carta).ToList();
+            raridades = quadros.Select(q => q.raridade).ToList();
+        }
+
+        /// <summary>Raridade de cada quadro da grade, na mesma ordem de Achadas.</summary>
+        List<string> raridades = new List<string>();
+        public IReadOnlyList<string> RaridadesAchadas => raridades;
+
         // ---------------------------------------------------------------- grade
 
         float LarguraGrade => (areaColecao.sizeDelta.x - 14f - VaoGrade * (Colunas - 1)) / Colunas;
         float PassoGrade => LarguraGrade / L.medidas.proporcaoCarta + VaoGrade;
         static int Linhas(int cartas, int colunas) => (cartas + colunas - 1) / colunas;
-        // Onde comeca a lista principal, depois das sugestoes.
-        float TopoDasAchadas => 8f + (sugestoes.Count == 0 ? 0f : TituloGrade + Linhas(sugestoes.Count, Colunas) * PassoGrade + 4f + TituloGrade);
+        const float TopoDasAchadas = 8f;
 
         void PintarGrade()
         {
             float w = areaColecao.sizeDelta.x, h = areaColecao.sizeDelta.y - 30f - yGrade;
             var rect = (RectTransform)grade.transform;
             rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, -yGrade);
-            sugestoes = Filtro.Vazio && Filtro.Aba == AbaColecao.Colecao && achadas.Count > 0 ? consulta.Sugestoes(Editor, contexto.Dados, Colunas) : new List<Carta>();
             var largura = LarguraGrade;
             if (naGrade.Count > 0 && !Mathf.Approximately(naGrade.Values.First().W, largura) || guardadas.Count > 0 && !Mathf.Approximately(guardadas.Peek().W, largura))
             {
@@ -148,11 +190,6 @@ namespace OmniDeck.Decks
                 guardadas.Clear();
             }
             p.Limpar(areaTitulos);
-            if (sugestoes.Count > 0)
-            {
-                p.Texto(areaTitulos, "titulo", 8f, 7f, w, 22f, T("Combina com o seu deck"), 16f, Cor("#8fb4dd"), true);
-                p.Texto(areaTitulos, "titulo", 8f, TopoDasAchadas - TituloGrade - 1f, w, 22f, T("Todas as cartas"), 16f, Cor("#8fb4dd"), true);
-            }
             if (subir)
                 grade.Ir(0f);
             grade.Medir(h, achadas.Count == 0 ? h : TopoDasAchadas + Linhas(achadas.Count, Colunas) * PassoGrade);
@@ -164,21 +201,16 @@ namespace OmniDeck.Decks
             PintarCelulas(true);
         }
 
-        Carta NoLugar(int lugar) => lugar < sugestoes.Count ? sugestoes[lugar] : achadas[lugar - sugestoes.Count];
-        float YDoLugar(int lugar) => lugar < sugestoes.Count ? 8f + TituloGrade + lugar / Colunas * PassoGrade : TopoDasAchadas + (lugar - sugestoes.Count) / Colunas * PassoGrade;
-        int ColunaDoLugar(int lugar) => (lugar < sugestoes.Count ? lugar : lugar - sugestoes.Count) % Colunas;
+        float YDoLugar(int lugar) => TopoDasAchadas + lugar / Colunas * PassoGrade;
 
         /// <param name="refazer">Atualiza tambem as que ja estavam na tela. Na rolagem, so entram e saem as da borda.</param>
         void PintarCelulas(bool refazer)
         {
             float de = grade.Valor, ate = de + ((RectTransform)grade.transform).sizeDelta.y, passo = PassoGrade, topo = TopoDasAchadas;
             var lugares = new HashSet<int>();
-            for (var i = 0; i < sugestoes.Count; i++)
-                if (YDoLugar(i) + passo > de && YDoLugar(i) < ate)
-                    lugares.Add(i);
             var primeira = Mathf.Max(0, Mathf.FloorToInt((de - topo) / passo)) * Colunas;
             for (var i = primeira; i < achadas.Count && topo + i / Colunas * passo < ate + 8f; i++)
-                lugares.Add(sugestoes.Count + i);
+                lugares.Add(i);
 
             foreach (var lugar in naGrade.Keys.Where(l => !lugares.Contains(l)).ToList())
             {
@@ -193,28 +225,17 @@ namespace OmniDeck.Decks
                     naGrade[lugar] = carta = guardadas.Count > 0 ? guardadas.Pop() : new CartaNaTela(this, grade.Conteudo, LarguraGrade);
                 carta.Lugar = lugar;
                 if (nova || refazer)
-                    carta.Por(NoLugar(lugar).Id, 8f + ColunaDoLugar(lugar) * (LarguraGrade + VaoGrade), YDoLugar(lugar), null);
+                    carta.Por(achadas[lugar].Id, 8f + lugar % Colunas * (LarguraGrade + VaoGrade), YDoLugar(lugar), null, raridade: raridades[lugar]);
             }
         }
 
         /// <summary>Foco uma linha acima ou abaixo na lista, rolando se for preciso. Falso no comeco e no fim dela.</summary>
         bool AndarNaGrade(int lugar, bool paraBaixo)
         {
-            int novo, coluna = ColunaDoLugar(lugar), s = sugestoes.Count, ultimo = s + achadas.Count - 1;
-            if (paraBaixo)
-            {
-                novo = lugar + Colunas;
-                if (lugar < s && novo >= s)
-                    novo = s + coluna;
-                if (novo > ultimo)
-                    novo = (ultimo - s) / Colunas > (lugar - s) / Colunas ? ultimo : -1;
-            }
-            else
-            {
-                novo = lugar - Colunas;
-                if (lugar >= s && novo < s)
-                    novo = s > 0 ? Mathf.Min((Linhas(s, Colunas) - 1) * Colunas + coluna, s - 1) : -1;
-            }
+            var ultimo = achadas.Count - 1;
+            var novo = lugar + (paraBaixo ? Colunas : -Colunas);
+            if (novo > ultimo && ultimo / Colunas > lugar / Colunas)
+                novo = ultimo;
             if (novo < 0 || novo > ultimo)
                 return false;
             grade.Mostrar(YDoLugar(novo) - 8f, YDoLugar(novo) + PassoGrade);
@@ -227,7 +248,7 @@ namespace OmniDeck.Decks
         static readonly (FiltroTipo tipo, string nome)[] Tipos =
             { (FiltroTipo.Todas, "Todas"), (FiltroTipo.Monstro, "Monstros"), (FiltroTipo.Magia, "Magias"), (FiltroTipo.Armadilha, "Armadilhas"), (FiltroTipo.Adicional, "Adicional") };
         static readonly Dictionary<OrdemColecao, string> Ordens = new Dictionary<OrdemColecao, string>
-            { [OrdemColecao.Nome] = "Nome", [OrdemColecao.Nivel] = "Nível", [OrdemColecao.Atk] = "ATK", [OrdemColecao.Def] = "DEF", [OrdemColecao.Quantidade] = "Quantidade", [OrdemColecao.Raridade] = "Raridade" };
+            { [OrdemColecao.MaisNovas] = "Mais recentes", [OrdemColecao.Nome] = "Nome", [OrdemColecao.Nivel] = "Nível", [OrdemColecao.Atk] = "ATK", [OrdemColecao.Def] = "DEF", [OrdemColecao.Quantidade] = "Quantidade", [OrdemColecao.Raridade] = "Raridade" };
 
         void PintarControles()
         {
@@ -263,16 +284,23 @@ namespace OmniDeck.Decks
             var ordem = T(Ordens[Filtro.Ordem]);
             var largura = Mathf.Max(170f, 26f + 9f + p.Largura(ordem, 18f, true) + 7f + 16f + 32f);
             botaoOrdem = p.Botao(areaControles, "ordenar", "botao", ((RectTransform)botaoFiltros.transform).sizeDelta.x + 12f, 158f, 44f, "ordenar", ordem, EscolherOrdem, largura, final: "seta_baixo", vao: 8f);
-            var soTenho = p.Botao(areaControles, "so_tenho", "chip", 0f, 162f, 36f, null, T("Só as que tenho"), () => { Filtro.SoTenho = !Filtro.SoTenho; Procurar(); }, tamanho: 17f, margem: 15f, ligado: Filtro.SoTenho);
-            ((RectTransform)soTenho.transform).anchoredPosition = new Vector2(w - ((RectTransform)soTenho.transform).sizeDelta.x, -162f);
 
-            float xDecks = 0f;
-            foreach (var (qual, nome, rotulo) in new[] { (FiltroDecks.Faltam, "decks_faltam", "Faltam para os decks"), (FiltroDecks.Usadas, "decks_usadas", "Usadas nos decks") })
+            // Os que escolhem quais cartas aparecem, juntos.
+            var xSo = 0f;
+            void So(string nome, string rotulo, bool ligado, Action mudar)
             {
-                var botao = p.Botao(areaControles, nome, "chip", xDecks, 210f, 36f, null, T(rotulo), () => { Filtro.Decks = Filtro.Decks == qual ? FiltroDecks.Nao : qual; Filtro.Aba = AbaColecao.Colecao; Procurar(); },
-                    tamanho: 17f, margem: 15f, ligado: Filtro.Decks == qual);
-                xDecks += ((RectTransform)botao.transform).sizeDelta.x + 10f;
+                var botao = p.Botao(areaControles, nome, "chip", xSo, 210f, 36f, null, T(rotulo), () => { mudar(); Procurar(); }, tamanho: 17f, margem: 13f, ligado: ligado);
+                xSo += ((RectTransform)botao.transform).sizeDelta.x + 10f;
             }
+            void Alternar(FiltroDecks qual)
+            {
+                Filtro.Decks = Filtro.Decks == qual ? FiltroDecks.Nao : qual;
+                Filtro.Aba = AbaColecao.Colecao;
+            }
+            So("so_tenho", "Tenho", Filtro.SoTenho, () => Filtro.SoTenho = !Filtro.SoTenho);
+            So("decks_faltam", "Faltam nos decks", Filtro.Decks == FiltroDecks.Faltam, () => Alternar(FiltroDecks.Faltam));
+            So("decks_usadas", "Em decks", Filtro.Decks == FiltroDecks.Usadas, () => Alternar(FiltroDecks.Usadas));
+            So("overframe", "OverFrame", Filtro.OverFrame, () => (Filtro.OverFrame, Filtro.Aba) = (!Filtro.OverFrame, AbaColecao.Colecao));
 
             var y = 254f + FiltrosAtivos(254f, w);
             var total = achadas.Count.ToString();
@@ -347,14 +375,10 @@ namespace OmniDeck.Decks
         void Legenda(float y, float w)
         {
             const float espaco = 3.9f;
-            string noDeck = T("no deck"), naColecao = T("na coleção"), dica = T("Dois cliques adicionam ao deck");
-            float a = p.Largura(noDeck, 15f, false), b = p.Largura(naColecao, 15f, false), c = p.Largura(dica, 15f, false), dois = p.Largura("2", 15f, true);
-            var x = (w - (23.25f + a + 4f * espaco + 12f + dois + b + 4f * espaco + c)) / 2f;
+            string naColecao = T("na coleção"), dica = T("Dois cliques adicionam ao deck");
+            float b = p.Largura(naColecao, 15f, false), c = p.Largura(dica, 15f, false), dois = p.Largura("2", 15f, true);
+            var x = (w - (12f + dois + b + 4f * espaco + c)) / 2f;
             var cor = Cor("#8fa8cc");
-            Visto(Pincel.SemTema(p.Forma(areaColecao, "visto", x, y, 23.25f, 20f, Cor("#0c7a46"), 4f)).transform, 6f, 0f, 20f, 15f);
-            x += 23.25f + espaco;
-            p.Texto(areaColecao, "no_deck", x, y, a, 20f, noDeck, 15f, cor);
-            x += a + 3f * espaco;
             var caixa = p.Forma(areaColecao, "dois", x, y, 12f + dois, 20f, Cor("#050914"), 4f).transform;
             p.Texto(caixa, "n", 6f, 0f, dois, 20f, "2", 15f, Color.white, true);
             x += 12f + dois + espaco;

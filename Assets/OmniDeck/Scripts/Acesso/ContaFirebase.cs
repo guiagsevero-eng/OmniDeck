@@ -161,12 +161,9 @@ namespace OmniDeck.Acesso
         {
             if (Conectado)
                 return SessaoSalva.Valida;
-            if (!Disponivel || !CofreWindows.Ler(cofre, out var usuario, out var token))
+            if (!LerCofre(out var token))
                 return SessaoSalva.Nenhuma;
-            // O cofre guarda nome e identificador juntos: sem internet, o progresso continua sendo o desta conta.
-            var partes = usuario.Split('\t');
-            Usuario = usuario = partes[0];
-            Id = partes.Length > 1 ? partes[1] : null;
+            var usuario = Usuario;
             var peloDiscord = token.StartsWith(DoDiscord, StringComparison.Ordinal);
             using var pedido = PedirRenovacao(token);
             await Rede.EnviarAsync(pedido, Limite, ct);
@@ -184,6 +181,20 @@ namespace OmniDeck.Acesso
             if (peloDiscord)
                 Usuario = null; // e um nome do Discord, nao serve para o campo de e-mail
             return peloDiscord ? SessaoSalva.Nenhuma : SessaoSalva.Expirada;
+        }
+
+        public bool ReconhecerSemRede() => Conectado || LerCofre(out _) && !string.IsNullOrEmpty(Id);
+
+        // O cofre guarda nome e identificador juntos: sem internet, o progresso continua sendo o desta conta.
+        bool LerCofre(out string token)
+        {
+            token = null;
+            if (!Disponivel || !CofreWindows.Ler(cofre, out var usuario, out token))
+                return false;
+            var partes = usuario.Split('\t');
+            Usuario = partes[0];
+            Id = partes.Length > 1 ? partes[1] : null;
+            return true;
         }
 
         public Task SairAsync()
@@ -222,21 +233,30 @@ namespace OmniDeck.Acesso
 
         public string RaizDosDados => $"projects/{dominio?.Split('.')[0]}/databases/(default)/documents";
 
-        public async Task<(long codigo, JObject corpo)> DadosAsync(string metodo, string caminho, JObject corpo, CancellationToken ct)
+        public bool PodeJogarOnline => Conectado && !string.IsNullOrEmpty(dominio) && renovacao != null && !renovacao.StartsWith(DoDiscord, StringComparison.Ordinal);
+
+        public async Task<string> TokenAsync(CancellationToken ct)
         {
-            if (!Conectado || string.IsNullOrEmpty(dominio) || renovacao.StartsWith(DoDiscord, StringComparison.Ordinal))
-                return (0, null);
+            if (!PodeJogarOnline)
+                return null;
             if (acesso == null || Time.realtimeSinceStartup > acessoAte)
             {
                 using var troca = PedirRenovacao(renovacao);
                 await Rede.EnviarAsync(troca, Limite, ct);
                 var nova = Ler(troca);
                 if (troca.result != UnityWebRequest.Result.Success || string.IsNullOrEmpty((string)nova?["id_token"]) || string.IsNullOrEmpty((string)nova["refresh_token"]))
-                    return (0, null);
+                    return null;
                 Guardar(Usuario, (string)nova["refresh_token"], Id);
                 acesso = (string)nova["id_token"];
                 acessoAte = Time.realtimeSinceStartup + 50f * 60f; // vale uma hora
             }
+            return acesso;
+        }
+
+        public async Task<(long codigo, JObject corpo)> DadosAsync(string metodo, string caminho, JObject corpo, CancellationToken ct)
+        {
+            if (await TokenAsync(ct) == null)
+                return (0, null);
             using var pedido = new UnityWebRequest($"{dados}/v1/{RaizDosDados}{(caminho.StartsWith(":") ? string.Empty : "/")}{caminho}", metodo) { downloadHandler = new DownloadHandlerBuffer(), redirectLimit = 0 };
             if (corpo != null)
                 pedido.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(corpo.ToString(Newtonsoft.Json.Formatting.None))) { contentType = "application/json" };

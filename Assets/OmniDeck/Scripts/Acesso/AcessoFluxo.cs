@@ -16,13 +16,15 @@ namespace OmniDeck.Acesso
 {
     /// <summary>
     /// Entrada do jogo: carregamento (internet, servidores, cartas, recursos), login e home.
-    /// Com sessao salva ou jogando offline, o login nao aparece. A home so e ativada no final.
+    /// So entra quem tem conta. Com sessao salva e perfil nesta instalacao, o login nao aparece. A home so e ativada no final.
     /// </summary>
     public class AcessoFluxo : MonoBehaviour
     {
         const float Troca = 0.25f, TempoMinimo = 1.2f;
-        // Aberturas diretas (deck, replay, duelo) e testes que comecam na home.
-        static readonly string[] SemLogin = { "-j", "-d", "-r", "-s", "-semlogin", "-testehome", "-testeeconomia" };
+        // Aberturas diretas em um deck, replay ou duelo.
+        static readonly string[] Diretas = { "-j", "-d", "-r", "-s" };
+        // Testes que comecam na home, sem conta.
+        static readonly string[] Testes = { "-semlogin", "-testehome", "-testeeconomia" };
 
         GameObject prefabCarregamento, prefabLogin;
         readonly CancellationTokenSource fechar = new CancellationTokenSource();
@@ -77,12 +79,22 @@ namespace OmniDeck.Acesso
             Carregamento.Mostrar(0f, InterString.Get("Abrindo o OmniDeck"));
             await Task.Yield(); // a tela aparece antes do trabalho pesado
             await Task.Yield();
+            var args = Environment.GetCommandLineArgs().Select(a => a.ToLowerInvariant()).ToList();
+            var teste = args.Any(Testes.Contains);
+            var direto = teste || args.Any(Diretas.Contains);
+            var atualizacao = direto ? null : AtualizacaoDoJogo.Comecar();
             Program.PrepararRecursos();
             await Addressables.InitializeAsync().Task;
             var arte = Carregamento.GetComponentInChildren<ArteHome>(true);
             arte.Carregar();
+            if (atualizacao != null && await atualizacao.EsperarAsync(Carregamento, ct))
+            {
+                Application.Quit(); // AoFechar encerra na hora; o atualizador troca os arquivos e abre o jogo de novo
+                return;
+            }
 
-            var direto = Environment.GetCommandLineArgs().Any(a => SemLogin.Contains(a.ToLowerInvariant()));
+            // Sem internet, so joga quem ja entrou nesta instalacao.
+            bool ContaDaqui() => Contas.Atual.ReconhecerSemRede() && Economia.Conta.TemPerfil(Contas.Atual.Id);
             var sincronizar = new EtapaSincronizar(this);
             var recursos = new EtapaRecursos(() => arte.Pronta);
             var servico = new ServicoCarregamento();
@@ -102,7 +114,7 @@ namespace OmniDeck.Acesso
             while ((falha = await servico.ExecutarAsync(ct)) != null)
             {
                 tropecou = true;
-                if (await Carregamento.FalharAsync(falha.Message, servico.Etapa is IEtapaDeRede, ct) == "jogar_offline")
+                if (await Carregamento.FalharAsync(falha.Message, servico.Etapa is IEtapaDeRede && ContaDaqui(), ct) == "jogar_offline")
                     servico.SemRede = true;
             }
             if (!tropecou)
@@ -114,19 +126,28 @@ namespace OmniDeck.Acesso
             }
 
             Component aberta = Carregamento;
-            if (!direto && !servico.SemRede && sincronizar.Sessao != SessaoSalva.Valida)
+            // A sessao fica no Windows, nao na pasta do jogo: uma instalacao nova nao entra sozinha na conta de outra.
+            var entrou = servico.SemRede || sincronizar.Sessao == SessaoSalva.Valida;
+            if (!teste && !(entrou && Economia.Conta.TemPerfil(Contas.Atual.Id)))
             {
+                direto = false;
                 EmLogin = true;
                 Login.gameObject.SetActive(true);
                 await Task.WhenAll(TrocarAsync(Login, 1f), Login.Aparecer());
                 Destroy(Carregamento.gameObject);
                 aberta = Login;
-                await Login.EsperarAsync(Contas.Atual, sincronizar.Sessao == SessaoSalva.Expirada ? Contas.Atual.Usuario : null, ct);
+                var anterior = Contas.Atual.Usuario;
+                await Login.EsperarAsync(Contas.Atual, anterior != null && anterior.Contains("@") ? anterior : null, sincronizar.Sessao switch
+                {
+                    SessaoSalva.Expirada => "Sua sessão expirou. Entre de novo.",
+                    SessaoSalva.Valida => "Entre na sua conta para jogar aqui.",
+                    _ => null
+                }, ct);
                 EmLogin = false;
             }
             else
                 Destroy(Login.gameObject);
-            Debug.Log($"[Acesso] entrando: conta {(Contas.Atual.Conectado ? "conectada" : "offline")}, {Time.realtimeSinceStartup - inicio:0.0} s desde a abertura");
+            Debug.Log($"[Acesso] entrando: conta {(Contas.Atual.Conectado ? "conectada" : teste ? "de teste" : "conhecida, sem internet")}, {Time.realtimeSinceStartup - inicio:0.0} s desde a abertura");
 
             // Esta tela fica por cima ate a home estar desenhada.
             DestroyImmediate(eventos.gameObject);
@@ -143,6 +164,7 @@ namespace OmniDeck.Acesso
             Program.instance.UnloadUnusedAssets();
             if (direto)
                 return;
+            Perfil.CopiaDaColecao.Ligar();
             if (comPerfil)
             {
                 Program.instance.menu.Home.Jogador.Atualizar();

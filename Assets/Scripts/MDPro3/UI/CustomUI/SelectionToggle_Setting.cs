@@ -11,12 +11,19 @@ namespace MDPro3.UI
 
         // Item da lista que abre outra tela em vez de mostrar uma pagina de opcoes.
         private System.Action atalho;
+        public RectTransform Conteudo => scrollRect.content;
+
+        public void SetTexto(string texto)
+        {
+            foreach (var rotulo in GetComponentsInChildren<TMPro.TMP_Text>(true))
+                rotulo.text = texto;
+        }
+
         public void SetAtalho(string texto, System.Action acao)
         {
             atalho = acao;
             toggleWhenSelected = false;
-            foreach (var rotulo in GetComponentsInChildren<TMPro.TMP_Text>(true))
-                rotulo.text = texto;
+            SetTexto(texto);
         }
 
         protected override void OnClick()

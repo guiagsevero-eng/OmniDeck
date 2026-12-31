@@ -20,12 +20,31 @@ namespace OmniDeck.Decks
         sealed class Guardada { public Texture2D textura; public long uso; }
 
         public Texture Verso { get; set; }
+        /// <summary>Le tambem a imagem de quem ainda esta escondido. Para a abertura de pacotes, que prepara as cartas antes de mostrar.</summary>
+        public bool Antecipar { get; set; }
 
         readonly Dictionary<RawImage, (int id, bool grande)> destinos = new Dictionary<RawImage, (int, bool)>();
         readonly Dictionary<(int id, bool grande), Guardada> prontas = new Dictionary<(int, bool), Guardada>();
         readonly List<(int id, bool grande)> pedidos = new List<(int, bool)>();
         readonly List<((int id, bool grande) chave, Task<Texture2D> leitura)> lendo = new List<((int, bool), Task<Texture2D>)>();
         long relogio;
+        /// <summary>Quanto levou cada desenho, em ms. Para o teste.</summary>
+        internal readonly List<float> Tempos = new List<float>();
+
+        // Rolagem rapida: as cartas passam e somem. Desenhar cada uma so trava a lista; espera ela acalmar.
+        const float Folga = 0.18f;
+        const int PedidosDeCorrida = 14;
+        readonly Queue<float> chegadas = new Queue<float>();
+
+        bool Correndo()
+        {
+            while (chegadas.Count > 0 && chegadas.Peek() < Time.unscaledTime - Folga)
+                chegadas.Dequeue();
+            return !Antecipar && chegadas.Count > PedidosDeCorrida;
+        }
+
+        /// <summary>A imagem desta carta ja esta no destino.</summary>
+        public bool Chegou(RawImage destino) => destinos.TryGetValue(destino, out var chave) && prontas.ContainsKey(chave);
 
         public int Pendentes => pedidos.Count + lendo.Count;
         public int Prontas => prontas.Count;
@@ -44,6 +63,7 @@ namespace OmniDeck.Decks
             destino.texture = prontas.TryGetValue((id, !chave.Item2), out var outra) ? outra.textura : Verso;
             pedidos.Remove(chave);
             pedidos.Add(chave);
+            chegadas.Enqueue(Time.unscaledTime);
         }
 
         void Update()
@@ -59,9 +79,9 @@ namespace OmniDeck.Decks
                         Debug.LogWarning($"[Editor] imagem da carta {chave.id}: {leitura.Exception?.GetBaseException().Message}");
                     break;
                 }
-            if (pedidos.Count == 0 || lendo.Count >= LeiturasJuntas)
+            if (Correndo() || pedidos.Count == 0 || lendo.Count >= LeiturasJuntas)
                 return;
-            var querem = new HashSet<(int, bool)>(destinos.Where(d => d.Key != null && d.Key.isActiveAndEnabled).Select(d => d.Value));
+            var querem = new HashSet<(int, bool)>(destinos.Where(d => d.Key != null && (Antecipar || d.Key.isActiveAndEnabled)).Select(d => d.Value));
             while (pedidos.Count > 0 && lendo.Count < LeiturasJuntas)
             {
                 var chave = pedidos[pedidos.Count - 1];
@@ -75,7 +95,8 @@ namespace OmniDeck.Decks
         {
             if (arte == null)
                 return;
-            var desenhou = Program.instance.cardRenderer.RenderCard(chave.id, arte);
+            var relogioDoDesenho = System.Diagnostics.Stopwatch.StartNew();
+            var desenhou = TextureManager.Desenhar(chave.id, arte);
             Texture2D textura = null;
             if (desenhou)
                 textura = Reduzir(Program.instance.cardRenderer.renderTexture, chave.grande ? 512 : 256);
@@ -84,6 +105,7 @@ namespace OmniDeck.Decks
                 Destroy(arte);
             if (textura == null)
                 return;
+            Tempos.Add((float)relogioDoDesenho.Elapsed.TotalMilliseconds);
             textura.name = "Editor_" + chave.id;
             prontas[chave] = new Guardada { textura = textura, uso = ++relogio };
             foreach (var destino in destinos.Where(d => d.Key != null && d.Value == chave).Select(d => d.Key).ToList())

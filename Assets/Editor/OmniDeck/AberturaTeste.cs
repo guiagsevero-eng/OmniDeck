@@ -109,7 +109,7 @@ namespace OmniDeck.EditorTools
             var pacote = economia.pacotes[0];
             cena.Velocidade = Velocidade;
             cena.Calmo = Calmo;
-            cena.Pediu += (acao, n) => { if (acao == "abrir") Sortear(n); else cena.Fechar(); };
+            cena.Pediu += (acao, n) => { if (acao == "abrir") Sortear(n); else if (acao != "ver") cena.Fechar(); };
             if (modo == "brilhos")
                 cena.Mostruario(pacote, AberturaCapture.Dez(x), x, x);
             else
@@ -193,26 +193,26 @@ namespace OmniDeck.EditorTools
                 foreach (var (nome, de, ate) in new[] { ("esquerda para direita", -60f, 520f), ("direita para esquerda", 560f, -20f) })
                 {
                     Abrir(1);
-                    await Awaitable.WaitForSecondsAsync(0.5f);
+                    await Ate(() => cena.EsperaToque, 6f);
                     await Mover(de, 118f);
                     for (var i = 0; i <= 20; i++)
                         await Mover(Mathf.Lerp(de, ate, i / 20f), 118f);
-                    Ver("mouse sem clicar, " + nome, await Ate(() => cena.Estado == EstadoAbertura.SaindoCartas, 2f), cena.Estado.ToString());
+                    Ver("mouse sem clicar, " + nome, await Ate(() => cena.Estado >= EstadoAbertura.PackOpening, 5f), cena.Estado.ToString());
                 }
                 cena.Fechar();
 
                 Abrir(1);
-                await Awaitable.WaitForSecondsAsync(0.5f);
+                await Ate(() => cena.EsperaToque, 6f);
                 await Tecla(Key.Space);
-                Ver("Espaco rasga", await Ate(() => cena.Estado == EstadoAbertura.SaindoCartas, 2f), cena.Estado.ToString());
+                Ver("Espaco rasga", await Ate(() => cena.Estado >= EstadoAbertura.PackOpening, 5f), cena.Estado.ToString());
                 await Tecla(Key.Escape);
-                Ver("Esc pula", await Ate(() => cena.Estado == EstadoAbertura.PuloVirada || cena.Estado == EstadoAbertura.PuloRasgo, 2f), cena.Estado.ToString());
-                Ver("termina no resumo", await Ate(() => cena.Estado == EstadoAbertura.Resumo, 6f), cena.Estado.ToString());
+                Ver("Esc pula", await Ate(() => cena.Estado >= EstadoAbertura.CardsEmerging, 3f), cena.Estado.ToString());
+                Ver("termina no resumo", await Ate(() => cena.Estado == EstadoAbertura.Finished, 6f), cena.Estado.ToString());
 
                 Abrir(10);
-                await Awaitable.WaitForSecondsAsync(0.5f);
+                await Ate(() => cena.EsperaToque, 6f);
                 await Botao(GamepadButton.South);
-                Ver("controle rasga", await Ate(() => cena.Estado == EstadoAbertura.SaindoCartas, 2f), cena.Estado.ToString());
+                Ver("controle rasga", await Ate(() => cena.Estado >= EstadoAbertura.PackOpening, 5f), cena.Estado.ToString());
 
                 // Um pacote inteiro e o pulo dos outros nove, medindo cada quadro
                 var memoria = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", 1);
@@ -221,20 +221,21 @@ namespace OmniDeck.EditorTools
                 {
                     if (trecho == "pulando")
                     {
-                        await Ate(() => cena.Estado == EstadoAbertura.FimPacote, 30f);
+                        await Ate(() => cena.Estado == EstadoAbertura.ResultPresentation, 30f);
                         await Botao(GamepadButton.East);
                     }
                     var quadros = new List<(double ms, long bytes)>();
                     await Ate(() =>
                     {
                         quadros.Add((principal.LastValue / 1e6, memoria.LastValue));
-                        return cena.Estado == (trecho == "virando" ? EstadoAbertura.FimPacote : EstadoAbertura.Resumo);
+                        if (trecho == "virando" && cena.Estado == EstadoAbertura.CardReveal) cena.AbrirTodas();
+                        return cena.Estado == (trecho == "virando" ? EstadoAbertura.ResultPresentation : EstadoAbertura.Finished);
                     }, 40f);
                     var ms = quadros.Select(q => q.ms).OrderBy(v => v).ToList();
                     var bytes = quadros.Select(q => q.bytes).OrderBy(v => v).ToList();
                     Debug.Log($"[Home] {trecho}: {quadros.Count} quadros, linha principal mediana {ms[ms.Count / 2]:0.0} ms, 99% ate {ms[(int)(ms.Count * 0.99)]:0.0} ms; memoria por quadro mediana {bytes[bytes.Count / 2]} B, 90% ate {bytes[(int)(bytes.Count * 0.9)]} B");
                 }
-                Ver("controle pula ate o resumo", cena.Estado == EstadoAbertura.Resumo && cena.Cartas.Count(c => c.Visivel && c.Aberta) == 50, cena.Estado.ToString());
+                Ver("controle pula ate o resumo", cena.Estado == EstadoAbertura.Finished && cena.Cartas.Count(c => c.Visivel && c.Aberta) == 50, cena.Estado.ToString());
                 memoria.Dispose();
                 principal.Dispose();
             }

@@ -10,7 +10,7 @@ namespace OmniDeck.Decks
 {
     public enum AbaColecao { Colecao, Favoritas, Recentes }
     public enum FiltroTipo { Todas, Monstro, Magia, Armadilha, Adicional }
-    public enum OrdemColecao { Nome, Nivel, Atk, Def, Quantidade, Raridade }
+    public enum OrdemColecao { MaisNovas, Nome, Nivel, Atk, Def, Quantidade, Raridade }
 
     /// <summary>Cartas dos decks salvos: todas, ou so as que faltam para montar todos eles.</summary>
     public enum FiltroDecks { Nao, Usadas, Faltam }
@@ -22,6 +22,8 @@ namespace OmniDeck.Decks
         public FiltroTipo Tipo;
         public OrdemColecao Ordem;
         public bool SoTenho;
+        /// <summary>So artes estendidas, inclusive as que o jogador nao tem: e para ver como ficaram.</summary>
+        public bool OverFrame;
         public FiltroDecks Decks;
         /// <summary>Raiz da carta de "Relacionadas" sem arquetipo. Zero desliga.</summary>
         public int ParecidasCom;
@@ -31,12 +33,12 @@ namespace OmniDeck.Decks
         public readonly HashSet<string> Arquetipos = new HashSet<string>(), Raridades = new HashSet<string>();
 
         public int Ativos => Atributos.Count + Niveis.Count + Limites.Count + Subtipos.Count + Arquetipos.Count + Raridades.Count + (ParecidasCom != 0 ? 1 : 0);
-        public bool Vazio => string.IsNullOrWhiteSpace(Busca) && Tipo == FiltroTipo.Todas && !SoTenho && Decks == FiltroDecks.Nao && Ativos == 0;
+        public bool Vazio => string.IsNullOrWhiteSpace(Busca) && Tipo == FiltroTipo.Todas && !SoTenho && !OverFrame && Decks == FiltroDecks.Nao && Ativos == 0;
 
         /// <summary>Copia para buscar em outra thread enquanto a tela muda o original.</summary>
         public FiltroColecao Copiar()
         {
-            var copia = new FiltroColecao { Busca = Busca, Aba = Aba, Tipo = Tipo, Ordem = Ordem, SoTenho = SoTenho, Decks = Decks, ParecidasCom = ParecidasCom };
+            var copia = new FiltroColecao { Busca = Busca, Aba = Aba, Tipo = Tipo, Ordem = Ordem, SoTenho = SoTenho, OverFrame = OverFrame, Decks = Decks, ParecidasCom = ParecidasCom };
             copia.Atributos.UnionWith(Atributos);
             copia.Niveis.UnionWith(Niveis);
             copia.Limites.UnionWith(Limites);
@@ -51,6 +53,7 @@ namespace OmniDeck.Decks
             Busca = string.Empty;
             Tipo = FiltroTipo.Todas;
             SoTenho = false;
+            OverFrame = false;
             Decks = FiltroDecks.Nao;
             ParecidasCom = 0;
             Atributos.Clear();
@@ -66,14 +69,19 @@ namespace OmniDeck.Decks
     public sealed class DadosConsulta
     {
         public IReadOnlyDictionary<int, int> Copias = new Dictionary<int, int>(); // por raiz
+        /// <summary>Copias de cada arte. Nulo quando quem chama nao separa as artes.</summary>
+        public IReadOnlyDictionary<int, int> Artes;
         public ICollection<int> Favoritas = Array.Empty<int>();                   // por raiz
         public IReadOnlyList<int> Recentes = Array.Empty<int>();                  // por raiz, mais nova primeiro
+        /// <summary>Por raiz, a vez em que a carta chegou: a maior e a ultima. So as que o jogador tem.</summary>
+        public IReadOnlyDictionary<int, int> Chegadas = new Dictionary<int, int>();
         /// <summary>Por raiz, quantas copias os decks salvos pedem.</summary>
         public IReadOnlyDictionary<int, int> NosDecks = new Dictionary<int, int>();
         public Func<string, int> OrdemRaridade = _ => 0;
         public Func<int, int> Limite = _ => 3;
 
         public int Tem(int raiz) => Copias.TryGetValue(raiz, out var n) ? n : 0;
+        public int TemArte(Carta c) => Artes == null ? Tem(c.Raiz) : Artes.TryGetValue(c.Id, out var n) ? n : 0;
     }
 
     /// <summary>Busca, filtros, ordem e sugestoes. O indice e imutavel e pode ser usado de qualquer thread.</summary>
@@ -125,6 +133,10 @@ namespace OmniDeck.Decks
             int.TryParse(inteira.Length >= 3 ? inteira : string.Empty, out var codigo);
             if (codigo > 0 && Codigo != null)
                 codigo = Codigo(codigo);
+            // Codigo de uma carta: ela primeiro e depois as outras artes, em qualquer aba e com qualquer filtro.
+            var doCodigo = codigo > 0 ? Array.Find(itens, i => i.Carta.Id == codigo) : null;
+            if (doCodigo != null)
+                return itens.Where(i => i.Carta.Raiz == doCodigo.Carta.Raiz).OrderByDescending(i => i == doCodigo).ThenBy(i => i.Carta.Id).Select(i => i.Carta).ToList();
             Item parecida = null;
             if (filtro.ParecidasCom != 0)
                 porRaiz.TryGetValue(filtro.ParecidasCom, out parecida);
@@ -143,7 +155,7 @@ namespace OmniDeck.Decks
                     continue;
                 if (!Passa(item.Carta, filtro, dados, parecida?.Carta) || !comparacoes.All(c => Compara(item.Carta, c)))
                     continue;
-                if (codigo > 0 && item.Carta.Id == codigo || palavras.All(p => item.Nome.Contains(p) || item.Resto.Contains(p)))
+                if (palavras.All(p => item.Nome.Contains(p) || item.Resto.Contains(p)))
                     achadas.Add((item, inteira.Length > 0 && item.Nome.Contains(inteira)));
             }
             if (filtro.Aba == AbaColecao.Recentes)
@@ -158,10 +170,12 @@ namespace OmniDeck.Decks
         {
             switch (ordem)
             {
+                // As que o jogador ganhou por ultimo, e depois as outras pelo lancamento (no maximo 99999999).
+                case OrdemColecao.MaisNovas: return c => dados.TemArte(c) > 0 && dados.Chegadas.TryGetValue(c.Raiz, out var vez) ? 100000000 + vez : c.Lancamento;
                 case OrdemColecao.Nivel: return c => c.Nivel;
                 case OrdemColecao.Atk: return c => c.Atk;
                 case OrdemColecao.Def: return c => c.Def;
-                case OrdemColecao.Quantidade: return c => dados.Tem(c.Raiz);
+                case OrdemColecao.Quantidade: return c => dados.TemArte(c);
                 case OrdemColecao.Raridade: return c => dados.OrdemRaridade(c.Raridade);
                 default: return _ => 0;
             }
@@ -188,42 +202,20 @@ namespace OmniDeck.Decks
         {
             if (f.Tipo == FiltroTipo.Adicional ? !c.DoAdicional : f.Tipo != FiltroTipo.Todas && (c.DoAdicional || (int)c.Categoria != (int)f.Tipo - 1))
                 return false;
-            if (f.SoTenho && dados.Tem(c.Raiz) == 0
+            if (f.OverFrame && !c.Estendida
+                || (f.SoTenho || c.ArteExtra && !f.OverFrame) && dados.TemArte(c) == 0
                 || f.Decks != FiltroDecks.Nao && !(dados.NosDecks.TryGetValue(c.Raiz, out var pedem) && (f.Decks == FiltroDecks.Usadas || pedem > dados.Tem(c.Raiz)))
                 || f.Atributos.Count > 0 && !f.Atributos.Contains(c.Atributo)
                 || f.Niveis.Count > 0 && !(c.Categoria == Categoria.Monstro && f.Niveis.Contains(c.Nivel))
                 || f.Subtipos.Count > 0 && !f.Subtipos.Any(s => (c.Subtipos & s) != 0)
                 || f.Arquetipos.Count > 0 && !c.Arquetipos.Any(f.Arquetipos.Contains)
                 || f.Limites.Count > 0 && !f.Limites.Contains(dados.Limite(c.Raiz))
-                || f.Raridades.Count > 0 && !f.Raridades.Contains(c.Raridade))
+                || f.Raridades.Count > 0 && !f.Raridades.Contains(c.Raridade) && !c.Raridades.Any(f.Raridades.Contains))
                 return false;
             if (parecida == null)
                 return true;
             return c.Raiz != parecida.Raiz && (parecida.Atributo != Atributo.Nenhum && c.Atributo == parecida.Atributo
                 || parecida.Tipo.Length > 0 && c.Tipo == parecida.Tipo || parecida.Categoria != Categoria.Monstro && c.Categoria == parecida.Categoria);
-        }
-
-        /// <summary>"Combina com o seu deck": copias sobrando, do arquetipo e dos atributos mais usados no deck.</summary>
-        public List<Carta> Sugestoes(EditorDeck editor, DadosConsulta dados, int quantas)
-        {
-            var noDeck = editor.Deck.Principal.Concat(editor.Deck.Adicional).ToList();
-            var usadas = noDeck.Concat(editor.Deck.Side).Select(Achar).Where(c => c != null).GroupBy(c => c.Raiz).ToDictionary(g => g.Key, g => g.Count());
-            var cartas = noDeck.Select(Achar).Where(c => c != null).ToList();
-            var arquetipo = cartas.SelectMany(c => c.Arquetipos).GroupBy(a => a).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault();
-            var atributos = cartas.Where(c => c.Atributo != Atributo.Nenhum).GroupBy(c => c.Atributo).OrderByDescending(g => g.Count()).Select(g => g.Key).Take(2).ToList();
-            return dados.Copias.Where(p => p.Value > 0 && porRaiz.ContainsKey(p.Key)).Select(p =>
-            {
-                var item = porRaiz[p.Key];
-                var c = item.Carta;
-                usadas.TryGetValue(c.Raiz, out var n);
-                var lugar = atributos.IndexOf(c.Atributo);
-                var pontos = (c.Arquetipos.Length == 0 ? 0 : arquetipo != null && c.Arquetipos.Contains(arquetipo) ? 6 : -4)
-                    + (lugar == 0 ? 3 : lugar == 1 ? 2 : 0) + 2 + (editor.Iniciadora(c.Id) ? 1 : 0) - (n > 0 ? 1 : 0);
-                return (item, pontos, sobra: p.Value > n);
-            }).Where(x => x.sobra && x.pontos > 2 && editor.MotivoRecusa(x.item.Carta.Id, x.item.Carta.ZonaPropria) == null)
-                .OrderByDescending(x => x.pontos).ThenBy(x => x.item.Ordem).Take(quantas).Select(x => x.item.Carta).ToList();
-
-            Carta Achar(int id) => editor.Ficha(id);
         }
     }
 }

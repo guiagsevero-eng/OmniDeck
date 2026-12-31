@@ -14,7 +14,9 @@ namespace OmniDeck.Decks
         public sealed class Medidas
         {
             public float respiroPainel, espacoEntreCartas, proporcaoCarta, larguraMaximaCartaDeck, deslocamentoPilha, alturaFaixa, alturaCabecalhoDeck,
-                alturaAdicional, alturaSide, alturaSideVazio, alturaAnalise;
+                alturaAnalise;
+            /// <summary>O tamanho das cartas do deck sai daqui e e o mesmo nas tres partes.</summary>
+            public int linhasPrincipal, cartasPorLinha;
             public int[] colunasColecao;
             public int colunasColecaoPadrao;
         }
@@ -53,6 +55,12 @@ namespace OmniDeck.Decks
         public EconomiaCartas Economia => economia ??= EconomiaCartas.Ler(economiaJson.text);
 
         public AberturaConfig Abertura => abertura ??= AberturaConfig.Ler(aberturaJson.text);
+
+        public bool Tem(string nome)
+        {
+            porNome ??= itens.ToDictionary(i => i.nome, i => i.sprite);
+            return porNome.TryGetValue(nome, out var sprite) && sprite != null;
+        }
 
         public Sprite this[string nome]
         {

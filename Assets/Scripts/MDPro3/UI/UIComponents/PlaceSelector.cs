@@ -140,7 +140,8 @@ namespace MDPro3.UI
             else
             {
                 highlight.SetActive(false);
-                if (UserInput.MouseLeftDown)
+                // So ao soltar: apertando, o botao encolhia antes de o clique nele valer e a invocacao nao abria.
+                if (UserInput.MouseLeftUp)
                     HideButtons();
                 if (countShowing)
                 {
@@ -237,6 +238,7 @@ namespace MDPro3.UI
 
                     if (!buttonsCreated)
                     {
+                        buttons.Clear();
                         bool spsummmon = false;
                         bool activate = false;
                         foreach (var card in Program.instance.ocgcore.cards)
@@ -547,8 +549,11 @@ namespace MDPro3.UI
             {
                 hintObj = ABLoader.LoadFromFile("MasterDuel/Effects/hitghlight/fxp_hl_exdeck_001", true);
                 hintObj.transform.SetParent(transform, false);
-                int cardCount = Program.instance.ocgcore.GetLocationCardCount((CardLocation)location, controller);
-                hintObj.transform.localScale = new Vector3(1.1f, cardCount * 0.1f, 1.1f);
+                // Em volta da carta de cima do proprio deck: na base, a pilha cobria a luz e ela parecia sair do lugar.
+                var deck = Program.instance.ocgcore.DeckNoCampo((CardLocation)location, controller);
+                // A folga evita o serrilhado de duas superficies na mesma altura.
+                hintObj.transform.SetPositionAndRotation(Tools.GetDeckModelTopPosition(deck) + Vector3.up * 0.25f, deck.transform.rotation);
+                hintObj.transform.localScale = new Vector3(1.1f, 0.3f, 1.1f);
             }
         }
 

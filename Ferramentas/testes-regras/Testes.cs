@@ -153,15 +153,22 @@ static class Testes
     {
         var fichas = new[]
         {
-            new Carta { Id = 1, Raiz = 1, Nome = "Dragão Ígneo", Texto = "Ataca.", Tipo = "Dragão", Arquetipos = new[] { "Ígneo" }, Nivel = 4, Atk = 1900, Def = 1500, Atributo = Atributo.Fogo, Subtipos = Subtipo.Efeito, Raridade = "ultra" },
+            new Carta { Id = 1, Raiz = 1, Nome = "Dragão Ígneo", Texto = "Ataca.", Tipo = "Dragão", Arquetipos = new[] { "Ígneo" }, Nivel = 4, Atk = 1900, Def = 1500, Atributo = Atributo.Fogo, Subtipos = Subtipo.Efeito, Raridade = "ultra", Raridades = new[] { "super", "ultra" } },
             new Carta { Id = 2, Raiz = 2, Nome = "Abelha", Texto = "Busque 1 \"Dragão Ígneo\".", Tipo = "Inseto", Nivel = 4, Atk = 2100, Def = 0, Atributo = Atributo.Vento, Subtipos = Subtipo.Efeito | Subtipo.Regulador, Raridade = "comum" },
             new Carta { Id = 3, Raiz = 3, Nome = "Zênite", Texto = "Compre.", Categoria = Categoria.Magia, Subtipos = Subtipo.Rapida, Raridade = "rara" },
-            new Carta { Id = 4, Raiz = 4, Nome = "Mistério", Texto = "ATK desconhecido.", Tipo = "Mago", Nivel = 10, Atributo = Atributo.Luz, Subtipos = Subtipo.Fusao, Raridade = "comum" },
+            new Carta { Id = 4, Raiz = 4, Nome = "Mistério", Texto = "ATK desconhecido.", Tipo = "Mago", Nivel = 10, Atributo = Atributo.Luz, Subtipos = Subtipo.Fusao, Raridade = "comum", Lancamento = 20200101 },
         };
         var consulta = new ColecaoConsulta(fichas);
-        var dados = new DadosConsulta { Copias = new Dictionary<int, int> { [1] = 2 }, Favoritas = new HashSet<int> { 3 }, Recentes = new[] { 4, 1 } };
-        string B(string busca, Action<FiltroColecao> f = null) { var q = new FiltroColecao { Busca = busca }; f?.Invoke(q); return string.Join(",", consulta.Buscar(q, dados).Select(c => c.Id)); }
-        Ver("sem filtro traz todas em ordem de nome", B("") == "2,1,4,3", B(""));
+        var dados = new DadosConsulta { Copias = new Dictionary<int, int> { [1] = 2 }, Favoritas = new HashSet<int> { 3 }, Recentes = new[] { 4, 1 }, Chegadas = new Dictionary<int, int> { [1] = 0, [3] = 1 } };
+        string N2(string busca) => string.Join(",", consulta.Buscar(new FiltroColecao { Busca = busca }, dados).Select(c => c.Id));
+        string B(string busca, Action<FiltroColecao> f = null) { var q = new FiltroColecao { Busca = busca, Ordem = OrdemColecao.Nome }; f?.Invoke(q); return string.Join(",", consulta.Buscar(q, dados).Select(c => c.Id)); }
+        Ver("por nome", B("") == "2,1,4,3", B(""));
+        dados.Copias = new Dictionary<int, int> { [1] = 2, [3] = 1 }; // so chega a carta que o jogador tem
+        Ver("mais recentes: as que chegaram por ultimo, depois o lancamento", N2("") == "3,1,4,2" && new FiltroColecao().Ordem == OrdemColecao.MaisNovas, N2(""));
+        dados.Copias = new Dictionary<int, int> { [1] = 2 };
+        var saiu = Enumerable.Range(0, 3000).Select(i => RaridadeReal.Sortear("SE,UR", i / 3000.0)).GroupBy(r => r).ToDictionary(g => g.Key, g => g.Count());
+        Ver("booster: a impressao menor sai mais", saiu["ultra"] == 2400 && saiu["secreta"] == 600 && RaridadeReal.Sortear("", 0.5) == "comum" && RaridadeReal.Sortear("C", 0.99) == "comum", string.Join(" ", saiu));
+        Ver("filtro de raridade acha todas em que a carta saiu", B("", f => f.Raridades.Add("super")) == "1");
         Ver("busca sem acento, nome antes do texto", B("dragao igneo") == "1,2" && B("DRAGÃO") == "1,2", B("dragao igneo"));
         Ver("operadores com palavras", B("dragao atk>2000") == "2" && B("nv:4 atk<2000") == "1" && B("def<=1500") == "2,1" && B("def>=1500") == "1" && B("nv=10") == "4");
         Ver("ATK desconhecido fica fora das comparacoes", B("atk<9999") == "2,1");

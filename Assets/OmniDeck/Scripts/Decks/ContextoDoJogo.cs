@@ -34,6 +34,9 @@ namespace OmniDeck.Decks
         HashSet<int> Marcadas() => favoritas ??= new HashSet<int>(CardRarity.GetBookCards().Select(Colecao.Raiz));
 
         public int Copias(int raiz) => PorRaiz().TryGetValue(raiz, out var n) ? n : 0;
+        public int Copias(int id, string raridade) => Oficina.Copias(id, raridade);
+        public int Artes(int id) => Colecao.TenhoArte(id);
+        public string OndeSai(int id) => Colecao.Onde(id).OrderByDescending(b => Boosters.Chance(b, id)).FirstOrDefault()?.nome;
         public int Essencias(string raridade) => Oficina.Essencias(raridade);
         public bool Favorita(int raiz) => Marcadas().Contains(raiz);
 
@@ -48,8 +51,12 @@ namespace OmniDeck.Decks
             favoritas = null;
         }
 
-        public void Vista(int raiz)
+        public bool Nova(int id) => Conta.Atual.novas.Contains(id) && Artes(id) > 0;
+
+        public void Vista(int id)
         {
+            RecentesMudaram |= Conta.Atual.novas.Remove(id);
+            var raiz = Colecao.Raiz(id);
             var recentes = Conta.Atual.recentes;
             if (recentes.Count > 0 && recentes[0] == raiz)
                 return;
@@ -63,7 +70,17 @@ namespace OmniDeck.Decks
         public bool RecentesMudaram { get; set; }
 
         // Os conjuntos nunca sao alterados depois de entregues: a busca le de outra thread.
-        public DadosConsulta Dados => new DadosConsulta { Copias = PorRaiz(), Favoritas = Marcadas(), Recentes = Conta.Atual.recentes.ToArray() };
+        public DadosConsulta Dados => new DadosConsulta { Copias = PorRaiz(), Artes = new Dictionary<int, int>(Conta.Atual.cartas), Favoritas = Marcadas(), Recentes = Conta.Atual.recentes.ToArray(), Chegadas = Chegadas() };
+
+        // Quem ja tinha cartas antes de o jogo anotar a chegada: elas vem primeiro, na ordem em que entraram na conta.
+        Dictionary<int, int> Chegadas()
+        {
+            var saida = new Dictionary<int, int>();
+            var anotadas = Conta.Atual.chegadas;
+            foreach (var raiz in PorRaiz().Keys.Except(anotadas).Concat(anotadas.Where(PorRaiz().ContainsKey)))
+                saida[raiz] = saida.Count;
+            return saida;
+        }
 
         public void Arte(RawImage destino, int cartaId) => artes.Por(destino, cartaId);
 

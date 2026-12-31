@@ -148,6 +148,7 @@ namespace MDPro3
 
         protected override void ApplyHideArrangement(int preDepth)
         {
+            ResetSpeed();
             StartCoroutine(Descarregar());
         }
 
@@ -248,6 +249,7 @@ namespace MDPro3
                 if (packages.Count > 0)
                     Sibyl();
                 Vigiar();
+                AjustarRitmo();
                 if (mate0 != null && mate0Random)
                 {
                     mate0.Play(Mate.MateAction.Random);
@@ -585,14 +587,16 @@ namespace MDPro3
             transform.GetChild(0).gameObject.SetActive(false);
         }
 
-        bool carregando, descarregando;
+        bool carregando, descarregando, campoPronto;
         public bool Descarregando => descarregando;
 
         // Sair no meio do carregamento espera ele acabar, e um duelo novo espera a saida do anterior.
         IEnumerator Carregar()
         {
+            campoPronto = false;
             while (descarregando)
                 yield return null;
+            transform.GetChild(0).gameObject.SetActive(true); // a saida do duelo anterior termina escondendo a tela
             carregando = true;
             var inicio = Time.realtimeSinceStartup;
             var passos = LoadAssets();
@@ -605,12 +609,14 @@ namespace MDPro3
             {
                 carregando = false;
             }
+            campoPronto = true;
             Debug.Log($"[Duelo] campo carregado em {Time.realtimeSinceStartup - inicio:0.0} s");
         }
 
         IEnumerator Descarregar()
         {
             descarregando = true;
+            campoPronto = false;
             while (carregando)
                 yield return null;
             var passos = ExitDuel();
@@ -1237,6 +1243,7 @@ namespace MDPro3
         /// <summary>As partidas correm sempre na velocidade padrao; so a camera lenta do golpe final a altera por instantes.</summary>
         void ResetSpeed()
         {
+            animando = null;
 #if UNITY_EDITOR
             Program.instance.timeScaleForEdit = 1f;
 #else
@@ -1337,6 +1344,7 @@ namespace MDPro3
 
         public void CloseConnection()
         {
+            OmniDeck.Online.Nuvem.Sair();
             if (TcpHelper.tcpClient != null)
             {
                 if (TcpHelper.tcpClient.Connected)
@@ -1354,8 +1362,7 @@ namespace MDPro3
 
             if (Program.instance.room.duelEnded
                 || surrendered
-                || TcpHelper.tcpClient == null
-                || !TcpHelper.tcpClient.Connected)
+                || !TcpHelper.Conectado)
             {
                 surrendered = false;
                 Program.instance.room.duelEnded = false;
@@ -1424,7 +1431,7 @@ namespace MDPro3
         void Desistir()
         {
             surrendered = true;
-            if (TcpHelper.tcpClient != null && TcpHelper.tcpClient.Connected)
+            if (TcpHelper.Conectado)
             {
                 TcpHelper.CtosMessage_Surrender();
                 Program.instance.ExitCurrentServant();
@@ -1670,6 +1677,12 @@ namespace MDPro3
 
         public void SendReturn(byte[] buffer)
         {
+            // Um segundo clique na janela que esta fechando responderia a proxima pergunta no lugar do jogador.
+            if (pergunta == null)
+            {
+                Debug.LogWarning($"[Duelo] Resposta sem pergunta ignorada, ultima mensagem {currentMessage}");
+                return;
+            }
             EsquecerPergunta();
             handler?.Invoke(buffer);
             ClearResponse();
@@ -1858,6 +1871,23 @@ namespace MDPro3
             list.Hide();
         }
 
+        /// <summary>A internet voltou com o duelo na tela: esquece o que estava pela metade. O campo inteiro vem em seguida.</summary>
+        public void Retomar()
+        {
+            packages.Clear();
+            EsquecerPergunta();
+            ClearResponse();
+            LimparAnuncios();
+            if (currentPopup != null)
+            {
+                currentPopup.whenQuitDo = null;
+                currentPopup.Hide();
+                returnAction = null;
+            }
+            messagePass = true;
+            speaking = speakBreaking = waitForNoWaitingVoice = false;
+        }
+
         /// <summary>
         /// A partida so pausa com as Configuracoes abertas, e apenas quando nao ha outra pessoa nela:
         /// IA, puzzle, teste de mao e replay. Em rede (jogando ou assistindo) ela segue.
@@ -1877,7 +1907,8 @@ namespace MDPro3
                 var messageIsHandled = false;
                 GetConfirmedCard();
 
-                while (!PausedBySettings && messagePass && !speaking && !speakBreaking && !waitForNoWaitingVoice)
+                // Sem o campo pronto a mensagem se perderia: um duelo pode comecar com o anterior ainda saindo.
+                while (campoPronto && !PausedBySettings && messagePass && !speaking && !speakBreaking && !waitForNoWaitingVoice)
                 {
                     if (packages.Count == 0) break;
                     var currentPackage = packages[0];
@@ -1889,6 +1920,7 @@ namespace MDPro3
 
                     messageIsHandled = true;
 
+                    MarcarRitmo(currentMessage);
                     VoiceMessage(currentPackage); // trata os proprios erros: a fila nunca para por causa de uma mensagem
 
                     lastMessage = currentMessage;
@@ -2871,10 +2903,12 @@ namespace MDPro3
                     break;
                 case GameMessage.ReloadField:
                     CoreReset();
+                    if (OmniDeck.Online.Nuvem.NaSala)
+                        turns = OmniDeck.Online.Nuvem.TurnoDoCampo;
 
                     if (inAi)
                         myTurn = true;
-                    PhaseButtonHandler.TurnChange(myTurn, 1);
+                    PhaseButtonHandler.TurnChange(myTurn, Mathf.Max(1, turns));
 
                     MasterRule = r.ReadByte() + 1;
                     if (MasterRule > 255) MasterRule -= 255;
@@ -4557,7 +4591,10 @@ namespace MDPro3
                     }
                     break;
                 case GameMessage.HandResult:
-                    MessageManager.Cast("HandResult");
+                    var maos = r.ReadByte();
+                    var minha = LocalPlayer(0) == 0 ? maos & 3 : maos >> 2 & 3;
+                    var dele = LocalPlayer(0) == 0 ? maos >> 2 & 3 : maos & 3;
+                    MessageManager.Cast(InterString.Get("Você: [a]. Oponente: [b].").Replace("[a]", NomeDaMao(minha)).Replace("[b]", NomeDaMao(dele)));
                     break;
                 case GameMessage.Draw:
                     player = LocalPlayer(r.ReadByte());
@@ -4917,7 +4954,7 @@ namespace MDPro3
                         ShowPopupSelectCard(InterString.Get("确认卡片：[?]张。", count.ToString()), confirmCards, 0, 0, true, true);
                     }
                     else
-                        Sleep(100 * count + 10);
+                        Sleep((int)(GameCard.TempoDeRevelar * 100) * count + 10);
                     break;
                 case GameMessage.DeckTop:
                     player = LocalPlayer(r.ReadByte());
@@ -6034,7 +6071,8 @@ namespace MDPro3
                     break;
                 case GameMessage.RockPaperScissors:
                     if (InIgnoranceReplay()) break;
-                    //TODO
+                    // O motor usa 1 tesoura, 2 pedra, 3 papel.
+                    ShowPopupSelection(new List<string> { InterString.Get("Escolha pedra, papel ou tesoura"), NomeDaMao(2), NomeDaMao(3), NomeDaMao(1) }, new List<int> { 2, 3, 1 });
                     break;
                 case GameMessage.CustomMsg:
                     break;
@@ -6119,7 +6157,7 @@ namespace MDPro3
                         if (selfType == 0 || selfType == 2)
                         {
                             player0Frame.material = Appearance.duelFrameMat0;
-                            SetFaceWhenCharaOff(Appearance.duelFace0, 0);
+                            SetFaceWhenCharaOff(OmniDeck.Perfil.Personagens.Meu(Appearance.duelFace0), 0);
                         }
                         else
                         {
@@ -6130,7 +6168,7 @@ namespace MDPro3
                     else
                     {
                         player0Frame.material = Appearance.duelFrameMat0;
-                        SetFaceWhenCharaOff(Appearance.duelFace0, 0);
+                        SetFaceWhenCharaOff(OmniDeck.Perfil.Personagens.Meu(Appearance.duelFace0), 0);
                     }
                 }
                 else
@@ -6143,13 +6181,13 @@ namespace MDPro3
                     else
                     {
                         player0Frame.material = Appearance.duelFrameMat0;
-                        SetFaceWhenCharaOff(Appearance.duelFace0, 0);
+                        SetFaceWhenCharaOff(OmniDeck.Perfil.Personagens.Meu(Appearance.duelFace0), 0);
                     }
                 }
                 if (player1Name.text == name_1)
                 {
                     player1Frame.material = Appearance.duelFrameMat1;
-                    SetFaceWhenCharaOff(Appearance.duelFace1, 1);
+                    SetFaceWhenCharaOff(OmniDeck.Perfil.Personagens.Oponente(Appearance.duelFace1), 1);
                 }
                 else
                 {
@@ -7373,6 +7411,8 @@ namespace MDPro3
             });
         }
 
+        static string NomeDaMao(int mao) => InterString.Get(mao == 1 ? "Tesoura" : mao == 2 ? "Pedra" : "Papel");
+
         public void ShowPopupSelection(List<string> selections, List<int> responses)
         {
             AbrirJanela<PopupDuelSelection>("PopupDuelSelection", popupSelection =>
@@ -7650,6 +7690,10 @@ namespace MDPro3
                 effectEnd.particle.Play();
             });
         }
+
+        /// <summary>O deck desenhado no campo: o principal ou o adicional de cada jogador.</summary>
+        public ElementObjectManager DeckNoCampo(CardLocation lugar, uint controlador) =>
+            (lugar & CardLocation.Extra) > 0 ? controlador == 0 ? myExtra : opExtra : controlador == 0 ? myDeck : opDeck;
 
         void ShowBgHint()
         {
@@ -8570,7 +8614,7 @@ namespace MDPro3
                         while (timePassed <= clips[i][j].length && speaking)
                         {
                             yield return null;
-                            timePassed += Time.deltaTime;
+                            timePassed += Time.unscaledDeltaTime; // a fala nao acelera com as animacoes
                         }
                     }
                     else
@@ -8589,7 +8633,7 @@ namespace MDPro3
                             while (timePassed <= clips[i][j].length)
                             {
                                 yield return null;
-                                timePassed += Time.deltaTime;
+                                timePassed += Time.unscaledDeltaTime; // a fala nao acelera com as animacoes
                             }
                         }
                     }
@@ -8620,7 +8664,15 @@ namespace MDPro3
             var address = "sn" + chara + "_3_" + id;
             if(!cachedCharaFaces.TryGetValue(address, out var sprite))
             {
-                var handle = Addressables.LoadAssetAsync<Sprite>("sn" + chara + "_3_" + id);
+                // Sem o desenho do rosto, fica o rosto que ja esta no quadro.
+                var existe = Addressables.LoadResourceLocationsAsync(address, typeof(Sprite));
+                yield return existe;
+                var tem = existe.Status == UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationStatus.Succeeded && existe.Result.Count > 0;
+                Addressables.Release(existe);
+                if (!tem)
+                    yield break;
+
+                var handle = Addressables.LoadAssetAsync<Sprite>(address);
                 yield return handle;
 
                 if (handle.Status == UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationStatus.Succeeded)

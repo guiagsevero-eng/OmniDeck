@@ -95,6 +95,59 @@ namespace OmniDeck.Decks
             Foco(principal);
         }
 
+        /// <summary>Em que raridade fabricar ou melhorar a carta, ou qual das copias desmontar.</summary>
+        void EscolherRaridade(Carta c, bool desmontar)
+        {
+            const float w = 860f, linha = 66f;
+            Escurecer();
+            var itens = desmontar ? NaColecao(c) : Fabricaveis(c);
+            var temComum = contexto.Copias(c.Id, pecas.Economia.raridades[0].id) > 0;
+            var h = 118f + itens.Count * linha + 20f + 44f + 26f;
+            var caixa = p.Caixa(areaJanela, "raridades", (1920f - w) / 2f, (1080f - h) / 2f, w, h);
+            p.Peca(caixa, "painel", 0f, 0f, w, h).raycastTarget = true;
+            p.Texto(caixa, "titulo", 30f, 20f, w - 60f, 40f, T(desmontar ? "Desmontar [?]" : "Fabricar [?]", c.Nome), 27f, p.Do("texto"), true).overflowMode = TextOverflowModes.Ellipsis;
+            p.Texto(caixa, "explica", 30f, 64f, w - 60f, 28f, desmontar ? T("Escolha qual cópia vira essência.") : temComum ? T("Fabricar cria uma cópia nova. Melhorar troca uma cópia comum sua.") : T("Escolha a raridade da cópia nova."), 17f, p.Do("textoApoio"));
+            BotaoEditor primeiro = null;
+            for (var i = 0; i < itens.Count; i++)
+            {
+                var r = itens[i];
+                float y = 108f + i * linha, fim = w - 42f;
+                int saldo = contexto.Essencias(r.id), tenho = contexto.Copias(c.Id, r.id);
+                var fundo = p.Forma(caixa, "linha_" + r.id, 30f, y, w - 60f, linha - 8f, Cor("#0c1930"), 6f, Cor("#2a4264")).transform;
+                Pincel.SemTema(p.Forma(fundo, "cor", 0f, 0f, 4f, linha - 8f, Cor(r.cor), new Vector4(4f, 0f, 0f, 4f)));
+                p.Imagem(fundo, "essencias/" + r.id, 14f, 7f, 44f, 44f);
+                p.Texto(fundo, "nome", 70f, 6f, 300f, 26f, r.nome, 19f, p.Do("texto"), true);
+                p.Texto(fundo, "tenho", 70f, 31f, 300f, 20f, tenho == 0 ? T("Você não tem") : T("Você tem [?]", tenho), 15f, p.Do("textoApoio"));
+                var basta = desmontar || saldo >= r.fabricar;
+                p.Texto(fundo, "saldo", 330f, 0f, 170f, linha - 8f, desmontar ? T("+[?] essências", r.desmontar) : T("[?] de [?]", saldo, r.fabricar), 18f, basta ? p.Do("texto") : p.Do("erro"), true, HorizontalAlignmentOptions.Right);
+                void Botao(string acao, string estilo, string rotulo)
+                {
+                    var b = p.Botao(caixa, acao + "_" + r.id, estilo, 0f, y + 9f, 40f, null, rotulo, () => { Fechar(); Pedir(acao + ":" + r.id, c.Id); }, tamanho: 17f, ativo: basta);
+                    var rect = (RectTransform)b.transform;
+                    fim -= rect.sizeDelta.x;
+                    rect.anchoredPosition = new Vector2(fim, -(y + 9f));
+                    fim -= 10f;
+                    if (basta)
+                        primeiro ??= b;
+                }
+                if (desmontar)
+                    Botao("desmontar", "primario", T("Desmontar"));
+                else
+                {
+                    Botao("fabricar", "primario", T("Fabricar"));
+                    if (temComum && r.Ordem > 0)
+                        Botao("melhorar", "botao", T("Melhorar"));
+                }
+            }
+            var fechar = p.Botao(caixa, "fechar", "botao", 0f, h - 70f, 44f, null, T("Fechar"), Fechar);
+            ((RectTransform)fechar.transform).anchoredPosition = new Vector2(w - 30f - ((RectTransform)fechar.transform).sizeDelta.x, 70f - h);
+            if (!desmontar)
+                p.Botao(caixa, "ver_boosters", "botao", 30f, h - 70f, 44f, "pacote", T("Ver nos boosters"), () => { Fechar(); Pedir("boosters", c.Id); });
+            Foco(primeiro ?? fechar);
+            if (desmontar && primeiro != null)
+                EnterConfirma();
+        }
+
         void Escurecer()
         {
             Fechar();
@@ -199,12 +252,13 @@ namespace OmniDeck.Decks
             new Opcao("importar", T("Importar .ydk"), () => Pedir("importar")),
             new Opcao("lista", T("Importar lista de nomes"), () => Pedir("importar_lista")),
             new Opcao("exportar", T("Exportar .ydk"), () => Pedir("exportar")),
+            new Opcao("exportar", T("Exportar Cartas"), ExportarCartas, false, Editor.Deck.Todas.Any()),
             new Opcao("copiar", T("Copiar lista em texto"), () => Pedir("copiar_lista")),
             new Opcao("desmontar", T("Desmontar excedentes"), () => Pedir("excedentes")),
             new Opcao("limpar", T("Esvaziar deck"), Editor.Esvaziar, false, Editor.Deck.Todas.Any())
         });
 
-        void EscolherLista() => Opcoes("lista", botaoLista, 340f, T("Lista de limites"), listas.Select(l => new Opcao(null, l.Periodo == null ? l.Nome : l.Nome + " · " + l.Periodo, () =>
+        void EscolherLista() => Opcoes("lista", botaoLista, 340f, T("Lista de banimentos"), listas.Select(l => new Opcao(null, l.Periodo == null ? l.Nome : l.Nome + " · " + l.Periodo, () =>
         {
             Editor.Lista = l;
             Pedir("lista");

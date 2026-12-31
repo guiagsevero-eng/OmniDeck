@@ -67,6 +67,7 @@ namespace MDPro3.UI
         }
         public override void Hide()
         {
+            Travar();
             if (shadow != null)
                 shadow.DOFade(0f, transitionTime);
             window.DOAnchorPos(new Vector2(0f, hideY), transitionTime).OnComplete(() =>
@@ -77,6 +78,13 @@ namespace MDPro3.UI
             });
             Program.instance.ocgcore.Sleep((int)(transitionTime * 100));
             Program.instance.ocgcore.currentPopup = null;
+        }
+        /// <summary>Descendo, a janela ja foi respondida: nenhum clique ou tecla pode confirmar outra vez.</summary>
+        protected void Travar()
+        {
+            var grupo = TryGetComponent<CanvasGroup>(out var g) ? g : gameObject.AddComponent<CanvasGroup>();
+            grupo.blocksRaycasts = grupo.interactable = false;
+            Program.instance.ocgcore.returnAction = () => { };
         }
         public override void OnConfirm()
         {
@@ -89,7 +97,9 @@ namespace MDPro3.UI
 
         public void OnDestroy()
         {
-            Program.instance.ocgcore.returnAction = null;
+            var atual = Program.instance.ocgcore.currentPopup;
+            if (atual == null || atual == this) // outra janela ja aberta continua valendo
+                Program.instance.ocgcore.returnAction = null;
         }
     }
 }

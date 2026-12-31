@@ -11,12 +11,27 @@ namespace OmniDeck.Economia
     /// <summary>Pecas visuais das telas de loja, missoes e colecao. Medidas em 1920x1080, a partir do canto superior esquerdo.</summary>
     public static class Kit
     {
-        static Sprite cheio, contorno, moeda;
+        static Sprite cheio, contorno, disco;
 
         public static Sprite Cheio => cheio != null ? cheio : cheio = Desenhar(48, 14, (d, _) => Mathf.Clamp01(0.5f - d));
         public static Sprite Contorno => contorno != null ? contorno : contorno = Desenhar(48, 14, (d, _) => Mathf.Clamp01(0.5f - d) * Mathf.Clamp01(d + 2.5f));
-        // Disco com aro: o simbolo do OmniDeck vai por cima.
-        public static Sprite Disco => moeda != null ? moeda : moeda = Desenhar(96, 48, (d, _) => Mathf.Clamp01(0.5f - d) * (d > -7f ? 1f : d > -10f ? 0.35f : 0.8f), false);
+        public static Sprite Disco => disco != null ? disco : disco = Desenhar(96, 48, (d, _) => Mathf.Clamp01(0.5f - d) * (d > -7f ? 1f : d > -10f ? 0.35f : 0.8f), false);
+
+        static Sprite degrade;
+        /// <summary>Transparente em cima, cheio embaixo.</summary>
+        public static Sprite Degrade
+        {
+            get
+            {
+                if (degrade != null)
+                    return degrade;
+                var textura = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Degrade" };
+                for (var y = 0; y < 64; y++)
+                    textura.SetPixel(0, y, new Color(1f, 1f, 1f, Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(26f, 63f, y))));
+                textura.Apply();
+                return degrade = Sprite.Create(textura, new Rect(0f, 0f, 1f, 64f), Vector2.one / 2f);
+            }
+        }
 
         static Sprite Desenhar(int lado, float raio, Func<float, Vector2, float> alfa, bool fatiar = true)
         {
@@ -100,10 +115,9 @@ namespace OmniDeck.Economia
 
         public static RectTransform Moeda(Transform pai, float x, float y, float lado)
         {
-            var disco = Imagem(pai, "Moeda", x, y, lado, lado, Disco, Dourado);
-            var simbolo = Imagem(disco.transform, "Simbolo", lado * 0.2f, lado * 0.2f, lado * 0.6f, lado * 0.6f, EstiloOmni.Atual.simbolo, Color.white);
-            simbolo.preserveAspect = true;
-            return disco.rectTransform;
+            var moeda = Imagem(pai, "Moeda", x, y, lado, lado, lado > 100f ? EstiloOmni.Atual.moedaGrande : EstiloOmni.Atual.moeda, Color.white);
+            moeda.preserveAspect = true;
+            return moeda.rectTransform;
         }
 
         /// <summary>Moeda e valor, centralizados no retangulo.</summary>
@@ -154,6 +168,34 @@ namespace OmniDeck.Economia
             botao.destaque = destaque;
             botao.Pintar(0, 0f);
             return botao;
+        }
+
+        /// <summary>Campo de busca de uma linha.</summary>
+        public static TMP_InputField Campo(Transform pai, string nome, float x, float y, float w, float h, string valor, string dica, Action<string> mudou)
+        {
+            var fundo = Imagem(pai, nome, x, y, w, h, Cheio, Tom(0.55f, 0.16f, 0.92f));
+            Imagem(fundo.transform, "Borda", 0f, 0f, w, h, Contorno, Tom(0.6f, 0.6f, 0.7f));
+            fundo.raycastTarget = true;
+            // Desligado enquanto as partes sao ligadas: o campo procura o texto ao acordar.
+            fundo.gameObject.SetActive(false);
+            var area = Caixa(fundo.transform, "Area", 18f, 0f, w - 36f, h);
+            area.gameObject.AddComponent<RectMask2D>();
+            var texto = Texto(area, "Texto", 0f, 0f, w - 36f, h, valor, 24f);
+            var apagado = Texto(area, "Dica", 0f, 0f, w - 36f, h, dica, 24f, HorizontalAlignmentOptions.Left, false, new Color(1f, 1f, 1f, 0.5f));
+            texto.enableAutoSizing = false;
+            texto.fontSize = 24f;
+            var campo = fundo.gameObject.AddComponent<TMP_InputField>();
+            campo.transition = Selectable.Transition.None;
+            campo.navigation = new Navigation { mode = Navigation.Mode.None };
+            (campo.targetGraphic, campo.textViewport, campo.textComponent, campo.placeholder) = (fundo, area, texto, apagado);
+            (campo.pointSize, campo.richText, campo.characterLimit, campo.onFocusSelectAll, campo.restoreOriginalTextOnEscape) = (24f, false, 60, false, false);
+            campo.customCaretColor = true;
+            campo.caretColor = Color.white;
+            campo.caretWidth = 2;
+            campo.SetTextWithoutNotify(valor);
+            campo.onValueChanged.AddListener(t => mudou(t));
+            fundo.gameObject.SetActive(true);
+            return campo;
         }
 
         public static BotaoKit BotaoTexto(Transform pai, string nome, float x, float y, float w, float h, string rotulo, Action acao, bool destaque = false)

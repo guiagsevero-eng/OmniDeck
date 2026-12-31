@@ -3,13 +3,44 @@ using System.Collections.Generic;
 using System.Linq;
 using DG.Tweening;
 using MDPro3;
+using MDPro3.UI;
 using MDPro3.YGOSharp;
+using OmniDeck.Decks;
 using OmniDeck.UI;
 using TMPro;
 using UnityEngine;
 
 namespace OmniDeck.Economia
 {
+    /// <summary>O que aparece na estante de boosters.</summary>
+    public sealed class FiltroBoosters
+    {
+        public string regiao = string.Empty, texto = string.Empty;
+        public bool soDosDecks;
+        /// <summary>A busca acabou de mudar: a estante refeita devolve o cursor ao campo.</summary>
+        public bool digitando;
+
+        public List<Booster> Aplicar(IEnumerable<int> faltamNosDecks)
+        {
+            IEnumerable<Booster> lista = Boosters.Todos;
+            if (soDosDecks && faltamNosDecks != null)
+            {
+                var servem = new HashSet<Booster>(faltamNosDecks.SelectMany(Boosters.Com));
+                lista = lista.Where(servem.Contains);
+            }
+            if (regiao.Length > 0)
+                lista = lista.Where(b => b.regiao == regiao);
+            // Codigo de uma carta mostra os boosters em que ela sai. Com menos de 5 numeros, e o ano ou o codigo do booster.
+            var doCodigo = texto.Trim().Length >= 5 && int.TryParse(texto.Trim(), out var id) ? new HashSet<Booster>(Boosters.Com(Decks.Codigos.Atual(id))) : null;
+            foreach (var palavra in texto.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                lista = lista.Where(b => Tem(b.nome, palavra) || b.outroNome != null && Tem(b.outroNome, palavra) || Tem(b.codigo, palavra) || b.data.Year.ToString() == palavra || doCodigo != null && doCodigo.Contains(b));
+            return lista.ToList();
+        }
+
+        static bool Tem(string onde, string palavra) =>
+            System.Globalization.CultureInfo.InvariantCulture.CompareInfo.IndexOf(onde, palavra, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
+    }
+
     /// <summary>Troca Omnis por boosters e itens de aparencia.</summary>
     public class TelaLoja : TelaBase
     {
@@ -19,6 +50,7 @@ namespace OmniDeck.Economia
 
         // Raiz da carta que trouxe o jogador do editor. Zero quando ele entrou pela loja.
         int procurada;
+        readonly FiltroBoosters filtro = new FiltroBoosters();
         Booster aberto;
         int folhaDoBooster, folhasDoBooster;
         Dictionary<int, int> pedidoDosDecks = new Dictionary<int, int>();
@@ -29,9 +61,10 @@ namespace OmniDeck.Economia
         /// <summary>Abre o booster em que a carta mais sai. Ao fechar, volta para o editor de deck.</summary>
         public void AbrirPelaCarta(int id)
         {
-            procurada = Colecao.Raiz(id);
+            procurada = id;
             aberto = OndeSai()[0];
             returnServant = Program.instance.editorOmni;
+            (filtro.regiao, filtro.texto, filtro.soDosDecks) = (string.Empty, string.Empty, false);
             IrPara(0, Boosters.Todos.IndexOf(aberto) / PorFolha);
             Program.instance.ShiftToServant(this);
         }
@@ -41,6 +74,7 @@ namespace OmniDeck.Economia
         protected override void ApplyShowArrangement(int preDepth)
         {
             pedidoDosDecks = Oficina.PedidoDosDecks();
+            TelaEditorDeck.Preparar(); // a cena da abertura e a lista de cartas demoram na primeira vez
             base.ApplyShowArrangement(preDepth);
             if (!DoEditor)
                 return;
@@ -51,6 +85,14 @@ namespace OmniDeck.Economia
 
         public override void OnReturn()
         {
+            // O botao de voltar do canto continua na tela durante a abertura: vale o mesmo que o Esc dela.
+            if (abrindo)
+                return;
+            if (Cena != null)
+            {
+                Cena.Voltar();
+                return;
+            }
             if (!DoEditor || inTransition || camada == null)
             {
                 base.OnReturn();
@@ -81,40 +123,78 @@ namespace OmniDeck.Economia
         }
 
         protected override string Titulo => "Loja";
-        protected override IReadOnlyList<string> Abas => new[] { "Boosters", "Protetores", "Campos", "Colegas", "Ícones", "Molduras", "Caixas de deck", "Cemitérios", "Pedestais" };
+        protected override IReadOnlyList<string> Abas => new[] { "Boosters", "Protetores", "Campos", "Colegas", "Ícones", "Molduras", "Caixas de deck", "Cemitérios", "Pedestais", "Personagens" };
+        public const int AbaPersonagens = 9;
 
         protected override void MontarPagina()
         {
             if (aba == 0)
-                MontarBoosters(pagina, Boosters.Todos, ref folha, ref folhas, MostrarBooster, null, booster => booster.cartas.Select(c => Colecao.Raiz(c.id)).Distinct().Count(FaltaNosDecks));
+                MontarBoosters(pagina, filtro, ref folha, ref folhas, MostrarBooster, null, pedidoDosDecks.Keys.Where(FaltaNosDecks).ToHashSet());
+            else if (aba == AbaPersonagens)
+                MontarPersonagens();
             else
                 MontarItens(tipos[aba - 1]);
         }
 
-        public static void MontarBoosters(RectTransform pagina, List<Booster> lista, ref int folha, ref int folhas, Action<Booster> escolher,
-            Func<Booster, (int tenho, int total)> progresso, Func<Booster, int> faltamNosDecks = null)
+        public static void MontarBoosters(RectTransform pagina, FiltroBoosters filtro, ref int folha, ref int folhas, Action<Booster> escolher,
+            Func<Booster, (int tenho, int total)> progresso, HashSet<int> faltamNosDecks = null)
         {
             var tela = pagina.GetComponentInParent<TelaBase>();
+            var lista = filtro.Aplicar(faltamNosDecks);
             folhas = Mathf.Max(1, Mathf.CeilToInt(lista.Count / (float)PorFolha));
             folha = Mathf.Clamp(folha, 0, folhas - 1);
+            var x = 0f;
+            foreach (var (regiao, rotulo) in new[] { ("", "Todos"), ("TCG", "TCG"), ("OCG", "OCG") })
+            {
+                Kit.BotaoTexto(pagina, "Regiao_" + regiao, x, 0f, 120f, 50f, InterString.Get(rotulo), () => { filtro.regiao = regiao; tela.IrPara(tela.Aba); }, filtro.regiao == regiao);
+                x += 130f;
+            }
+            if (faltamNosDecks != null && faltamNosDecks.Count > 0)
+            {
+                Kit.BotaoTexto(pagina, "SoDosDecks", x, 0f, 270f, 50f, InterString.Get("Para meus decks"), () => { filtro.soDosDecks = !filtro.soDosDecks; tela.IrPara(tela.Aba); }, filtro.soDosDecks);
+                x += 280f;
+            }
+            var vez = 0;
+            var busca = Kit.Campo(pagina, "Busca", x, 0f, L - x - 200f, 50f, filtro.texto, InterString.Get("Nome, código ou ano"), texto =>
+            {
+                filtro.texto = texto;
+                var esta = ++vez;
+                DOVirtual.DelayedCall(0.35f, () =>
+                {
+                    if (esta != vez || !pagina.gameObject.activeInHierarchy)
+                        return;
+                    filtro.digitando = true;
+                    tela.IrPara(tela.Aba);
+                }).SetLink(pagina.gameObject);
+            });
+            if (filtro.digitando)
+            {
+                filtro.digitando = false;
+                busca.ActivateInputField();
+                busca.caretPosition = filtro.texto.Length;
+            }
+            Kit.Texto(pagina, "Quantos", L - 190f, 0f, 190f, 50f, InterString.Get("[?] pacotes", lista.Count.ToString("N0")), 23f, HorizontalAlignmentOptions.Right, false, new Color(1f, 1f, 1f, 0.7f));
+            if (lista.Count == 0)
+                Kit.Texto(pagina, "Vazio", 0f, 330f, L, 80f, InterString.Get("Nenhum pacote com este filtro."), 30f, HorizontalAlignmentOptions.Center);
             var i = 0;
             foreach (var booster in lista.Skip(folha * PorFolha).Take(PorFolha))
             {
-                var ladrilho = Ladrilho(pagina, "Booster_" + booster.codigo, i++, () => escolher(booster));
-                tela.Arte(ladrilho, 10f, 10f, 217f, 250f, booster.Capa);
-                Kit.Texto(ladrilho, "Nome", 12f, 268f, 213f, 60f, booster.nome, 23f, HorizontalAlignmentOptions.Center, true);
+                var ladrilho = (RectTransform)Kit.Botao(pagina, "Booster_" + booster.id, i % 5 * 255.75f, 66f + i / 5 * 396f, 237f, 384f, () => escolher(booster)).transform;
+                i++;
+                tela.Capa(ladrilho, 10f, 12f, 217f, 236f, booster);
+                Kit.Texto(ladrilho, "Nome", 12f, 252f, 213f, 56f, booster.nome, 22f, HorizontalAlignmentOptions.Center, true);
                 if (progresso == null)
                 {
-                    Kit.Texto(ladrilho, "Codigo", 12f, 330f, 213f, 30f, booster.Ficha, 19f, HorizontalAlignmentOptions.Center, false, new Color(1f, 1f, 1f, 0.7f));
-                    var faltam = faltamNosDecks?.Invoke(booster) ?? 0;
+                    Kit.Texto(ladrilho, "Codigo", 12f, 310f, 213f, 28f, booster.Ficha, 19f, HorizontalAlignmentOptions.Center, false, new Color(1f, 1f, 1f, 0.7f));
+                    var faltam = faltamNosDecks == null ? 0 : booster.cartas.Select(c => Colecao.Raiz(c.id)).Distinct().Count(faltamNosDecks.Contains);
                     if (faltam > 0)
-                        Kit.Texto(ladrilho, "Faltam", 10f, 364f, 217f, 32f, faltam == 1 ? InterString.Get("1 carta para seus decks") : InterString.Get("[?] cartas para seus decks", faltam.ToString()), 19f, HorizontalAlignmentOptions.Center, true, Kit.Dourado);
+                        Kit.Texto(ladrilho, "Faltam", 10f, 344f, 217f, 32f, faltam == 1 ? InterString.Get("1 carta para seus decks") : InterString.Get("[?] cartas para seus decks", faltam.ToString()), 19f, HorizontalAlignmentOptions.Center, true, Kit.Dourado);
                     continue;
                 }
-                Kit.Texto(ladrilho, "Codigo", 14f, 330f, 100f, 30f, booster.Ficha, 19f, HorizontalAlignmentOptions.Left, false, new Color(1f, 1f, 1f, 0.7f));
+                Kit.Texto(ladrilho, "Codigo", 14f, 310f, 120f, 28f, booster.Ficha, 17f, HorizontalAlignmentOptions.Left, false, new Color(1f, 1f, 1f, 0.7f));
                 var (tenho, total) = progresso(booster);
-                Kit.Texto(ladrilho, "Progresso", 113f, 330f, 110f, 30f, $"{tenho}/{total}", 21f, HorizontalAlignmentOptions.Right, true);
-                Kit.Barra(ladrilho, 14f, 374f, 209f, 10f, tenho / (float)total);
+                Kit.Texto(ladrilho, "Progresso", 134f, 310f, 90f, 28f, $"{tenho}/{total}", 21f, HorizontalAlignmentOptions.Right, true);
+                Kit.Barra(ladrilho, 14f, 352f, 209f, 10f, tenho / (float)total);
             }
         }
 
@@ -142,7 +222,34 @@ namespace OmniDeck.Economia
             }
         }
 
-        static Color? PodePagar(int preco) => Conta.Atual.moedas >= preco ? (Color?)null : new Color(1f, 0.5f, 0.5f);
+        void MontarPersonagens()
+        {
+            var lista = Perfil.Personagens.Todos.OrderBy(p => Perfil.Personagens.Possui(p.id)).ToList();
+            folhas = Mathf.CeilToInt(lista.Count / (float)PorFolha);
+            folha = Mathf.Clamp(folha, 0, folhas - 1);
+            var i = 0;
+            foreach (var p in lista.Skip(folha * PorFolha).Take(PorFolha))
+            {
+                var ladrilho = Ladrilho(pagina, "Personagem_" + p.id, i++, () => OferecerPersonagem(p.id, Remontar));
+                Perfil.TelaPersonagem.Figura(ladrilho, 14f, 10f, 209f, 251f, p.id);
+                Kit.Texto(ladrilho, "Nome", 12f, 266f, 213f, 44f, p.nome, 23f, HorizontalAlignmentOptions.Center, true);
+                Kit.Texto(ladrilho, "Serie", 12f, 312f, 213f, 30f, p.serie, 18f, HorizontalAlignmentOptions.Center, false, new Color(1f, 1f, 1f, 0.7f));
+                if (Perfil.Personagens.Possui(p.id))
+                    Kit.Texto(ladrilho, "Adquirido", 12f, 350f, 213f, 46f, InterString.Get("Adquirido"), 25f, HorizontalAlignmentOptions.Center, true, Kit.Tom(0.45f, 1f));
+                else
+                    Kit.Valor(ladrilho, 12f, 350f, 213f, 46f, Perfil.Personagens.Preco, 28f, PodePagar(Perfil.Personagens.Preco));
+            }
+        }
+
+        public static void OferecerPersonagem(string id, Action aoComprar)
+        {
+            if (Perfil.Personagens.Possui(id))
+                MessageManager.Toast(InterString.Get("Este personagem já é seu. Escolha-o no seu perfil, clicando no avatar da tela inicial."));
+            else
+                Vender(Perfil.Personagens.De(id).nome, Perfil.Personagens.Preco, () => Perfil.Personagens.Comprar(id), aoComprar);
+        }
+
+        internal static Color? PodePagar(int preco) => Conta.Atual.moedas >= preco ? (Color?)null : new Color(1f, 0.5f, 0.5f);
 
         void Oferecer(int id) => Oferecer(id, Remontar);
 
@@ -154,21 +261,38 @@ namespace OmniDeck.Economia
                 MessageManager.Toast(InterString.Get("Este item já é seu. Escolha-o na aparência do duelo ou do deck."));
                 return;
             }
-            var preco = Cosmeticos.Preco(id);
+            Vender(Cosmeticos.Nome(id), Cosmeticos.Preco(id), () => Cosmeticos.Comprar(id), aoComprar);
+        }
+
+        /// <summary>Diz quanto falta. Na loja, leva para as missoes e a volta cai aqui de novo.</summary>
+        static void SemSaldo(int preco)
+        {
+            var falta = InterString.Get("Faltam [?] Omnis. Complete missões para ganhar mais.", (preco - Conta.Atual.moedas).ToString("N0"));
+            if (!Program.instance.loja.showing)
+            {
+                MessageManager.Toast(falta);
+                return;
+            }
+            UIManager.ShowPopupYesOrNo(new List<string> { InterString.Get("Saldo insuficiente"), falta, InterString.Get("Ver missões"), InterString.Get("Cancelar") },
+                () => Program.instance.missoes.AbrirDaLoja(), null);
+        }
+
+        static void Vender(string nome, int preco, Func<bool> comprar, Action aoComprar)
+        {
             if (Conta.Atual.moedas < preco)
             {
-                MessageManager.Toast(InterString.Get("Faltam [?] Omnis. Complete missões para ganhar mais.", (preco - Conta.Atual.moedas).ToString("N0")));
+                SemSaldo(preco);
                 return;
             }
             UIManager.ShowPopupYesOrNo(new List<string>
             {
                 InterString.Get("Comprar"),
-                Cosmeticos.Nome(id) + "\r\n" + InterString.Get("[?] Omnis", preco.ToString("N0")),
+                nome + "\r\n" + InterString.Get("[?] Omnis", preco.ToString("N0")),
                 InterString.Get("确认"),
                 InterString.Get("取消")
             }, () =>
             {
-                if (Cosmeticos.Comprar(id))
+                if (comprar())
                     aoComprar?.Invoke();
             }, null);
         }
@@ -187,23 +311,29 @@ namespace OmniDeck.Economia
         {
             var booster = aberto;
             var janela = AbrirCamada(1720f, 980f);
-            Arte(janela, 40f, 40f, 360f, 250f, booster.Capa);
-            Kit.Texto(janela, "Nome", 40f, 300f, 360f, 62f, booster.nome, 32f, HorizontalAlignmentOptions.Left, true);
-            Kit.Texto(janela, "Resumo", 40f, 362f, 360f, 32f, booster.Ficha, 22f, HorizontalAlignmentOptions.Left, false, new Color(1f, 1f, 1f, 0.7f));
-            var regras = Kit.Texto(janela, "Regras", 40f, 402f, 360f, 136f,
-                InterString.Get("5 cards: 3 N, 1 R e a última R ([r]%), SR ([s]%) ou UR ([u]%). Eles entram na sua Coleção e liberam o uso nos decks. Cópia além de [m] vira [o] Omnis.")
-                    .Replace("[r]", Boosters.ChanceR.ToString()).Replace("[s]", Boosters.ChanceSR.ToString()).Replace("[u]", Boosters.ChanceUR.ToString())
+            Capa(janela, 40f, 28f, 360f, 312f, booster);
+            Kit.Texto(janela, "Nome", 40f, 346f, 360f, 58f, booster.nome, 30f, HorizontalAlignmentOptions.Left, true);
+            Kit.Texto(janela, "Resumo", 40f, 404f, 360f, 28f, booster.Ficha, 21f, HorizontalAlignmentOptions.Left, false, new Color(1f, 1f, 1f, 0.7f));
+            var regras = Kit.Texto(janela, "Regras", 40f, 436f, 360f, 104f,
+                Boosters.Regra(booster) + " " + InterString.Get("Cópia além de [m] vira [o] Omnis.")
                     .Replace("[m]", Boosters.MaximoDeCopias.ToString()).Replace("[o]", Boosters.MoedasPorRepetida.ToString()),
                 19f, HorizontalAlignmentOptions.Left, false, new Color(1f, 1f, 1f, 0.8f));
             regras.verticalAlignment = VerticalAlignmentOptions.Top;
+
+            if (Boosters.TemUltra(booster))
+            {
+                var sem = Boosters.SemUltra(booster);
+                Kit.Texto(janela, "Garantia", 40f, 852f, 360f, 26f, InterString.Get("Ultra ou melhor em até [?] boosters", (Boosters.Garantia - sem).ToString()), 19f, HorizontalAlignmentOptions.Left, true, Kit.Dourado);
+                Kit.Barra(janela, 40f, 882f, 360f, 8f, sem / (float)Boosters.Garantia);
+            }
 
             Comprar("Abrir1", 40f, 1, Boosters.PrecoUm);
             Comprar("Abrir10", 226f, 10, Boosters.PrecoDez);
             if (Conta.Atual.bilhetes > 0)
                 Kit.BotaoTexto(janela, "Bilhete", 40f, 650f, 360f, 50f, InterString.Get("Usar 1 bilhete (você tem [?])", Conta.Atual.bilhetes.ToString("N0")), () =>
                 {
-                    if (Boosters.UsarBilhete(booster, out var cartas))
-                        Revelar(booster, cartas);
+                    if (!abrindo && Boosters.UsarBilhete(booster, out var cartas))
+                        Encenar(booster, cartas);
                 });
             Kit.BotaoTexto(janela, "Voltar", 40f, 900f, 360f, 56f, InterString.Get(DoEditor ? "Voltar ao deck" : "Voltar"), OnReturn);
 
@@ -219,13 +349,13 @@ namespace OmniDeck.Economia
                 for (var i = 0; i < outros.Count; i++)
                 {
                     var outro = outros[i];
-                    Kit.BotaoTexto(janela, "Outro_" + outro.codigo, 40f + i % 4 * 92f, 748f + i / 4 * 54f, 84f, 46f, outro.codigo, () => MostrarBooster(outro));
+                    Kit.BotaoTexto(janela, "Outro_" + outro.id, 40f + i % 4 * 92f, 748f + i / 4 * 54f, 84f, 46f, outro.codigo, () => MostrarBooster(outro));
                 }
             }
             Kit.Texto(janela, "Dica", 440f, 62f, 1240f, 32f, dica, 21f, HorizontalAlignmentOptions.Left, DoEditor, DoEditor ? Kit.Dourado : new Color(1f, 1f, 1f, 0.7f));
 
             // Quem o jogador procura vem antes, depois o que falta nos decks dele, depois as mais raras.
-            var ordem = booster.cartas.OrderByDescending(c => DoEditor && Colecao.Raiz(c.id) == procurada).ThenByDescending(c => FaltaNosDecks(Colecao.Raiz(c.id)))
+            var ordem = booster.cartas.OrderByDescending(c => DoEditor && c.id == procurada).ThenByDescending(c => FaltaNosDecks(Colecao.Raiz(c.id)))
                 .ThenByDescending(c => c.raridade).ThenBy(c => c.id).ToList();
             var ids = ordem.Select(c => c.id).ToList();
             folhasDoBooster = Mathf.CeilToInt(ordem.Count / (float)CartasPorFolha);
@@ -233,18 +363,20 @@ namespace OmniDeck.Economia
             for (var i = 0; i < CartasPorFolha && folhaDoBooster * CartasPorFolha + i < ordem.Count; i++)
             {
                 var lugar = folhaDoBooster * CartasPorFolha + i;
-                var (id, raridade) = ordem[lugar];
+                var (id, raridade, impressas) = ordem[lugar];
                 var raiz = Colecao.Raiz(id);
                 var falta = FaltaNosDecks(raiz);
                 var botao = Kit.Botao(janela, "Carta_" + id, 440f + i % ColunasDoBooster * 180f, 102f + i / ColunasDoBooster * 264f, w + 10f, h + 42f,
-                    () => Program.instance.ui_.cardDetail.Show(CardsManager.Get(id), null, null, ids, lugar), DoEditor && raiz == procurada);
+                    () => Program.instance.ui_.cardDetail.Show(CardsManager.Get(id), null, null, ids, lugar), DoEditor && id == procurada);
                 ImagemDeCarta(botao.transform, 5f, 5f, w, h, id, true);
-                Kit.Texto(botao.transform, "Raridade", 12f, h + 7f, 40f, 32f, raridade.ToString(), 21f, HorizontalAlignmentOptions.Left, true, Kit.Cor(raridade));
-                var tenho = Colecao.Tenho(raiz);
+                var tenho = falta ? Colecao.Tenho(raiz) : Colecao.TenhoArte(id);
+                // A faixa do sorteio e, menor, as raridades com que o produto real imprime a carta.
+                var sigla = raridade + (impressas.Length == 0 || impressas == raridade.ToString() ? string.Empty : " <size=72%><color=#B9C4D6>" + impressas.Replace(",", " ") + "</color></size>");
+                Kit.Texto(botao.transform, "Raridade", 12f, h + 7f, falta ? 60f : tenho > 0 ? 96f : 134f, 32f, sigla, 21f, HorizontalAlignmentOptions.Left, true, Kit.Cor(raridade));
                 if (falta)
-                    Kit.Texto(botao.transform, "Falta", 50f, h + 7f, 96f, 32f, InterString.Get("Deck [?]", tenho + "/" + pedidoDosDecks[raiz]), 19f, HorizontalAlignmentOptions.Right, true, Kit.Dourado);
+                    Kit.Texto(botao.transform, "Falta", 72f, h + 7f, 74f, 32f, InterString.Get("Deck [?]", tenho + "/" + pedidoDosDecks[raiz]), 19f, HorizontalAlignmentOptions.Right, true, Kit.Dourado);
                 else if (tenho > 0)
-                    Kit.Texto(botao.transform, "Copias", 50f, h + 7f, 96f, 32f, "x" + tenho, 21f, HorizontalAlignmentOptions.Right, true);
+                    Kit.Texto(botao.transform, "Copias", 108f, h + 7f, 38f, 32f, "x" + tenho, 21f, HorizontalAlignmentOptions.Right, true);
             }
             if (folhasDoBooster > 1)
             {
@@ -259,14 +391,153 @@ namespace OmniDeck.Economia
                 const float largura = 174f;
                 var botao = Kit.Botao(janela, nome, x, 548f, largura, 92f, () =>
                 {
+                    if (abrindo)
+                        return;
                     if (Boosters.Comprar(booster, quantidade, out var cartas))
-                        Revelar(booster, cartas);
+                        Encenar(booster, cartas);
                     else
-                        MessageManager.Toast(InterString.Get("Faltam [?] Omnis. Complete missões para ganhar mais.", (preco - Conta.Atual.moedas).ToString("N0")));
+                        SemSaldo(preco);
                 }, true);
                 Kit.Texto(botao.transform, "Rotulo", 8f, 8f, largura - 16f, 38f, InterString.Get("Abrir [?]", quantidade.ToString()), 25f, HorizontalAlignmentOptions.Center, true);
                 Kit.Valor(botao.transform, 8f, 44f, largura - 16f, 40f, preco, 25f, PodePagar(preco));
             }
+        }
+
+        // ---------------------------------------------------------------- abertura
+
+        static readonly Dictionary<string, (string som, float volume)> sons = new Dictionary<string, (string, float)>
+        {
+            ["entrada"] = ("SE_MENU_SLIDE_04", 1f), ["raio"] = ("SE_ATTACK_A_LIGHT_SPECIAL_01", 0.6f), ["promocao"] = ("SE_SUMMON_ADVANCE", 0.8f), ["rasgo_inicio"] = ("SE_CARDBREAK_01", 0.7f), ["rasgo_fim"] = ("SE_CARD_XYZ_IN", 0.8f),
+            ["cartas_saem"] = ("SE_CARD_XYZ_OUT", 0.9f), ["cartas_sobem"] = ("SE_CARD_MOVE_01", 1f), ["virar"] = ("SE_CARDVIEW_01", 0.9f), ["suspense"] = ("SE_DUEL_ACTIVE_POSSIBLE", 0.6f),
+            ["revela_comum"] = ("SE_CARDVIEW_02", 0.5f), ["revela_rara"] = ("SE_LAND_NORMAL", 0.5f),
+            ["revela_super"] = ("SE_LAND_ADVANCE_MIDDLE", 0.7f), ["revela_ultra"] = ("SE_LAND_ADVANCE_HIGH", 0.8f), ["revela_ultimate"] = ("SE_LAND_FUSION_MIDDLE", 0.9f), ["revela_secreta"] = ("SE_LAND_SYNCHRO_MIDDLE", 0.9f),
+            ["revela_prismatica"] = ("SE_LAND_RITUAL_MIDDLE", 1f), ["revela_quarter_century"] = ("SE_LAND_XYZ_MIDDLE", 1f), ["revela_starlight"] = ("SE_LAND_PENDULUM_MIDDLE", 1f), ["revela_grand_master"] = ("SE_LAND_ADVANCE_HIGH", 1f),
+            ["procurada"] = ("SE_DUEL_SPECIALWIN_CARD", 0.9f), ["pular"] = ("SE_MENU_S_DECIDE_01", 1f)
+        };
+
+        AberturaPacoteController cena;
+        ContextoDoJogo contexto;
+        Texture2D folhaDaCena;
+        Booster naFolha;
+        int devolvidas;
+        bool abrindo;
+
+        /// <summary>A abertura na tela, ou nula.</summary>
+        public AberturaPacoteController Cena => cena != null && cena.gameObject.activeSelf ? cena : null;
+
+        // Com a abertura na tela, o teclado e a roda do mouse sao dela.
+        protected override bool NeedResponseInput() => base.NeedResponseInput() && Cena == null && !abrindo;
+
+        public override void PerFrameFunction()
+        {
+            base.PerFrameFunction();
+            if (cena != null)
+                cena.transform.localScale = palco.localScale;
+        }
+
+        /// <summary>Mostra pacotes que ja foram pagos e guardados. Se a cena falhar, as cartas aparecem na janela simples.</summary>
+        async void Encenar(Booster booster, List<Boosters.Carta> cartas)
+        {
+            abrindo = true;
+            try
+            {
+                var banco = await TelaEditorDeck.Preparar();
+                while (TelaEditorDeck.Telas == null)
+                    await Awaitable.NextFrameAsync();
+                if (cena == null)
+                    CriarCena();
+                if (naFolha != booster)
+                {
+                    var arquivo = Boosters.Capa(booster, true);
+                    var capa = arquivo == null ? null : await LerCapa(arquivo, false);
+                    var nova = capa == null ? null : await FolhaDePacote.MontarAsync(capa);
+                    if (capa != null)
+                        Destroy(capa);
+                    cena.Folha = nova;
+                    if (folhaDaCena != null)
+                        Destroy(folhaDaCena);
+                    (folhaDaCena, naFolha) = (nova, booster);
+                }
+                if (!showing)
+                    return;
+                var quantos = cartas.Count / Boosters.CartasPorBooster;
+                var pacote = new EconomiaCartas.Pacote
+                {
+                    id = booster.id, nome = booster.nome, cartas = Boosters.CartasPorBooster, abrirVarios = 10,
+                    precoPadrao = quantos == 10 ? Boosters.PrecoDez / 10 : Boosters.PrecoUm
+                };
+                var abertos = Enumerable.Range(0, quantos).Select(n => new PacoteAberto(cartas.Skip(n * Boosters.CartasPorBooster).Take(Boosters.CartasPorBooster)
+                    .Select(c => new CartaRevelada(c.id, c.impressa, c.nova, Conta.Atual.cartas.TryGetValue(c.id, out var tenho) ? tenho : 1, DoEditor && c.id == procurada)).ToList())).ToList();
+                devolvidas = cartas.Count(c => c.virouMoeda) * Boosters.MoedasPorRepetida;
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+                cena.Calmo = MovimentoReduzido.Ligado;
+                cena.NomeProcurada = DoEditor ? CardsManager.Get(procurada).Name : string.Empty;
+                cena.transform.SetAsLastSibling();
+                cena.Abrir(pacote, abertos, banco, contexto, 0, Conta.Atual.moedas);
+            }
+            catch (Exception erro)
+            {
+                Debug.LogException(erro);
+                if (cena != null)
+                    cena.Fechar();
+                if (showing)
+                    Revelar(booster, cartas);
+            }
+            finally
+            {
+                abrindo = false;
+            }
+        }
+
+        void CriarCena()
+        {
+            var rect = (RectTransform)Instantiate(TelaEditorDeck.Telas.abertura, palco.parent, false).transform;
+            TelaEditorDeck.Esticar(rect);
+            rect.localPosition = Vector3.zero;
+            // A camera da interface so desenha a camada da tela que nos recebe.
+            Tools.ChangeLayer(rect.gameObject, gameObject.layer);
+            cena = rect.GetComponentInChildren<AberturaPacoteController>(true);
+            TelaEditorDeck.Esticar((RectTransform)cena.transform);
+            cena.transform.localPosition = Vector3.zero;
+            var artes = gameObject.AddComponent<ArteDasCartas>();
+            (artes.Antecipar, artes.Verso) = (true, TextureManager.Verso);
+            contexto = new ContextoDoJogo(artes);
+            cena.Tocar += (momento, forca) =>
+            {
+                if (sons.TryGetValue(momento, out var som))
+                    AudioManager.PlaySE(som.som, som.volume * forca);
+            };
+            cena.Coberta = () => Program.instance.ui_.cardDetail.showing;
+            cena.Pediu += (acao, quantos) =>
+            {
+                if (acao == "ver")
+                {
+                    var viradas = cena.Viradas.Select(c => c.Dados.CartaId).Distinct().ToList();
+                    Program.instance.ui_.cardDetail.Show(CardsManager.Get(quantos), null, null, viradas, viradas.IndexOf(quantos));
+                    return;
+                }
+                if (acao == "concluir")
+                    FecharCena();
+                else if (acao == "abrir" && !abrindo && Boosters.Comprar(aberto, quantos, out var cartas))
+                    Encenar(aberto, cartas);
+            };
+        }
+
+        void FecharCena()
+        {
+            cena.Fechar();
+            gameObject.GetComponent<ArteDasCartas>().Limpar();
+            pedidoDosDecks = Oficina.PedidoDosDecks();
+            MontarBooster("Abrir1");
+            if (devolvidas > 0)
+                MessageManager.Toast(InterString.Get("Cartas repetidas viraram [?] Omnis.", devolvidas.ToString("N0")));
+        }
+
+        protected override void ApplyHideArrangement(int preDepth)
+        {
+            if (Cena != null)
+                cena.Fechar();
+            base.ApplyHideArrangement(preDepth);
         }
 
         void Revelar(Booster booster, List<Boosters.Carta> cartas)
@@ -286,7 +557,8 @@ namespace OmniDeck.Economia
             {
                 var carta = cartas[i];
                 var espaco = Kit.Caixa(janela, "Carta" + i, x0 + i % colunas * passoX, (poucas ? 210f : 108f) + i / colunas * passoY, w, h);
-                Kit.Imagem(espaco, "Verso", 0f, 0f, w, h, Kit.Cheio, Kit.Tom(0.7f, 0.2f));
+                var verso = Kit.Caixa(espaco, "Verso", 0f, 0f, w, h).gameObject.AddComponent<UnityEngine.UI.RawImage>();
+                (verso.texture, verso.raycastTarget) = (TextureManager.Verso, false);
                 var frente = Kit.Caixa(espaco, "Frente", w / 2f, h / 2f, w, h);
                 frente.pivot = new Vector2(0.5f, 0.5f);
                 frente.localScale = new Vector3(0f, 1f, 1f);

@@ -12,6 +12,7 @@ namespace OmniDeck.Economia
     {
         const int Colunas = 8, PorFolha = 24;
 
+        readonly FiltroBoosters filtro = new FiltroBoosters();
         Booster aberto;
         int folhaDosBoosters;
 
@@ -30,14 +31,16 @@ namespace OmniDeck.Economia
                 aberto = null;
                 var minhas = Boosters.Todos.SelectMany(b => b.cartas).Where(c => Conta.Atual.cartas.ContainsKey(c.id))
                     .GroupBy(c => c.id).Select(g => g.OrderByDescending(c => c.raridade).First())
-                    .OrderByDescending(c => c.raridade).ThenBy(c => c.id).ToList();
+                    .OrderByDescending(c => c.raridade).ThenBy(c => c.id)
+                    // Uma por raridade que o jogador tem: as copias nao se misturam.
+                    .SelectMany(c => Oficina.Raridades(c.id).AsEnumerable().Reverse().Select(r => (c.id, c.raridade, r))).ToList();
                 if (minhas.Count == 0)
                     Kit.Texto(pagina, "Vazio", 0f, 300f, L, 80f, InterString.Get("Abra boosters na Loja para começar sua coleção."), 30f, HorizontalAlignmentOptions.Center);
                 else
-                    MontarCartas(minhas, 0f);
+                    MontarCartas(minhas, 0f, true);
             }
             else if (aberto == null)
-                TelaLoja.MontarBoosters(pagina, Boosters.Todos, ref folha, ref folhas, Abrir, booster => (booster.Obtidas, booster.cartas.Count));
+                TelaLoja.MontarBoosters(pagina, filtro, ref folha, ref folhas, Abrir, booster => (booster.Obtidas, booster.cartas.Count));
             else
             {
                 Kit.BotaoTexto(palco, "Boosters", 120f, 470f, 320f, 60f, InterString.Get("Todos os boosters"), Fechar);
@@ -79,18 +82,24 @@ namespace OmniDeck.Economia
             base.OnExit();
         }
 
-        void MontarCartas(List<(int id, Raridade raridade)> cartas, float topo)
+        void MontarCartas(List<(int id, Raridade raridade, string impressas)> cartas, float topo, bool porRaridade = false)
         {
             const float w = 142f, h = 207f;
             folhas = Mathf.Max(1, Mathf.CeilToInt(cartas.Count / (float)PorFolha));
             folha = Mathf.Clamp(folha, 0, folhas - 1);
             var i = 0;
-            foreach (var (id, raridade) in cartas.Skip(folha * PorFolha).Take(PorFolha))
+            foreach (var (id, raridade, copia) in cartas.Skip(folha * PorFolha).Take(PorFolha))
             {
-                Conta.Atual.cartas.TryGetValue(id, out var tenho);
+                var tenho = porRaridade ? Oficina.Copias(id, copia) : Colecao.TenhoArte(id);
                 var botao = Kit.Botao(pagina, "Carta_" + id, i % Colunas * 158f, topo + i / Colunas * 266f, w + 10f, h + 48f, () => Program.instance.ui_.cardDetail.Show(CardsManager.Get(id), null, null));
                 ImagemDeCarta(botao.transform, 5f, 5f, w, h, id, tenho > 0);
-                Kit.Texto(botao.transform, "Raridade", 12f, h + 9f, 70f, 34f, raridade.ToString(), 22f, HorizontalAlignmentOptions.Left, true, Kit.Cor(raridade));
+                if (porRaridade)
+                {
+                    var essencia = Kit.Caixa(botao.transform, "Essencia", 10f, h + 10f, 32f, 32f).gameObject.AddComponent<UnityEngine.UI.RawImage>();
+                    (essencia.texture, essencia.raycastTarget) = (Resources.Load<Texture2D>("Essencias/" + copia), false);
+                }
+                else
+                    Kit.Texto(botao.transform, "Raridade", 12f, h + 9f, 70f, 34f, raridade.ToString(), 22f, HorizontalAlignmentOptions.Left, true, Kit.Cor(raridade));
                 if (tenho > 0)
                     Kit.Texto(botao.transform, "Copias", 72f, h + 9f, 68f, 34f, "x" + tenho, 22f, HorizontalAlignmentOptions.Right, true);
                 i++;

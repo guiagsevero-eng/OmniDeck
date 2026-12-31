@@ -93,7 +93,7 @@ namespace OmniDeck.Entrega
             campo.Text = pasta;
             campo.TextChanged += (s, e) => MostrarLivre();
             escolher.Click += (s, e) => Escolher();
-            Discos();
+            campo.PreviewMouseLeftButtonUp += (s, e) => Escolher();
             principal.Click += (s, e) => aoClicar?.Invoke();
             segundo.Click += (s, e) => aoSegundo?.Invoke();
             fechar.Click += (s, e) => Close();
@@ -370,9 +370,10 @@ namespace OmniDeck.Entrega
 
         void Escolher()
         {
-            using (var d = new System.Windows.Forms.FolderBrowserDialog { Description = "Onde instalar o OmniDeck", SelectedPath = Directory.Exists(campo.Text) ? campo.Text : "" })
-                if (d.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                    Usar(d.SelectedPath.TrimEnd('\\').EndsWith("OmniDeck", StringComparison.OrdinalIgnoreCase) ? d.SelectedPath : Path.Combine(d.SelectedPath, "OmniDeck"));
+            // A janela de pastas do Windows abre no lugar ja escolhido, no disco C; os outros discos estao na lateral dela.
+            var escolhida = EscolhaDePasta.Mostrar(new System.Windows.Interop.WindowInteropHelper(this).Handle, "Onde instalar o OmniDeck", campo.Text);
+            if (escolhida != null)
+                Usar(escolhida.TrimEnd('\\').EndsWith("OmniDeck", StringComparison.OrdinalIgnoreCase) ? escolhida : Path.Combine(escolhida, "OmniDeck"));
         }
 
         void Usar(string escolhida)
@@ -385,22 +386,6 @@ namespace OmniDeck.Entrega
             catch (Exception e)
             {
                 aviso.Text = Programa.Explicar(e);
-            }
-        }
-
-        // Com mais de um disco, trocar entre eles e um clique.
-        void Discos()
-        {
-            var padrao = pasta;
-            var fixos = DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady).ToList();
-            if (fixos.Count < 2)
-                return;
-            foreach (var d in fixos)
-            {
-                var letra = d.Name;
-                var b = new System.Windows.Controls.Button { Content = "Disco " + letra.TrimEnd('\\'), Height = 38, FontSize = 15, Margin = new Thickness(0, 0, 10, 8), Padding = new Thickness(14, 0, 14, 0) };
-                b.Click += (s, e) => Usar(letra.Equals(Path.GetPathRoot(padrao), StringComparison.OrdinalIgnoreCase) ? padrao : letra);
-                discos.Children.Add(b);
             }
         }
 
@@ -471,12 +456,12 @@ namespace OmniDeck.Entrega
                 try
                 {
                     Programa.Registrar(pasta, atalho.IsChecked == true);
-                    Dizer("Abra sempre pelo atalho do OmniDeck: é ele que procura versões novas.", false);
+                    Dizer("O jogo procura versões novas sozinho quando abre.", false);
                 }
                 catch (Exception e)
                 {
                     Programa.Anotar(pasta, "atalho: " + e.Message);
-                    linha.Text = "O Windows não deixou criar os atalhos. Abra o " + Motor.Atualizador + " na pasta do jogo.";
+                    linha.Text = "O Windows não deixou criar os atalhos. Abra o " + Motor.Jogo + " na pasta do jogo.";
                 }
                 titulo.Text = "Tudo pronto!";
                 Arco(1);

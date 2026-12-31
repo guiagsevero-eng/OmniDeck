@@ -240,6 +240,7 @@ namespace MDPro3
         }
 
         static bool playing;
+        public static bool Passando => playing;
         public static void Play(int code, int controller, bool isDiy = false, GameObject cutin = null)
         {
             if (playing) 

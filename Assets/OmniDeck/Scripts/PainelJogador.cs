@@ -25,6 +25,13 @@ namespace OmniDeck.UI
 
         IEnumerator CarregarFoto()
         {
+            var personagem = Perfil.Personagens.Rosto(Economia.Conta.Atual.personagem);
+            if (personagem != null)
+            {
+                foto.sprite = personagem;
+                foto.enabled = true;
+                yield break;
+            }
             var carga = Program.items.LoadConcreteItemIconAsync(Config.Get("DuelFace0", Program.items.faces[0].id.ToString()), Items.ItemType.Face, 0);
             while (carga.MoveNext())
                 yield return null;

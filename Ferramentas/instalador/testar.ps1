@@ -45,7 +45,7 @@ Ver 'o atualizador troca a si mesmo' ($c -eq 0 -and (Igual) -and (Get-FileHash "
 # Derrubado no meio
 $b=New-Object byte[] (500MB); $a.NextBytes($b); [IO.File]::WriteAllBytes("$o\grande2.bin",$b); Montar 4
 $quedas=0
-foreach($ms in 250,400,600,800,1000){ $p=Start-Process $setup -ArgumentList '--silencioso','--pasta',$j,'--fonte',$s -PassThru; if(-not $p.WaitForExit($ms)){ $p.Kill(); $p.WaitForExit(); $quedas++ } }
+foreach($ms in 250,400,600,800,1000){ $p=Start-Process $setup -ArgumentList '--silencioso','--pasta',$j,'--fonte',$s -PassThru; if(-not $p.WaitForExit($ms)){ try { $p.Kill(); $quedas++ } catch { }; $p.WaitForExit() } }
 Ver 'termina depois de ser derrubado' ($quedas -ge 2 -and (Instalar) -eq 0 -and (Igual)) "$quedas quedas"
 # Queda no meio da troca: metade ja trocada, sem servidor
 [IO.File]::WriteAllText("$o\Dados\novo.txt",'novo 5'); [IO.File]::WriteAllText("$o\Dados\outro.txt",'outro'); Montar 5
@@ -65,6 +65,23 @@ New-Item -ItemType Directory "$t\alheia" | Out-Null; 'x' | Set-Content "$t\alhei
 Ver 'recusa pasta com arquivos de outra coisa' ((Correr @('--silencioso','--pasta',"$t\alheia",'--fonte',$s)) -eq 1 -and (Get-Content "$t\alheia\foto.txt") -eq 'x')
 Ver 'recusa publicar versao repetida' $($ErrorActionPreference='Continue'; & $pub montar 5 $s "$t\origens.txt" 2>$null; $LASTEXITCODE -eq 1)
 $ErrorActionPreference='Stop'
+# Atualizacao pedida pelo jogo: baixa sem mexer no que esta em uso e troca depois que ele fecha
+function PeloJogo([string]$mais=''){ $i=New-Object Diagnostics.ProcessStartInfo "$j\OmniDeck-Atualizador.exe","--jogo --fonte `"$s`" $mais"; $i.UseShellExecute=$false; $i.RedirectStandardOutput=$true; $i.StandardOutputEncoding=[Text.Encoding]::UTF8; $p=[Diagnostics.Process]::Start($i); $r=$p.StandardOutput.ReadToEnd(); $p.WaitForExit(); $r.Trim() -split "`r?`n" }
+$r=@(PeloJogo); Ver 'jogo: sem versao nova' ($r.Count -eq 1 -and $r[0] -eq 'NADA') "$r"
+$b=New-Object byte[] (90MB); $a.NextBytes($b); [IO.File]::WriteAllBytes("$o\grande3.bin",$b); [IO.File]::WriteAllText("$o\Dados\novo.txt",'novo 6'); Montar 6
+$antes=(Get-Content "$j\Dados\novo.txt")
+$r=@(PeloJogo); Ver 'jogo: baixa contando o andamento' ($r[-1] -like 'PRONTO|*' -and @($r | Where-Object { $_ -like 'A|Baixando*' }).Count -ge 1) "$($r.Count) linhas, fim $($r[-1])"
+Ver 'jogo: nada muda antes de fechar' ((Get-Content "$j\Dados\novo.txt") -eq $antes -and -not (Test-Path "$j\grande3.bin"))
+$r=@(PeloJogo); Ver 'jogo: ja baixado nao baixa de novo' ($r.Count -eq 1 -and $r[0] -like 'PRONTO|*')
+$c=(Start-Process "$j\OmniDeck-Atualizador.exe" -ArgumentList '--trocar','--sem-abrir','--teste','--fonte',$s -PassThru -Wait).ExitCode
+Ver 'jogo: troca depois de fechar' ($c -eq 0 -and (Igual) -and -not (Test-Path "$j\.omnideck\trocar"))
+# O jogo fecha no meio do download: para e continua depois
+$b=New-Object byte[] (500MB); $a.NextBytes($b); [IO.File]::WriteAllBytes("$o\grande4.bin",$b); Montar 7
+$pai=Start-Process powershell -ArgumentList '-NoProfile','-Command','exit' -WindowStyle Hidden -PassThru; $pai.WaitForExit()
+$r=@(PeloJogo "--pai $($pai.Id)"); Ver 'jogo: fechou, o download para sozinho' ($r[-1] -notlike 'PRONTO*' -and -not (Test-Path "$j\.omnideck\trocar")) "$($r[-1])"
+$r=@(PeloJogo); $c=(Start-Process "$j\OmniDeck-Atualizador.exe" -ArgumentList '--trocar','--sem-abrir','--teste','--fonte',$s -PassThru -Wait).ExitCode
+Ver 'jogo: continua de onde parou' ($r[-1] -like 'PRONTO|*' -and $c -eq 0 -and (Igual))
+Rename-Item $s 'fora'; $r=@(PeloJogo); Ver 'jogo: sem servidor avisa e nao trava' ($r[-1] -like 'ERRO|*') "$($r[-1])"; Rename-Item "$t\fora" 'servidor'
 # Desinstalar
 $c=(Start-Process "$j\OmniDeck-Atualizador.exe" -ArgumentList '--silencioso','--desinstalar' -PassThru -Wait).ExitCode; Start-Sleep 4
 $resto=(Get-ChildItem $j -Recurse -File -Force | ForEach-Object Name | Sort-Object) -join ','

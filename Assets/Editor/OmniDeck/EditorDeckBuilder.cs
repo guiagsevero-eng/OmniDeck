@@ -14,7 +14,7 @@ namespace OmniDeck.EditorTools
     public static class EditorDeckBuilder
     {
         const string Pasta = HomeImporter.EditorPath, Fontes = "Assets/OmniDeck/UI/Fontes/";
-        public const string EditorPrefab = Pasta + "EditorDeck.prefab", PacotesPrefab = HomeImporter.PacotesPath + "Pacotes.prefab", Pecas = Pasta + "PecasEditor.asset";
+        public const string EditorPrefab = Pasta + "EditorDeck.prefab", PacotesPrefab = HomeImporter.PacotesPath + "Pacotes.prefab", AberturaPrefab = HomeImporter.PacotesPath + "Abertura.prefab", Pecas = Pasta + "PecasEditor.asset";
 
         const string Telas = "Assets/OmniDeck/Resources/" + TelasOmni.Nome + ".asset";
 
@@ -22,6 +22,7 @@ namespace OmniDeck.EditorTools
         public static void Build()
         {
             CompletarFontes();
+            EstiloBuilder.Build();
             HomeBuilder.BuildAtlas(Pasta + "Pecas.spriteatlas", Pasta, "pecas/*.png", "icones/*.png", "atributos/*.png", "tipos/*.png", "selos/*.png");
             HomeBuilder.BuildAtlas(HomeImporter.EssenciasPath + "Essencias.spriteatlas", HomeImporter.EssenciasPath, "*.png");
             HomeBuilder.BuildAtlas(HomeImporter.AberturaPath + "Abertura.spriteatlas", HomeImporter.AberturaPath, false, "brilho_*.png", "particula_*.png", "pelicula_*.png", "contorno_*.png", "guia_*.png", "icone_*.png", "luz_*.png", "ponta_*.png");
@@ -36,7 +37,9 @@ namespace OmniDeck.EditorTools
             var telas = AssetDatabase.LoadAssetAtPath<TelasOmni>(Telas);
             if (telas == null)
                 AssetDatabase.CreateAsset(telas = ScriptableObject.CreateInstance<TelasOmni>(), Telas);
+            HomeBuilder.Mount(AberturaPrefab, HomeImporter.PacotesPath, raiz => Abertura(raiz, pecas));
             telas.editorDeck = HomeBuilder.Load<GameObject>(EditorPrefab);
+            telas.abertura = HomeBuilder.Load<GameObject>(AberturaPrefab);
             EditorUtility.SetDirty(telas);
             AssetDatabase.SaveAssets();
             HomeBuilder.Mount(PacotesPrefab, HomeImporter.PacotesPath, raiz =>
@@ -88,7 +91,7 @@ namespace OmniDeck.EditorTools
             foreach (var pasta in new[] { "pecas", "icones", "atributos", "tipos", "selos" })
                 foreach (var arquivo in Directory.GetFiles(Pasta + pasta, "*.png"))
                     Somar(pasta + "/" + Path.GetFileNameWithoutExtension(arquivo), arquivo.Replace('\\', '/'));
-            Somar("verso_carta", Pasta + "verso_carta.png");
+            Somar("verso_carta", "Assets/Texture/Texture_Other/DefaultProtector.png"); // o mesmo verso da partida
             Somar("moeda", HomeImporter.MoedasPath + "moeda_padrao.png");
             var economia = JObject.Parse(pecas.economiaJson.text);
             foreach (var r in economia["raridades"])

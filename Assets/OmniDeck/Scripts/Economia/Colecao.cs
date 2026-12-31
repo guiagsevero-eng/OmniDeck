@@ -18,6 +18,17 @@ namespace OmniDeck.Economia
         /// <summary>Precisa rodar sempre que Conta.Atual.cartas mudar.</summary>
         public static void Esquecer() => copias = null;
 
+        /// <summary>Sobe a cada carta recebida. Serve para uma tela saber se chegou alguma enquanto ela estava fechada.</summary>
+        public static int Recebidas { get; private set; }
+
+        public static void Chegou(int id)
+        {
+            var raiz = Raiz(id);
+            Conta.Atual.chegadas.Remove(raiz);
+            Conta.Atual.chegadas.Add(raiz);
+            Recebidas++;
+        }
+
         /// <summary>Artes alternativas do mesmo card contam juntas.</summary>
         public static int Raiz(int id)
         {
@@ -25,6 +36,10 @@ namespace OmniDeck.Economia
             return carta != null && carta.Alias != 0 && Math.Abs(carta.Alias - id) < 20 ? carta.Alias : id;
         }
 
+        /// <summary>Copias desta arte. As outras artes do mesmo card sao pegas a parte, cada uma no booster dela.</summary>
+        public static int TenhoArte(int id) => Conta.Atual.cartas.TryGetValue(id, out var n) ? n : 0;
+
+        /// <summary>Copias do card, em qualquer arte: e o que vale para duelar.</summary>
         public static int Tenho(int id)
         {
             if (copias == null)
@@ -115,14 +130,14 @@ namespace OmniDeck.Economia
             var cabem = Mathf.Clamp(Boosters.MaximoDeCopias - tinha, 0, quantas);
             if (cabem > 0)
                 Conta.Atual.cartas[id] = tinha + cabem;
-            Conta.Atual.moedas += (quantas - cabem) * Boosters.MoedasPorRepetida;
+            Chegou(id);
+            Conta.Creditar((quantas - cabem) * Boosters.MoedasPorRepetida, InterString.Get("Cópias repetidas: [?]", MDPro3.YGOSharp.CardsManager.Get(id).Name));
             Esquecer();
         }
 
         public static List<Booster> Onde(int id)
         {
-            var raiz = Raiz(id);
-            return Boosters.Todos.Where(b => b.cartas.Any(c => Raiz(c.id) == raiz)).ToList();
+            return Boosters.Com(id).ToList();
         }
 
         /// <summary>Escurece a imagem do card que falta.</summary>

@@ -73,6 +73,7 @@ namespace MDPro3.UI
             }
             scrollView.content.sizeDelta = new Vector2(150 * cards.Count, 220);
 
+            title.text = hint; // o modelo da janela traz um texto de exemplo em chines
             var handle = Addressables.LoadAssetAsync<GameObject>("PopupDuelSelectCardItem");
             handle.Completed += (result) =>
             {
@@ -122,9 +123,8 @@ namespace MDPro3.UI
         public override void Show()
         {
             base.Show();
-            Program.instance.currentServant.returnAction = OnCancel;
-            if (!exitable)
-                Program.instance.currentServant.returnAction = FieldView;
+            // Botao direito e Esc so escondem a escolha para ver o campo. Desistir dela e so pelo botao.
+            Program.instance.currentServant.returnAction = FieldView;
             if (Program.instance.ocgcore.currentMessage == GameMessage.ConfirmCards)
                 Program.instance.currentServant.returnAction = OnFinish;
         }
@@ -276,17 +276,7 @@ namespace MDPro3.UI
                             }
                             else
                             {
-                                var selections = new List<string>() { InterString.Get("效果选择") };
-                                var responses = new List<int> { };
-                                for (var i = 0; i < mono.card.effects.Count; i++)
-                                {
-                                    var desc = mono.card.effects[i].desc;
-                                    if (desc.Length <= 2)
-                                        desc = InterString.Get("发动效果");
-                                    selections.Add(desc);
-                                    responses.Add(mono.card.effects[i].ptr);
-                                }
-                                Program.instance.ocgcore.ShowPopupSelection(selections, responses);
+                                EscolherEfeito(mono.card);
                             }
                         }
                     break;
@@ -322,17 +312,8 @@ namespace MDPro3.UI
                                     response = mono.card.effects[0].ptr;
                                 else
                                 {
-                                    var selections = new List<string>() { InterString.Get("效果选择") };
-                                    var responses = new List<int> { };
-                                    for (var i = 0; i < mono.card.effects.Count; i++)
-                                    {
-                                        var desc = mono.card.effects[i].desc;
-                                        if (desc.Length <= 2)
-                                            desc = InterString.Get("发动效果");
-                                        selections.Add(desc);
-                                        responses.Add(mono.card.effects[i].ptr);
-                                    }
-                                    Program.instance.ocgcore.ShowPopupSelection(selections, responses);
+                                    EscolherEfeito(mono.card);
+                                    break;
                                 }
                             }
                             else
@@ -370,6 +351,19 @@ namespace MDPro3.UI
             AudioManager.PlaySE("SE_DUEL_DECIDE");
             core.Sleep(35);
             Hide();
+        }
+
+        // A carta tem mais de um efeito: a pergunta de qual deles so abre depois que esta janela sai.
+        void EscolherEfeito(GameCard carta)
+        {
+            var selections = new List<string>() { InterString.Get("效果选择") };
+            var responses = new List<int>();
+            foreach (var efeito in carta.effects)
+            {
+                selections.Add(efeito.desc.Length <= 2 ? InterString.Get("发动效果") : efeito.desc);
+                responses.Add(efeito.ptr);
+            }
+            whenQuitDo = () => Program.instance.ocgcore.ShowPopupSelection(selections, responses);
         }
 
         public override void OnCancel()
@@ -426,6 +420,7 @@ namespace MDPro3.UI
         public override void Hide()
         {
             Destroy(arrow);
+            Travar();
 
             if (shadow != null)
                 shadow.DOFade(0f, transitionTime);

@@ -44,21 +44,22 @@ namespace OmniDeck.Acesso
             }
         }
 
-        /// <summary>Espera o jogador. Verdadeiro: entrou com a conta. Falso: escolheu jogar offline.</summary>
-        public Task<bool> EsperarAsync(IServicoConta servico, string usuarioAnterior, CancellationToken ct)
+        /// <summary>Espera o jogador entrar com uma conta. Nao ha como passar daqui sem ela.</summary>
+        /// <param name="recado">Por que o login apareceu, quando nao e a primeira vez.</param>
+        public Task EsperarAsync(IServicoConta servico, string usuarioAnterior, string recado, CancellationToken ct)
         {
             conta = servico;
             cancelar = ct;
             fim = new TaskCompletionSource<bool>();
             ct.Register(() => fim.TrySetCanceled());
             conta.Lembrar = true;
-            offline.gameObject.SetActive(!conta.Disponivel);
+            offline.gameObject.SetActive(false);
             usuario.entrada.SetTextWithoutNotify(usuarioAnterior ?? string.Empty);
             if (!conta.Disponivel)
                 Avisar("As contas ainda não foram configuradas neste jogo.", false);
-            else if (!string.IsNullOrEmpty(usuarioAnterior))
-                Avisar("Sua sessão expirou. Entre de novo.", false);
-            Focar(!conta.Disponivel ? offline : string.IsNullOrEmpty(usuarioAnterior) ? usuario.entrada : senha.entrada);
+            else if (recado != null)
+                Avisar(recado, false);
+            Focar(string.IsNullOrEmpty(usuarioAnterior) ? usuario.entrada : senha.entrada);
             return fim.Task;
         }
 
@@ -92,9 +93,6 @@ namespace OmniDeck.Acesso
                         break;
                     case "criar_conta":
                         AlternarCriacao();
-                        break;
-                    case "jogar_offline":
-                        fim.TrySetResult(false);
                         break;
                     case "entrar":
                         await EnviarAsync();
@@ -181,7 +179,6 @@ namespace OmniDeck.Acesso
                 return;
             }
             Ocupar(false);
-            offline.gameObject.SetActive(!conta.Disponivel || resultado.Estado == EstadoLogin.SemConexao);
             var dados = resultado.Estado == EstadoLogin.Incorreto;
             Falhar(Texto(resultado.Estado), dados || resultado.Estado == EstadoLogin.EmailEmUso || resultado.Estado == EstadoLogin.EmailInvalido, dados || resultado.Estado == EstadoLogin.SenhaFraca);
         }

@@ -14,11 +14,13 @@ namespace OmniDeck.Decks
             readonly Pincel p;
             readonly float h;
             readonly RawImage arte;
-            Image limite, marca, hover, regiao;
+            /// <summary>Na colecao, a raridade das copias deste quadro. Nula quando o jogador nao tem a carta.</summary>
+            public string Raridade { get; private set; }
+            string seloRaridade;
+            RectTransform gema;
+            Image limite, marca, hover, regiao, nova;
             RectTransform selo;
             string textoSelo;
-            RectTransform noDeck;
-            int contagem;
             CanvasGroup grupo;
 
             public readonly RectTransform Rect;
@@ -28,6 +30,9 @@ namespace OmniDeck.Decks
             public Zona? Zona { get; private set; }
             /// <summary>Lugar na grade da colecao, ou na lista da parte do deck.</summary>
             public int Lugar;
+            /// <summary>Quanto da direita desta carta fica debaixo da seguinte.</summary>
+            public float Coberta;
+            public bool Escolhida { get; private set; }
             /// <summary>No deck, uma copia que o jogador nao tem.</summary>
             public bool Falta { get; private set; }
 
@@ -36,6 +41,7 @@ namespace OmniDeck.Decks
                 (this.tela, p, W, h) = (tela, tela.p, w, w / tela.L.medidas.proporcaoCarta);
                 Botao = p.Vazio(pai, "carta", null, 0f, 0f, w, h, () => tela.Clicar(this));
                 Botao.Direito = () => tela.PorOuTirar(Id, Zona, Lugar);
+                Botao.Segurado = () => tela.PorMaisUma(Id, Zona);
                 Botao.Carta = this;
                 Botao.Passou = dentro => Ligar(ref hover, dentro, () =>
                 {
@@ -49,15 +55,16 @@ namespace OmniDeck.Decks
             }
 
             /// <param name="falta">No deck: o jogador nao tem esta copia. Ela fica apagada, como na colecao.</param>
-            public void Por(int id, float x, float y, Zona? zona, bool falta = false)
+            public void Por(int id, float x, float y, Zona? zona, bool falta = false, string raridade = null)
             {
                 var c = tela.Ficha(id);
                 bool outra = id != Id || Zona != zona;
-                (Id, Zona, Falta) = (id, zona, falta);
+                (Id, Zona, Falta, Raridade) = (id, zona, falta, raridade);
                 Rect.anchoredPosition = new Vector2(x, -y);
                 if (!Rect.gameObject.activeSelf)
                     Rect.gameObject.SetActive(true);
-                int tenho = tela.contexto.Copias(c.Raiz), maximo = tela.Editor.Limite(id), quantas = tela.Editor.Contar(id);
+                var precisa = zona.HasValue ? 0 : tela.PrecisaNosDecks(c.Raiz);
+                int tenho = zona.HasValue || precisa > 0 ? tela.contexto.Copias(c.Raiz) : raridade != null ? tela.contexto.Copias(id, raridade) : tela.contexto.Artes(id), maximo = tela.Editor.Limite(id);
                 if (outra)
                 {
                     Rect.name = c.Nome;
@@ -66,14 +73,29 @@ namespace OmniDeck.Decks
                         p.Tirar(regiao.rectTransform);
                     regiao = c.SoEm == null ? null : tela.SeloRegiao(Rect, c.SoEm, W < 80f ? 11f : 13f, W);
                 }
-                arte.material = (zona.HasValue ? falta : tenho == 0) ? tela.pecas.cartaApagada : tela.pecas.carta;
+                // No filtro OverFrame o jogador quer ver as artes: ficam em cor cheia, mesmo sem ter a carta.
+                arte.material = (zona.HasValue ? falta : tenho == 0 && !tela.Filtro.OverFrame) ? tela.pecas.cartaApagada : tela.pecas.carta;
                 Ligar(ref limite, maximo < tela.L.regras.maximoCopias, () => p.Imagem(Rect, "selos/limite_" + maximo, -7f, -7f, 32f, 32f));
                 if (maximo < tela.L.regras.maximoCopias)
                     limite.sprite = tela.pecas["selos/limite_" + maximo];
-                var precisa = zona.HasValue ? 0 : tela.PrecisaNosDecks(c.Raiz);
+                Gema(raridade == tela.pecas.Economia.raridades[0].id ? null : raridade);
                 Texto(zona.HasValue ? null : precisa > 0 ? tenho + "/" + precisa : tenho.ToString(), tenho < Mathf.Max(1, precisa));
-                Contagem(zona.HasValue ? 0 : quantas);
                 Marcar();
+            }
+
+            // Embaixo, a esquerda: qual das raridades e esta. A comum fica sem nada.
+            void Gema(string raridade)
+            {
+                if (raridade == seloRaridade)
+                    return;
+                seloRaridade = raridade;
+                p.Tirar(gema);
+                gema = null;
+                if (raridade == null)
+                    return;
+                var lado = W < 80f ? 22f : 28f;
+                gema = p.Forma(Rect, "raridade_da_copia", 0f, h - lado, lado, lado, new Color32(5, 9, 20, 230), new Vector4(0f, 7f, 0f, 5f)).rectTransform;
+                p.Imagem(gema, "essencias/" + raridade, 2f, 2f, lado - 4f, lado - 4f);
             }
 
             static void Ligar(ref Image parte, bool ligada, Func<Image> criar)
@@ -93,19 +115,11 @@ namespace OmniDeck.Decks
                 selo = texto == null ? null : tela.SeloTenho(Rect, W, h, texto, nenhuma);
             }
 
-            void Contagem(int quantas)
-            {
-                if (quantas == contagem)
-                    return;
-                contagem = quantas;
-                p.Tirar(noDeck);
-                noDeck = quantas == 0 ? null : tela.SeloNoDeck(Rect, h, quantas.ToString());
-            }
-
             /// <summary>Selecao e destaque por tipo, sem mexer no resto.</summary>
             public void Marcar()
             {
-                var escolhida = Id == tela.Selecionada && Zona == tela.ZonaSelecionada && (Zona == null || Lugar == tela.LugarSelecionado);
+                var escolhida = Id == tela.Selecionada && Zona == tela.ZonaSelecionada && (Zona != null || tela.RaridadeVista == null || Raridade == tela.RaridadeVista) && (Zona == null || Lugar == tela.LugarSelecionado);
+                Escolhida = escolhida && Rect.gameObject.activeSelf;
                 Ligar(ref marca, escolhida, () =>
                 {
                     var peca = p.Peca(Rect, "carta_selecionada", 0f, 0f, W, h);
@@ -117,6 +131,10 @@ namespace OmniDeck.Decks
                     marca.transform.SetAsLastSibling();
                     Rect.SetAsLastSibling();
                 }
+                var eNova = !Zona.HasValue && tela.contexto.Nova(Id);
+                Ligar(ref nova, eNova, () => BalaoNova(p, Rect, W, 15f));
+                if (regiao != null) // os dois moram no mesmo canto
+                    regiao.rectTransform.anchoredPosition = new Vector2(W - regiao.rectTransform.sizeDelta.x - (escolhida ? 0f : Coberta), eNova ? -18f : 0f);
                 var apagada = Zona.HasValue && tela.destaque.HasValue && !(tela.destaque.Value.zona == Zona && DoTipo(tela.Ficha(Id), tela.destaque.Value.chave));
                 if (apagada && grupo == null)
                     grupo = Rect.gameObject.AddComponent<CanvasGroup>();
@@ -145,7 +163,9 @@ namespace OmniDeck.Decks
         public void OnInitializePotentialDrag(PointerEventData e)
         {
             e.useDragThreshold = false;
-            andando = false;
+            // Outro botao apertado no meio do arraste nao pode largar a imagem da carta na tela.
+            if (e.button == PointerEventData.InputButton.Left)
+                andando = false;
         }
 
         public void OnBeginDrag(PointerEventData e) { }
@@ -154,9 +174,12 @@ namespace OmniDeck.Decks
         {
             if (e.button != PointerEventData.InputButton.Left)
                 return;
+            if (carta.Botao.Segurou) // este aperto ja pos uma copia
+                return;
             if (!andando && (e.position - e.pressPosition).magnitude >= Minimo)
             {
                 andando = true;
+                carta.Botao.PararDeSegurar();
                 e.eligibleForClick = false;
                 tela.ComecarArraste(carta.Id, carta.Zona, carta.W, carta.Lugar);
             }
@@ -166,6 +189,8 @@ namespace OmniDeck.Decks
 
         public void OnEndDrag(PointerEventData e)
         {
+            if (e.button != PointerEventData.InputButton.Left)
+                return;
             if (andando)
                 tela.Soltar();
             andando = false;

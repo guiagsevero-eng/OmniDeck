@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json;
 using OmniDeck.Decks;
 using TMPro;
 using UnityEngine;
@@ -15,10 +16,6 @@ namespace OmniDeck.Confronto
         public int Cartas;
         /// <summary>Por que nao pode duelar. Nulo quando pode.</summary>
         public string Motivo;
-
-        static readonly string[] Caixas = { "dourada", "azul", "vermelha", "roxa", "verde" };
-        /// <summary>Cor da caixa: sempre a mesma para o mesmo nome.</summary>
-        public string Caixa => "confronto/caixa_" + Caixas[Nome.Aggregate(0, (h, c) => (h * 31 + c) & 0xffff) % Caixas.Length];
     }
 
     public sealed class RegrasDoDuelo
@@ -26,7 +23,7 @@ namespace OmniDeck.Confronto
         public const int Vida = 8000;
         public int Mao = 5, Compra = 1;
         public bool Embaralhar = true;
-        public bool Padrao => Mao == 5 && Compra == 1 && Embaralhar;
+        [JsonIgnore] public bool Padrao => Mao == 5 && Compra == 1 && Embaralhar;
     }
 
     /// <summary>O que a tela precisa do jogo.</summary>
@@ -41,6 +38,22 @@ namespace OmniDeck.Confronto
         /// <summary>O deck com que o jogador vai duelar. Nulo se ele nao tem nenhum.</summary>
         DeckGuardado MeuDeck { get; }
         void UsarDeck(string nome);
+        /// <summary>Abre o editor e volta para esta tela ao sair dele. Sem nome, comeca um deck novo.</summary>
+        /// <param name="pelaJanela">Na volta, abre de novo a janela de trocar o deck.</param>
+        void EditarDeck(string nome, bool pelaJanela);
+        /// <summary>Poe a caixa escolhida para o deck e as 3 cartas da previa, na hora ou quando terminarem de carregar.</summary>
+        void Previa(DeckGuardado deck, Image caixa, RawImage[] cartas);
+        /// <summary>O prefab de um deck na lista de decks, de onde sai a peca com a caixa e as 3 cartas.</summary>
+        GameObject ItemDaListaDeDecks { get; }
+        /// <summary>As regras do ultimo duelo. Quem muda chama GuardarRegras.</summary>
+        RegrasDoDuelo Regras { get; set; }
+        void GuardarRegras();
+        /// <summary>As listas de limites que o jogador pode seguir, como OCG e TCG.</summary>
+        IReadOnlyList<string> Listas { get; }
+        /// <summary>A lista em uso. Mudar confere os decks de novo.</summary>
+        string Lista { get; set; }
+        /// <summary>Data da lista em uso, como 2026.10.</summary>
+        string DataDaLista { get; }
         /// <summary>Poe o retrato grande, na hora ou quando terminar de carregar.</summary>
         void Retrato(RawImage destino, string arquivo);
         string Traduzir(string frase, params string[] valores);
@@ -76,9 +89,9 @@ namespace OmniDeck.Confronto
 
         /// <summary>Id do oponente marcado, ou Surpresa.</summary>
         public string Escolhido { get; private set; } = Surpresa;
-        /// <summary>Deck que o oponente vai usar no lugar do dele. Nulo: o dele.</summary>
-        public DeckGuardado DeckDele { get; private set; }
-        public RegrasDoDuelo Regras { get; private set; } = new RegrasDoDuelo();
+        public RegrasDoDuelo Regras => contexto.Regras;
+        /// <summary>Ha um deck escolhido e ele pode duelar.</summary>
+        public bool Pode => contexto.MeuDeck != null && contexto.MeuDeck.Motivo == null;
         public IReadOnlyList<Oponente> Achados => achados;
         public bool JanelaAberta => areaJanela != null && areaJanela.childCount > 0;
         /// <summary>O retrato do painel: no confronto ele sai daqui.</summary>
@@ -113,7 +126,7 @@ namespace OmniDeck.Confronto
             p.Texto(areaBarra, "titulo", 92f, 20f, 180f, 48f, T("Contra a IA"), 30f, p.Do("texto"), true);
             quantos = p.Texto(areaBarra, "quantos", 290f, 22f, 300f, 48f, string.Empty, 18f, Cor("#a3b8d6"));
 
-            busca = CampoEditor.Criar(p, areaFiltros, "busca", 24f, 104f, 310f, 46f, 50f, 14f, 0f, procura, T("Buscar deck ou estilo"), 19f);
+            busca = CampoEditor.Criar(p, areaFiltros, "busca", 24f, 104f, 310f, 46f, 50f, 14f, 0f, procura, T("Buscar personagem"), 19f);
             p.Imagem(areaFiltros, "icones/buscar", 38f, 115f, 24f, 24f);
             busca.onValueChanged.AddListener(_ => Filtrar());
 
@@ -191,8 +204,6 @@ namespace OmniDeck.Confronto
 
         public void Marcar(string id)
         {
-            if (Escolhido != id)
-                DeckDele = null;
             Escolhido = id;
             foreach (var cartao in cartoes)
                 cartao.Pintar();
@@ -278,15 +289,18 @@ namespace OmniDeck.Confronto
         {
             if (Escolhido != id)
                 Marcar(id);
-            if (contexto.MeuDeck != null && contexto.MeuDeck.Motivo == null)
+            if (Pode)
                 Duelar?.Invoke();
         }
 
-        void Losangos(Transform pai, int dificuldade, float x, float y, float lado, float passo)
+        /// <summary>Dificuldade em 5 versos de carta: normais ate o nivel, apagados no resto.</summary>
+        internal void Nivel(Transform pai, int dificuldade, float x, float y, float h, float passo)
         {
             for (var i = 0; i < 5; i++)
-                p.Imagem(pai, "confronto/nivel_" + (i < dificuldade ? "ligado" : "desligado"), x + i * passo, y, lado, lado);
+                Pincel.SemTema(p.Imagem(pai, "confronto/nivel_" + (i < dificuldade ? "ligado" : "desligado"), x + i * passo, y, h * VersoLargura, h));
         }
+
+        const float VersoLargura = 480f / 700f, NivelAltura = 23f;
 
         /// <summary>Um lugar da grade. O objeto fica; o oponente muda.</summary>
         sealed class CartaoOponente
@@ -323,7 +337,7 @@ namespace OmniDeck.Confronto
                 var degrade = sombra.gameObject.AddComponent<DegradeVertical>();
                 (degrade.cima, degrade.baixo) = (new Color32(5, 11, 26, 0), new Color32(5, 11, 26, 240));
                 for (var i = 0; i < 5; i++)
-                    niveis[i] = p.Imagem(rect, "confronto/nivel_ligado", 9f + i * 13f, 0f, 15f, 15f);
+                    niveis[i] = Pincel.SemTema(p.Imagem(rect, "confronto/nivel_ligado", 0f, 0f, NivelAltura * VersoLargura, NivelAltura));
                 trofeu = p.Imagem(rect, "confronto/icones/trofeu", W - 31f, 0f, 22f, 22f);
                 nome = p.Paragrafo(rect, "nome", 11f, 0f, W - 21f, 50f, string.Empty, 17f, 20f, p.Do("texto"), true);
                 nome.maxVisibleLines = 2;
@@ -356,12 +370,18 @@ namespace OmniDeck.Confronto
                     return;
                 var o = tela.contexto.Oponentes.De(id);
                 cor.color = Cor(o?.cor ?? "#2f6fc0") * new Color(1f, 1f, 1f, 0.42f);
-                retrato.sprite = tela.pecas["mini/" + System.IO.Path.GetFileNameWithoutExtension(o?.retrato ?? "surpresa.png")];
+                var mini = "mini/" + System.IO.Path.GetFileNameWithoutExtension(o?.retrato ?? "surpresa.png");
+                if (!tela.pecas.Tem(mini))
+                {
+                    Debug.LogError("[Contra a IA] miniatura ausente: " + mini);
+                    mini = "mini/reserva";
+                }
+                retrato.sprite = tela.pecas[mini];
                 nome.text = o?.nome ?? tela.T("Surpresa");
                 var linhas = nome.GetPreferredValues(nome.text, W - 21f, float.PositiveInfinity).y > 30f ? 2 : 1;
                 var topoDoNome = H - 9f - linhas * 20f;
                 nome.rectTransform.anchoredPosition = new Vector2(11f, -topoDoNome + (17f * 1.362f - 20f) / 2f);
-                var topo = topoDoNome - (o == null ? 0f : 18f) - 34f;
+                var topo = topoDoNome - (o == null ? 0f : NivelAltura + 3f) - 34f;
                 sombra.rectTransform.anchoredPosition = new Vector2(2f, -topo);
                 sombra.rectTransform.sizeDelta = new Vector2(W - 4f, H - topo - 2f);
                 for (var i = 0; i < 5; i++)
@@ -370,7 +390,7 @@ namespace OmniDeck.Confronto
                     if (o == null)
                         continue;
                     niveis[i].sprite = tela.pecas["confronto/nivel_" + (i < o.dificuldade ? "ligado" : "desligado")];
-                    niveis[i].rectTransform.anchoredPosition = new Vector2(9f + i * 13f, -(topoDoNome - 18f));
+                    niveis[i].rectTransform.anchoredPosition = new Vector2(11f + i * 18f, -(topoDoNome - NivelAltura - 2f));
                 }
                 trofeu.gameObject.SetActive(o != null && tela.contexto.Historico(id).vitorias > 0);
                 trofeu.rectTransform.anchoredPosition = new Vector2(W - 31f, -(topo + 30f));
@@ -384,7 +404,7 @@ namespace OmniDeck.Confronto
                 var escolhido = Id == tela.Escolhido;
                 marcado.enabled = escolhido;
                 hover.enabled = dentro && !escolhido;
-                normal.enabled = !dentro && !escolhido;
+                normal.enabled = !dentro && !escolhido && tela.contexto.Oponentes.De(Id)?.serie == null && Id != Surpresa; // personagem fica sem moldura; so o destaque o envolve
                 retrato.rectTransform.localScale = Vector3.one * (dentro || escolhido ? 1.07f : 1f);
             }
 

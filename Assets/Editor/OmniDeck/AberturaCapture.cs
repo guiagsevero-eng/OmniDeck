@@ -76,6 +76,19 @@ namespace OmniDeck.EditorTools
         static void Abrir(AberturaPacoteController tela, EditorDeckCapture.Exemplo x, int quantos, int excedentes = 21) =>
             tela.Abrir(tela.pecas.Economia.pacotes[0], Pacotes(x, Linhas.Take(quantos)), x, x, excedentes, 11450);
 
+        /// <summary>Os pacotes de sempre, com a carta mais comum do ultimo marcada como a procurada.</summary>
+        static void AbrirQuerida(AberturaPacoteController tela, EditorDeckCapture.Exemplo x, int quantos)
+        {
+            var linhas = new List<PacoteAberto>();
+            Abrir(tela, x, quantos);
+            linhas.AddRange(tela.Abertos);
+            var ultimo = linhas[linhas.Count - 1].Cartas.ToList();
+            var qual = Enumerable.Range(0, ultimo.Count).OrderBy(i => tela.pecas.Economia.De(ultimo[i].RaridadeId).Ordem).First();
+            ultimo[qual] = ultimo[qual] with { Procurada = true, Nova = true };
+            linhas[linhas.Count - 1] = new PacoteAberto(ultimo);
+            tela.Abrir(tela.pecas.Economia.pacotes[0], linhas, x, x, 0, 0);
+        }
+
         static void Andar(AberturaPacoteController tela, float ms, float quadro = Quadro)
         {
             for (; ms > 0f; ms -= quadro)
@@ -104,38 +117,59 @@ namespace OmniDeck.EditorTools
 
         static void Capturas()
         {
-            Foto("01_aguardando_rasgo", 10, (tela, x) => Andar(tela, 700f), true);
-            Foto("02_rasgando", 10, (tela, x) => { Andar(tela, 500f); Mouse(tela, -60f, 290f); }, false);
-            Foto("03_cartas_saindo", 10, (tela, x) => { Andar(tela, 500f); Mouse(tela, -60f, 500f); Ate(tela, () => tela.Estado == EstadoAbertura.SaindoCartas); Andar(tela, 400f); }, false);
-            Foto("04_virando_uma_a_uma", 10, (tela, x) => { Rasgar(tela); Ate(tela, () => tela.Cartas[1].Aberta); Andar(tela, 213f); }, false);
-            Foto("05_destaque_starlight", 10, (tela, x) => { Rasgar(tela); Ate(tela, () => tela.Cartas[4].Vista); Andar(tela, 420f); }, false);
-            Foto("06_fim_do_pacote", 10, (tela, x) => { Rasgar(tela); Ate(tela, () => tela.Estado == EstadoAbertura.FimPacote); Andar(tela, 1700f); }, true);
-            void Pulando(AberturaPacoteController tela)
-            {
-                Rasgar(tela);
-                Ate(tela, () => tela.Estado == EstadoAbertura.FimPacote);
-                Andar(tela, 1700f);
-                tela.Pular();
-            }
-            Foto("07_pular_rasgando_todos", 10, (tela, x) => { Pulando(tela); Andar(tela, 200f + 600f); }, false);
-            Foto("08_pular_virando", 10, (tela, x) => { Pulando(tela); Ate(tela, () => tela.Estado == EstadoAbertura.PuloVirada); Andar(tela, 800f); }, false);
-            Foto("09_resumo_50_cartas", 10, (tela, x) => { Pulando(tela); Ate(tela, () => tela.Estado == EstadoAbertura.Resumo); Andar(tela, 2500f); }, true);
+            void Tirar(string nome, int quantos, Action<AberturaPacoteController> estado) =>
+                UnityEngine.Object.DestroyImmediate(Salvar(nome, 1920, 1080, quantos, (tela, x) => estado(tela)));
+            void Tocar(AberturaPacoteController tela) { Ate(tela, () => tela.EsperaToque); tela.Confirmar(); }
+            void Chegar(AberturaPacoteController tela, EstadoAbertura etapa, float depois) { Ate(tela, () => tela.Estado == etapa); Andar(tela, depois); }
+            Tirar("e01_entrada_girando", 1, tela => Andar(tela, 460f));
+            Tirar("e02_esperando_toque", 1, tela => { Ate(tela, () => tela.EsperaToque); Andar(tela, 600f); });
+            Tirar("e03_raio", 1, tela => { Tocar(tela); Chegar(tela, EstadoAbertura.PackShaking, 230f); });
+            Tirar("e04_promocao", 1, tela => { Tocar(tela); Chegar(tela, EstadoAbertura.PackShaking, 1067f + 917f); });
+            Tirar("e05_corte", 1, tela => { Tocar(tela); Chegar(tela, EstadoAbertura.PackOpening, 130f); });
+            Tirar("e06_tampa_voando", 1, tela => { Tocar(tela); Chegar(tela, EstadoAbertura.PackOpening, 520f); });
+            Tirar("e07_disparo", 1, tela => { Tocar(tela); Chegar(tela, EstadoAbertura.PackBurst, 130f); });
+            Tirar("e08_cartas_subindo", 1, tela => { Tocar(tela); Chegar(tela, EstadoAbertura.CardsEmerging, 200f); });
+            Tirar("e09_escolha", 1, tela => { Tocar(tela); Chegar(tela, EstadoAbertura.CardReveal, 500f); });
+            Tirar("e10_simples_virando", 1, tela => { Rasgar(tela); tela.AbrirTodas(); Chegar(tela, EstadoAbertura.CardFlip, 90f); });
+            Tirar("e11_especial_crescendo", 1, tela => { Rasgar(tela); tela.AbrirTodas(); Chegar(tela, EstadoAbertura.CardSpecialEffect, 640f); });
+            Tirar("e12_ultima_no_auge", 1, tela => { Rasgar(tela); tela.Escolher(4); Chegar(tela, EstadoAbertura.CardSpecialEffect, 860f); });
+            Tirar("e13_dez_girando", 10, tela => Andar(tela, 900f));
+            Tirar("e14_dez_saindo", 10, tela => Andar(tela, 1680f));
+            Tirar("e15_fim_do_pacote", 10, tela => { Virar(tela); Andar(tela, 700f); });
+            // A carta procurada, uma comum de proposito: a cena dela nao depende da raridade.
+            void Querida(string nome, int quantos, Action<AberturaPacoteController> estado) => UnityEngine.Object.DestroyImmediate(Salvar(nome, 1920, 1080, 0, (tela, x) => { AbrirQuerida(tela, x, quantos); estado(tela); }));
+            Querida("p1_suspense", 1, tela => { Rasgar(tela); tela.AbrirTodas(); Ate(tela, () => tela.Procurando); Andar(tela, 700f); });
+            Querida("p2_achou", 1, tela => { Rasgar(tela); tela.AbrirTodas(); Ate(tela, () => tela.Achou); Andar(tela, 700f); });
+            Querida("p3_resumo", 1, tela => { Rasgar(tela); tela.AbrirTodas(); Ate(tela, () => tela.Estado == EstadoAbertura.Finished); Andar(tela, 1500f); });
+            Querida("p4_dez_achou", 10, tela => { Andar(tela, 900f); tela.Pular(); Ate(tela, () => tela.Achou); Andar(tela, 700f); });
+            Querida("p5_dez_resumo", 10, tela => { Andar(tela, 900f); tela.Pular(); Ate(tela, () => tela.Estado == EstadoAbertura.Finished); Andar(tela, 1500f); });
+            Tirar("p6_dez_nao_saiu", 10, tela => { tela.NomeProcurada = "Raposa de Neve"; Andar(tela, 900f); tela.Pular(); Ate(tela, () => tela.Estado == EstadoAbertura.Finished); Andar(tela, 1500f); });
+            Foto("09_resumo_50_cartas", 10, (tela, x) => { Virar(tela); tela.Pular(); Ate(tela, () => tela.Estado == EstadoAbertura.Finished); Andar(tela, 2500f); }, true);
             Foto("10_brilhos_por_raridade", 0, (tela, x) => { tela.Mostruario(tela.pecas.Economia.pacotes[0], Dez(x), x, x); Andar(tela, 900f); }, true);
             if (Environment.GetEnvironmentVariable("OMNIDECK_EDITOR_TAMANHOS") != "1")
                 return;
             foreach (var (w, h) in new[] { (1280, 720), (2560, 1440), (3440, 1440) })
             {
-                Salvar($"rasgando_{w}x{h}", w, h, 10, (tela, x) => { Andar(tela, 500f); Mouse(tela, -60f, 290f); });
-                Salvar($"destaque_{w}x{h}", w, h, 10, (tela, x) => { Rasgar(tela); Ate(tela, () => tela.Cartas[4].Vista); Andar(tela, 420f); });
-                Salvar($"resumo_{w}x{h}", w, h, 10, (tela, x) => { tela.Pular(); Ate(tela, () => tela.Estado == EstadoAbertura.Resumo); Andar(tela, 2500f); });
+                Salvar($"espera_{w}x{h}", w, h, 10, (tela, x) => { Ate(tela, () => tela.EsperaToque); Andar(tela, 500f); });
+                Salvar($"especial_{w}x{h}", w, h, 10, (tela, x) => { Rasgar(tela); tela.Escolher(4); Chegar(tela, EstadoAbertura.CardSpecialEffect, 860f); });
+                Salvar($"resumo_{w}x{h}", w, h, 10, (tela, x) => { tela.Pular(); Ate(tela, () => tela.Estado == EstadoAbertura.Finished); Andar(tela, 2500f); });
             }
         }
 
+        /// <summary>Rasga com o mouse e para com as cartas de verso, a espera da escolha.</summary>
         static void Rasgar(AberturaPacoteController tela)
         {
-            Andar(tela, 400f);
+            Ate(tela, () => tela.EsperaToque);
             Mouse(tela, -60f, 500f);
-            Ate(tela, () => tela.Estado == EstadoAbertura.Virando);
+            Ate(tela, () => tela.Estado == EstadoAbertura.CardReveal);
+        }
+
+        /// <summary>Rasga, vira tudo e para no fim do pacote.</summary>
+        static void Virar(AberturaPacoteController tela)
+        {
+            Rasgar(tela);
+            tela.AbrirTodas();
+            Ate(tela, () => tela.Estado >= EstadoAbertura.ResultPresentation);
         }
 
         static Texture2D Salvar(string nome, int w, int h, int quantos, Action<AberturaPacoteController, EditorDeckCapture.Exemplo> estado, Action<GameObject> depois = null)
@@ -189,51 +223,78 @@ namespace OmniDeck.EditorTools
                 Andar(tela, 2600f, 33f);
                 var certas = Pacotes(x, Linhas.Take(quantos)).SelectMany(p => p.Cartas).Select(c => c.CartaId).ToList();
                 var visiveis = tela.Cartas.Where(c => c.Visivel).ToList();
-                return (tela.Estado != EstadoAbertura.Resumo ? "parou em " + tela.Estado + " " : "")
+                return (tela.Estado != EstadoAbertura.Finished ? "parou em " + tela.Estado + " " : "")
                     + (visiveis.Select(c => c.Dados.CartaId).SequenceEqual(certas) ? "" : $"cartas erradas ({visiveis.Count}) ")
-                    + (visiveis.All(c => c.Aberta && c.Vista && c.FrenteVisivel) ? "" : "carta fechada ") + tela.Sobras();
+                    + (visiveis.All(c => c.Aberta && c.Vista && c.FrenteVisivel) ? "" : "carta fechada ") + (tela.ForaDeOrdem == 0 ? "" : tela.ForaDeOrdem + " etapas fora de ordem ") + tela.Sobras();
+            }
+
+            // As simples viram juntas e antes; as altas, uma de cada vez, da menor para a maior.
+            void Conferir1(AberturaPacoteController cena, EditorDeckCapture.Exemplo exemplo)
+            {
+                int Grau(CartaAbertura c) => cena.pecas.Economia.De(c.Dados.RaridadeId).Ordem;
+                var alta = cena.pecas.Economia.De("super").Ordem;
+                var ordem = new List<int>();
+                var juntas = 0;
+                cena.AbrirTodas();
+                Ate(cena, () =>
+                {
+                    for (var j = 0; j < 5; j++)
+                        if (cena.Cartas[j].Aberta && !ordem.Contains(j)) ordem.Add(j);
+                    juntas = Mathf.Max(juntas, cena.Cartas.Count(c => c.Aberta && !c.Vista && Grau(c) >= alta));
+                    return cena.Estado == EstadoAbertura.Finished;
+                });
+                var graus = ordem.Select(j => Mathf.Max(alta - 1, Grau(cena.Cartas[j]))).ToList();
+                Ver("simples juntas, altas uma a uma", ordem.Count == 5 && juntas <= 1 && graus.SequenceEqual(graus.OrderBy(g => g)), string.Join(" ", graus));
             }
 
             foreach (var (nome, de, ate) in new[] { ("esquerda para direita", -60f, 520f), ("direita para esquerda", 560f, -20f) })
             {
                 Abrir(tela, x, 1);
-                Andar(tela, 500f);
+                Ate(tela, () => tela.EsperaToque);
                 Mouse(tela, 180f, 320f);
                 var meio = tela.Estado;
                 tela.Entrada.Mirar(tela.PacoteAtual);
                 var cedo = false;
-                for (var i = 0; i < 90 && tela.Estado <= EstadoAbertura.Rasgando; i++)
+                for (var i = 0; i < 90 && tela.Estado <= EstadoAbertura.PackShaking; i++)
                 {
                     tela.Entrada.Passar(new Vector2(Mathf.Lerp(de, ate, i / 45f), 118f));
                     tela.Avancar(Quadro);
-                    cedo |= tela.Estado <= EstadoAbertura.Rasgando && tela.Cartas.Any(c => c.Visivel);
+                    cedo |= tela.Estado <= EstadoAbertura.PackShaking && tela.Cartas.Any(c => c.Visivel);
                 }
-                Ver("rasgo sem clicar, " + nome, tela.Estado == EstadoAbertura.SaindoCartas);
-                Ver("comecar pelo meio nao rasga, " + nome, meio == EstadoAbertura.AguardandoRasgo, meio.ToString());
+                Ver("rasgo com o mouse, " + nome, tela.Estado == EstadoAbertura.PackOpening, tela.Estado.ToString());
+                Ver("comecar pelo meio nao rasga, " + nome, meio == EstadoAbertura.PackIntro, meio.ToString());
                 Ver("nenhuma carta antes do fim do rasgo, " + nome, !cedo);
-                var fechadas = false;
-                Ate(tela, () => { if (tela.Estado == EstadoAbertura.SaindoCartas) fechadas = tela.Cartas.Count(c => c.Visivel) == 5 && tela.Cartas.All(c => !c.Aberta && !c.FrenteVisivel); return tela.Estado == EstadoAbertura.Virando; });
-                Ver("saem 5 cartas viradas para baixo", fechadas);
-                var ordem = new List<int>();
-                var juntas = 0;
-                Ate(tela, () =>
-                {
-                    for (var j = 0; j < 5; j++)
-                        if (tela.Cartas[j].Aberta && !ordem.Contains(j)) ordem.Add(j);
-                    juntas = Mathf.Max(juntas, tela.Cartas.Count(c => c.Aberta && !c.Vista));
-                    return tela.Estado == EstadoAbertura.Resumo;
-                });
-                Ver("viram em ordem, uma de cada vez", ordem.SequenceEqual(Enumerable.Range(0, 5)) && juntas <= 1, string.Join(" ", ordem));
+                Ate(tela, () => tela.Estado == EstadoAbertura.CardReveal);
+                Ver("5 cartas de verso a espera", tela.Cartas.Count(c => c.Visivel) == 5 && tela.Cartas.All(c => !c.Aberta && !c.FrenteVisivel));
+                Andar(tela, 6000f);
+                Ver("nenhuma carta vira sozinha", tela.Estado == EstadoAbertura.CardReveal && tela.Cartas.All(c => !c.Aberta), tela.Estado.ToString());
+                Conferir1(tela, x);
                 var falta = Conferir(1);
                 Ver("um pacote ate o fim", falta == "", falta);
             }
 
+            // Um clique em cada etapa: o corte e automatico
+            Abrir(tela, x, 1);
+            Ate(tela, () => tela.EsperaToque);
+            Andar(tela, 4000f);
+            Ver("o pacote espera o toque", tela.EsperaToque);
+            var etapas = new List<EstadoAbertura>();
+            tela.Confirmar();
+            Ate(tela, () => { if (etapas.Count == 0 || etapas[etapas.Count - 1] != tela.Estado) etapas.Add(tela.Estado); return tela.Estado == EstadoAbertura.CardReveal; });
+            tela.Escolher(tela.Cartas[2].Pos);
+            Ate(tela, () => tela.Cartas[2].Vista);
+            Ver("clicar vira so a carta clicada", tela.Cartas.Count(c => c.Aberta) == 1 && tela.Cartas[2].Aberta);
+            Ate(tela, () => tela.Estado == EstadoAbertura.CardReveal);
+            tela.Confirmar();
+            Ate(tela, () => { if (etapas[etapas.Count - 1] != tela.Estado) etapas.Add(tela.Estado); return tela.Estado == EstadoAbertura.Finished; });
+            Ver("todas as etapas acontecem", Enum.GetValues(typeof(EstadoAbertura)).Cast<EstadoAbertura>().Where(q => q >= EstadoAbertura.PackShaking).All(etapas.Contains), string.Join(" ", etapas));
+
             // Passada em um unico quadro
             Abrir(tela, x, 1);
-            Andar(tela, 500f);
+            Ate(tela, () => tela.EsperaToque);
             tela.Entrada.Passar(new Vector2(-70f, 118f));
             tela.Entrada.Passar(new Vector2(560f, 118f));
-            Ver("passada muito rapida rasga", Ate(tela, () => tela.Estado == EstadoAbertura.SaindoCartas, 400f));
+            Ver("passada muito rapida rasga", Ate(tela, () => tela.Estado == EstadoAbertura.PackOpening, 400f));
 
             // Dez pacotes com o mouse
             var rasgos = 0;
@@ -243,14 +304,13 @@ namespace OmniDeck.EditorTools
             var parou = true;
             for (var i = 0; i < 10; i++)
             {
-                Rasgar(tela);
-                Ate(tela, () => tela.Estado == EstadoAbertura.FimPacote);
+                Virar(tela);
                 Andar(tela, 3000f);
-                parou &= tela.Estado == EstadoAbertura.FimPacote && tela.Pacote == i;
+                parou &= tela.Estado == EstadoAbertura.ResultPresentation && tela.Pacote == i;
                 tela.Confirmar();
                 Andar(tela, 300f);
             }
-            Ate(tela, () => tela.Estado == EstadoAbertura.Resumo);
+            Ate(tela, () => tela.Estado == EstadoAbertura.Finished);
             var fimDez = Conferir(10);
             Ver("dez pacotes pedem dez rasgos", rasgos == 10, rasgos.ToString());
             Ver("nunca passa sozinho para o proximo pacote", parou);
@@ -261,7 +321,7 @@ namespace OmniDeck.EditorTools
             foreach (var quantos in new[] { 1, 10 })
             {
                 Abrir(tela, x, quantos);
-                for (var i = 0; i < 4000 && tela.Estado != EstadoAbertura.Resumo; i++)
+                for (var i = 0; i < 4000 && tela.Estado != EstadoAbertura.Finished; i++)
                 {
                     if (i % 12 == 0) tela.Confirmar();
                     tela.Avancar(33f);
@@ -291,10 +351,10 @@ namespace OmniDeck.EditorTools
                     for (var t = 0f; t < quando; t += 33f)
                     {
                         // Depois de 700 ms o primeiro pacote e rasgado; no fim de cada um, passa para o proximo.
-                        if (t > 700f && (tela.Estado == EstadoAbertura.AguardandoRasgo || tela.Estado == EstadoAbertura.FimPacote)) tela.Confirmar();
+                        if (t > 700f && (tela.EsperaToque || tela.Estado == EstadoAbertura.CardReveal || tela.Estado == EstadoAbertura.ResultPresentation)) tela.Confirmar();
                         tela.Avancar(33f);
                     }
-                    if (tela.Estado == EstadoAbertura.Resumo)
+                    if (tela.Estado == EstadoAbertura.Finished)
                         break;
                     estados.Add(tela.Estado);
                     var antes = tela.Estado;
@@ -302,20 +362,37 @@ namespace OmniDeck.EditorTools
                     if (vezes % 2 == 1)
                     {
                         Andar(tela, vezes * 97f % 2400f, 33f);
-                        if (tela.Estado != EstadoAbertura.Resumo)
+                        if (tela.Estado != EstadoAbertura.Finished)
                         {
                             estados.Add(tela.Estado);
                             tela.Pular();
-                            if (tela.Estado != EstadoAbertura.Resumo) falhas.Add($"{quando:0} ms ({antes}): Mostrar tudo nao terminou na hora");
+                            if (tela.Estado != EstadoAbertura.Finished) falhas.Add($"{quando:0} ms ({antes}): Mostrar tudo nao terminou na hora");
                         }
                     }
-                    Ate(tela, () => tela.Estado == EstadoAbertura.Resumo, 15000f, 33f);
+                    Ate(tela, () => tela.Estado == EstadoAbertura.Finished, 15000f, 33f);
                     var falta = Conferir(quantos);
                     if (falta != "") falhas.Add($"{quando:0} ms ({antes}): {falta}");
                 }
                 Ver($"pular {quantos} em {vezes} momentos", falhas.Count == 0, string.Join(" | ", falhas.Take(4)));
                 registro.AppendLine("      estados: " + string.Join(" ", estados.OrderBy(e => e)));
             }
+
+            // Pular depois de ver o primeiro pacote: nenhuma carta aparece aberta antes de todas chegarem ao lugar.
+            Abrir(tela, x, 10);
+            Ate(tela, () => { if (tela.EsperaToque || tela.Estado == EstadoAbertura.CardReveal) tela.Confirmar(); return tela.Estado == EstadoAbertura.ResultPresentation; }, 20000f, 33f);
+            tela.Pular();
+            int adiantadas = 0, fechadas = 0;
+            Ate(tela, () =>
+            {
+                var naGrade = tela.Cartas.Where(c => c.Visivel).ToList();
+                if (tela.Estado == EstadoAbertura.PackOpening || tela.Estado == EstadoAbertura.CardsEmerging)
+                {
+                    adiantadas += naGrade.Count(c => c.FrenteVisivel);
+                    fechadas = Mathf.Max(fechadas, naGrade.Count);
+                }
+                return tela.Estado == EstadoAbertura.Finished;
+            }, 20000f, 33f);
+            Ver("pular mostra as 50 fechadas antes de virar", adiantadas == 0 && fechadas == 50, $"{adiantadas} abertas antes da hora, {fechadas} fechadas");
 
             // Fechar no meio nunca prende, e da para abrir de novo
             var presos = 0;
@@ -324,20 +401,42 @@ namespace OmniDeck.EditorTools
                 Abrir(tela, x, 10);
                 for (var t = 0f; t < quando; t += 33f)
                 {
-                    if (tela.Estado == EstadoAbertura.AguardandoRasgo && t > 300f) tela.Confirmar();
+                    if (tela.EsperaToque || tela.Estado == EstadoAbertura.CardReveal) tela.Confirmar();
                     if (t > 3500f && t < 3534f) tela.Pular();
                     tela.Avancar(33f);
                 }
                 tela.Fechar();
-                if (tela.gameObject.activeSelf || tela.Estado != EstadoAbertura.Vitrine || tela.Sobras() != "" || tela.Cartas.Any(c => c.Visivel)) presos++;
+                if (tela.gameObject.activeSelf || tela.Estado != EstadoAbertura.Idle || tela.Sobras() != "" || tela.Cartas.Any(c => c.Visivel)) presos++;
             }
             Ver("fechar em 27 momentos nao deixa nada preso", presos == 0, presos.ToString());
+
+            // A carta procurada: em todo caminho a cena acontece, a carta volta ao lugar e nada fica preso.
+            foreach (var (nome, quantos, pular) in new[] { ("1 pacote", 1, 0), ("1 pacote pulando", 1, 1), ("10 pacotes pulando", 10, 1), ("10 pacotes, mostrar tudo", 10, 2) })
+            {
+                AbrirQuerida(tela, x, quantos);
+                Andar(tela, 600f);
+                for (var i = 0; i < pular; i++) { tela.Pular(); Andar(tela, 100f); }
+                bool viu = false, falou = false;
+                for (var t = 0f; tela.Estado != EstadoAbertura.Finished && t < 90000f; t += Quadro)
+                {
+                    if (tela.EsperaToque || tela.Estado == EstadoAbertura.CardReveal) tela.Confirmar();
+                    viu |= tela.Procurando;
+                    falou |= tela.Achou;
+                    tela.Avancar(Quadro);
+                }
+                Andar(tela, 1200f);
+                var falta = Conferir(quantos);
+                Ver("carta procurada, " + nome, falta == "" && tela.Evidenciada && tela.ForaDeOrdem == 0 && !tela.Achou && (pular == 2 || viu && falou), falta + $" cena {viu}, texto {falou}, fora de ordem {tela.ForaDeOrdem}");
+            }
+
+            Abrir(tela, x, 10);
+            Ver("depois da carta procurada, a abertura seguinte comeca limpa", !tela.Sobras().Contains("destaque"), tela.Sobras());
 
             // Claroes, no pior caso: tudo Grand Master, adiantando sem parar
             var gm = new CartaRevelada(x.porNome["leviata-da-fossa"], "grand_master", false, 1);
             tela.Abrir(tela.pecas.Economia.pacotes[0], new[] { new PacoteAberto(Enumerable.Repeat(gm, 5).ToList()) }, x, x, 0, 0);
             float agora = 0f, ultimo = 0f, forte = 0f;
-            for (; tela.Estado != EstadoAbertura.Resumo && agora < 60000f; agora += Quadro)
+            for (; tela.Estado != EstadoAbertura.Finished && agora < 60000f; agora += Quadro)
             {
                 if ((int)(agora / Quadro) % 3 == 0) tela.Confirmar();
                 tela.Avancar(Quadro);
@@ -352,8 +451,9 @@ namespace OmniDeck.EditorTools
             tela.Calmo = true;
             Abrir(tela, x, 1);
             Rasgar(tela);
+            tela.AbrirTodas();
             var quieta = true;
-            Ate(tela, () => { quieta &= tela.Brilho.Clareando < 0.003f && !tela.Brilho.Tremendo; return tela.Estado == EstadoAbertura.Resumo; });
+            Ate(tela, () => { quieta &= tela.Brilho.Clareando < 0.003f && !tela.Brilho.Tremendo; return tela.Estado == EstadoAbertura.Finished; });
             var calma = Conferir(1);
             Ver("movimento reduzido: sem clarao nem tremor, e termina", quieta && calma == "", calma);
             tela.Calmo = false;
@@ -376,7 +476,7 @@ namespace OmniDeck.EditorTools
             var pacotes = servico.AbrirAsync(pacote.id, 10, operacao).Result;
             tela.Abrir(pacote, pacotes, x, x, 0, servico.Moedas);
             tela.Pular();
-            Ate(tela, () => tela.Estado == EstadoAbertura.Resumo);
+            Ate(tela, () => tela.Estado == EstadoAbertura.Finished);
             var cartas = pacotes.SelectMany(p => p.Cartas).ToList();
             Ver("cena com o servico: 50 cartas, uma cobranca", servico.Moedas == 0 && tela.Cartas.Select(c => c.Dados).SequenceEqual(cartas) && cartas.All(c => servico.Copias(c.CartaId) > 0));
             File.Delete(arquivo);

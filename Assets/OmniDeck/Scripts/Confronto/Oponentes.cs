@@ -12,6 +12,8 @@ namespace OmniDeck.Confronto
     public sealed class Oponente
     {
         public string id, deckBot, nome, estilo, texto, cor, retrato;
+        /// <summary>Quando o oponente e um personagem: a serie dele e o nome do deck com que joga.</summary>
+        public string serie, deck;
         public string[] categorias = Array.Empty<string>();
         public int dificuldade;
         /// <summary>Linha de comando do robo, como esta no bot.conf.</summary>
@@ -25,12 +27,12 @@ namespace OmniDeck.Confronto
         sealed class Arquivo { public List<Categoria> categorias; public List<Oponente> oponentes; }
 
         public const string Favoritos = "F";
+        /// <summary>Silhueta neutra para quem esta sem retrato.</summary>
+        public const string Reserva = "reserva.png";
         const string Rush = "R";
 
         public readonly List<Categoria> Categorias;
         public readonly List<Oponente> Todos = new List<Oponente>();
-        /// <summary>Comando do robo que joga com qualquer deck; nulo se o bot.conf nao tiver um.</summary>
-        public readonly string Generico;
         /// <summary>Robos sem entrada no oponentes.json. Quem chama registra no log.</summary>
         public readonly List<string> SemEntrada = new List<string>();
         /// <summary>Robos do bot.conf sem robo para o deck, ou com carta que o banco nao tem: ficam fora da tela.</summary>
@@ -41,14 +43,10 @@ namespace OmniDeck.Confronto
         {
             var arquivo = JsonConvert.DeserializeObject<Arquivo>(json);
             var porDeck = arquivo.oponentes.ToDictionary(o => o.deckBot);
-            var retratos = arquivo.oponentes.Select(o => o.retrato).ToList();
             foreach (var (nome, comando, descricao, marcas) in Robos(botConf))
             {
-                if (marcas.Contains("SELECT_DECKFILE"))
-                {
-                    Generico = comando;
+                if (marcas.Contains("SELECT_DECKFILE")) // joga com qualquer deck: aqui cada oponente usa o proprio
                     continue;
-                }
                 var deck = Regex.Match(comando, "Deck='([^']*)'");
                 if (!deck.Success) // linhas de sorteio: viraram o cartao Surpresa
                     continue;
@@ -66,10 +64,11 @@ namespace OmniDeck.Confronto
                     {
                         id = deck.Groups[1].Value.ToLowerInvariant(), deckBot = deck.Groups[1].Value, nome = nome, texto = descricao, estilo = string.Empty, cor = "#2f6fc0",
                         categorias = categorias.Select(c => c.id).ToArray(), dificuldade = categorias.Select(c => int.TryParse(c.id, out var n) ? n : 0).DefaultIfEmpty(0).Max(),
-                        retrato = retratos[(int)(Resumo(nome) % (uint)retratos.Count)]
+                        retrato = Reserva // a imagem de um personagem nunca aparece com outro nome
                     };
                 }
-                oponente.comando = comando;
+                // No duelo o robo entra com o nome do personagem.
+                oponente.comando = oponente.serie == null ? comando : Regex.Replace(comando, "Name='[^']*'", "Name='" + oponente.nome + "'");
                 if (!Todos.Contains(oponente))
                     Todos.Add(oponente);
             }
@@ -87,9 +86,6 @@ namespace OmniDeck.Confronto
                     yield return (l[i].TrimStart('!'), l[i + 1], l[i + 2], l[i + 3].Split(' '));
         }
 
-        // string.GetHashCode muda a cada execucao; o retrato tem de ser sempre o mesmo.
-        static uint Resumo(string texto) => texto.Aggregate(2166136261u, (h, c) => unchecked((h ^ c) * 16777619u));
-
         public Oponente De(string id) => Todos.FirstOrDefault(o => o.id == id);
 
         /// <param name="categoria">Vazio para todas, ou o id de uma categoria, ou Favoritos.</param>
@@ -97,7 +93,7 @@ namespace OmniDeck.Confronto
         {
             var procura = Normal(busca ?? string.Empty);
             return Todos.Where(o => string.IsNullOrEmpty(categoria) || (categoria == Favoritos ? favoritos.Contains(o.id) : o.categorias.Contains(categoria)))
-                .Where(o => procura.Length == 0 || Normal(o.nome + " " + o.estilo + " " + o.deckBot).Contains(procura)).ToList();
+                .Where(o => procura.Length == 0 || Normal(string.Join(" ", o.nome, o.estilo, o.deckBot, o.deck, o.serie)).Contains(procura)).ToList();
         }
 
         public static string Normal(string texto) =>

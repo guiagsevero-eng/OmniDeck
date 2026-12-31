@@ -260,7 +260,7 @@ namespace OmniDeck.Decks
             var alvo = rect.gameObject.AddComponent<Image>();
             alvo.color = Color.clear;
             var botao = rect.gameObject.AddComponent<BotaoEditor>();
-            var normal = estilo == null ? null : ativo ? estilo + (estilo == "chip" || estilo == "aba" ? ligado ? "_ligado" : "_desligado" : ligado ? "_hover" : "_normal") : estilo + "_desativado";
+            var normal = estilo == null ? null : ativo ? estilo + (estilo == "chip" || estilo == "aba" ? ligado ? "_ligado" : "_desligado" : ligado ? "_hover" : "_normal") : estilo == "chip" ? "chip_desligado" : estilo + "_desativado"; // o chip nao tem desenho proprio de desativado: muda so a cor da letra
             if (estilo == "aba")
                 normal = ligado ? "aba_ligada" : "aba_desligada";
             botao.Preparar(this, normal, estilo == null || !ativo || ligado && estilo != "botao" ? null : estilo + "_hover",
@@ -297,6 +297,28 @@ namespace OmniDeck.Decks
         public bool Ativo => acao != null;
         /// <summary>Acao do botao direito do mouse, quando existe.</summary>
         public Action Direito { get; set; }
+        /// <summary>Qualquer botao do mouse segurado: faz isto uma vez, ainda apertado, e o clique que vem ao soltar nao vale.</summary>
+        public Action Segurado { get; set; }
+        /// <summary>Tempo ate valer. Maior que o de um clique calmo, para quem aperta e logo arrasta nao ganhar uma copia.</summary>
+        public const float TempoSegurando = 0.45f;
+        Coroutine contagem;
+        /// <summary>Este aperto ja fez a acao de segurar.</summary>
+        internal bool Segurou { get; private set; }
+
+        internal void PararDeSegurar()
+        {
+            if (contagem != null)
+                StopCoroutine(contagem);
+            contagem = null;
+        }
+
+        System.Collections.IEnumerator Contar()
+        {
+            yield return new WaitForSecondsRealtime(TempoSegurando);
+            contagem = null;
+            Segurou = true;
+            Segurado?.Invoke();
+        }
         /// <summary>O mouse entrou (verdadeiro) ou saiu.</summary>
         public Action<bool> Passou { get; set; }
         /// <summary>A carta que este botao mostra, quando e uma.</summary>
@@ -318,9 +340,23 @@ namespace OmniDeck.Decks
             if (desenho == null)
                 return;
             peca = pincel.Peca(transform, desenho, 0f, 0f, w, h);
+            if (desenho.StartsWith("primario"))
+                peca.color = TomLegivel();
             normal = peca.sprite;
             hover = comMouse == null ? normal : pincel.Pecas["pecas/" + comMouse];
             pressionado = apertando == null ? hover : pincel.Pecas["pecas/" + apertando];
+        }
+
+        // Cor do papel de parede clara demais (amarelo, verde-limao) apaga o texto branco: escurece o botao ate dar para ler.
+        static Color TomLegivel()
+        {
+            var tema = Shader.GetGlobalVector("_OmniTema");
+            if (tema.z < 0.5f)
+                return Color.white;
+            var cor = Color.HSVToRGB(Mathf.Repeat(tema.x, 1f), Mathf.Clamp01(0.85f * tema.y), 1f).linear;
+            var luz = 0.2126f * cor.r + 0.7152f * cor.g + 0.0722f * cor.b;
+            var tom = luz <= 0.25f ? 1f : Mathf.Pow(0.25f / luz, 1f / 2.2f);
+            return new Color(tom, tom, tom, 1f);
         }
 
         void Pintar()
@@ -342,11 +378,25 @@ namespace OmniDeck.Decks
         public void Acionar() => acao?.Invoke();
 
         public void OnPointerEnter(PointerEventData e) => Focar(true);
-        public void OnPointerExit(PointerEventData e) => Focar(false);
-        public void OnPointerDown(PointerEventData e) { apertado = e.button == PointerEventData.InputButton.Left; Pintar(); }
-        public void OnPointerUp(PointerEventData e) { apertado = false; Pintar(); }
+        public void OnPointerExit(PointerEventData e) { PararDeSegurar(); Focar(false); }
+        public void OnPointerDown(PointerEventData e) 
+        {
+            apertado = e.button == PointerEventData.InputButton.Left;
+            Pintar();
+            PararDeSegurar();
+            Segurou = false;
+            if (Segurado != null && e.button != PointerEventData.InputButton.Middle)
+                contagem = StartCoroutine(Contar());
+        }
+        public void OnPointerUp(PointerEventData e) { PararDeSegurar(); apertado = false; Pintar(); }
         public void OnPointerClick(PointerEventData e)
         {
+            PararDeSegurar();
+            if (Segurou)
+            {
+                Segurou = false;
+                return;
+            }
             if (e.button == PointerEventData.InputButton.Left)
                 Acionar();
             else if (e.button == PointerEventData.InputButton.Right)

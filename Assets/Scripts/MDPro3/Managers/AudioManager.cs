@@ -130,8 +130,12 @@ namespace MDPro3
                 voice.PlayOneShot(clip);
         }
 
+        /// <summary>Falas tocadas desde que o jogo abriu; usado pelos testes.</summary>
+        public static int falasTocadas;
+
         public static void PlayVoice(AudioClip clip)
         {
+            falasTocadas++;
             voice.PlayOneShot(clip);
         }
 

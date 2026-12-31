@@ -4,6 +4,7 @@ A|D:\Games\OmniDeck\build-next|.|OmniDeck_BurstDebugInformation_DoNotShip/,Data/
 A|D:\Games\OmniDeck\resources\StandaloneWindows64|OmniDeck_Data/StandaloneWindows64|
 A|D:\Games\OmniDeck\resources\Picture|Picture|
 A|D:\Games\OmniDeck\resources\Cosmetics|Cosmetics|
+A|D:\Games\OmniDeck\resources\Sound|Sound|
 A|D:\Games\OmniDeck\build\Data|Data|perfis/,economia.json,economia.json.bak,config.conf,hosts.conf,Rarity.json,Settings.json
 I|D:\Games\OmniDeck\build\Data\Settings.json|Data/Settings.json|
 A|D:\Games\OmniDeck\build\Puzzle|Puzzle|

@@ -20,6 +20,8 @@ namespace WindBot.Game
         public Deck Deck { get; private set; }
 
         private GameAI _ai;
+        /// <summary>O que o robo sabe do duelo. O motor de evolucao le daqui, e nao do servidor.</summary>
+        internal Duel Duel => _duel;
 
         private IDictionary<StocMessage, Action<BinaryReader>> _packets;
         private IDictionary<GameMessage, Action<BinaryReader>> _messages;

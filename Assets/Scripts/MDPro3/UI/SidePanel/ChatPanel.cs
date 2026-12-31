@@ -158,7 +158,7 @@ namespace MDPro3.UI
                 case PlayerPosition.Me:
                     item = Instantiate(chatItemMe);
                     item.transform.GetChild(2).GetComponent<Image>().material = Appearance.duelFrameMat0;
-                    item.transform.GetChild(2).GetComponent<Image>().sprite = Appearance.duelFace0;
+                    item.transform.GetChild(2).GetComponent<Image>().sprite = OmniDeck.Perfil.Personagens.Meu(Appearance.duelFace0);
                     break;
                 case PlayerPosition.MyTag:
                     item = Instantiate(chatItemMe);
@@ -168,7 +168,7 @@ namespace MDPro3.UI
                 case PlayerPosition.Op:
                     item = Instantiate(chatItemOp);
                     item.transform.GetChild(2).GetComponent<Image>().material = Appearance.duelFrameMat1;
-                    item.transform.GetChild(2).GetComponent<Image>().sprite = Appearance.duelFace1;
+                    item.transform.GetChild(2).GetComponent<Image>().sprite = OmniDeck.Perfil.Personagens.Oponente(Appearance.duelFace1);
                     break;
                 case PlayerPosition.OpTag:
                     item = Instantiate(chatItemOp);

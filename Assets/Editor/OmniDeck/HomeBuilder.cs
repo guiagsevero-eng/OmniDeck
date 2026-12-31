@@ -162,6 +162,17 @@ namespace OmniDeck.EditorTools
             photo.rectTransform.offsetMin = photo.rectTransform.offsetMax = Vector2.zero;
             photo.raycastTarget = false;
             photo.enabled = false;
+            // O avatar abre o perfil.
+            avatar.GetComponent<Image>().raycastTarget = true;
+            var brilho = Placed(avatar, "realce", layout["imagens"].First(i => (string)i["id"] == "avatar"));
+            brilho.rectTransform.SetAsLastSibling();
+            (brilho.rectTransform.anchorMin, brilho.rectTransform.anchorMax) = (Vector2.zero, Vector2.one);
+            brilho.rectTransform.offsetMin = brilho.rectTransform.offsetMax = Vector2.zero;
+            brilho.material = Load<Material>(MaterialPath + "TemaAditivo.mat");
+            brilho.color = new Color(1f, 1f, 1f, 0f);
+            var perfil = Element((RectTransform)avatar, ElementoHome.Tipo.Icone, "abrir_perfil");
+            perfil.brilhoHover = brilho;
+            perfil.focavel = true;
 
             foreach (var item in layout["topo"])
                 Icon(top, (string)item["id"], item, true);

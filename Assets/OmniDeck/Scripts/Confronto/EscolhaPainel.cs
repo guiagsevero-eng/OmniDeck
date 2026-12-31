@@ -53,8 +53,8 @@ namespace OmniDeck.Confronto
             var estilo = o == null ? T("Sorteio") : o.estilo;
             if (o != null)
             {
-                Losangos(painel, o.dificuldade, x, 423f, 22f, 20f);
-                x += 112f;
+                Nivel(painel, o.dificuldade, x, 419f, 30f, 24f);
+                x += 128f;
                 var nomes = string.Join(", ", o.categorias.Select(id => contexto.Oponentes.Categorias.FirstOrDefault(c => c.id == id)?.nome).Where(n => n != null).Select(n => T(n)));
                 var w = p.Largura(nomes, 18f, false);
                 p.Texto(painel, "categoria", x, 420f, w, 28f, nomes, 18f, Cor("#cfe0f5"));
@@ -65,22 +65,68 @@ namespace OmniDeck.Confronto
                 var w = p.Largura(estilo, 17f, true);
                 p.Forma(painel, "etiqueta", x, 420f, w + 26f, 27f, Cor("#1c3560"), 13f);
                 p.Texto(painel, "estilo", x + 13f, 420f, w, 27f, estilo, 17f, Color.white, true);
+                x += w + 38f;
             }
-            p.Paragrafo(painel, "texto", 24f, 462f, 498f, 58f, o == null ? T("Sorteia entre os [?] oponentes desta lista. Você só descobre no confronto.", achados.Count) : o.texto, 20f, 28f, Cor("#e3edf9"));
+            if (o?.serie != null)
+                p.Texto(painel, "serie", x, 420f, 522f - x, 28f, o.serie, 17f, Cor("#a9bddb")).overflowMode = TextOverflowModes.Ellipsis;
+            p.Paragrafo(painel, "texto", 24f, 462f, 498f, 58f, o == null ? T("Sorteia entre todos os [?] oponentes. Você só descobre no confronto.", contexto.Oponentes.Todos.Count) : o.texto, 20f, 28f, Cor("#e3edf9"));
             p.Imagem(painel, "confronto/icones/trofeu", 24f, 528f, 24f, 24f);
             p.Texto(painel, "historico", 57f, 528f, 460f, 25f, Historico(o), 18f, Cor("#a9bddb"));
 
-            var meu = contexto.MeuDeck;
-            Linha(painel, "deck", 566f, meu?.Caixa, null, T("Seu deck"), meu?.Nome ?? T("Nenhum deck"), meu == null ? T("Crie um deck para jogar") : meu.Motivo ?? T("[?] cartas, pronto para jogar", meu.Cartas),
-                meu != null && meu.Motivo == null ? "#5fe39c" : "#ff8a94", T("Trocar"), contexto.Decks.Count > 0, () => EscolherDeck(false));
-            Linha(painel, "deck_dele", 650f, DeckDele?.Caixa, "bot", T("Deck do oponente"), DeckDele?.Nome ?? T("O deck dele"), null, null, T("Trocar"), o != null && contexto.Oponentes.Generico != null, () => EscolherDeck(true));
-            Linha(painel, "regras", 734f, null, "regras", T("Regras"), T(Regras.Padrao ? "Padrão" : "Personalizadas"), T("Mão de [?], compra [?]", Regras.Mao, Regras.Compra), "#a3b8d6", T("Ajustar"), true, AbrirRegras);
+            MeuDeck(painel, 580f);
+            Linha(painel, "regras", 732f, "regras", T("Regras"), T(Regras.Padrao ? "Padrão" : "Personalizadas"), T("Banimentos [?], mão de [?], compra [?]", contexto.Lista, Regras.Mao, Regras.Compra), T("Ajustar"), AbrirRegras);
 
-            var pode = meu != null && meu.Motivo == null;
-            var duelar = p.Vazio(painel, "duelar", "primario", 24f, 842f, 498f, 82f, () => Duelar?.Invoke(), pode);
-            var rotulo = p.Texto(duelar.transform, "texto", 0f, 0f, 498f, 82f, pode ? T("DUELAR") : T("Escolha um deck válido"), pode ? 34f : 20f, pode ? Color.white : Cor("#5f7396"), true, HorizontalAlignmentOptions.Center);
-            if (pode)
+            var duelar = p.Vazio(painel, "duelar", "primario", 24f, 854f, 498f, 82f, () => Duelar?.Invoke(), Pode);
+            var rotulo = p.Texto(duelar.transform, "texto", 0f, 0f, 498f, 82f, Pode ? T("DUELAR") : contexto.Decks.Count == 0 ? T("Crie um deck para jogar") : T("Seu deck não está pronto"), Pode ? 34f : 20f,
+                Pode ? Color.white : Cor("#5f7396"), true, HorizontalAlignmentOptions.Center);
+            if (Pode)
                 rotulo.font = titulo;
+        }
+
+        // O deck do jogador: a previa, o nome que abre o editor e, se ele nao pode duelar, o motivo em vermelho.
+        void MeuDeck(Transform painel, float y)
+        {
+            var meu = contexto.MeuDeck;
+            var nenhum = contexto.Decks.Count == 0;
+            p.Forma(painel, "risco", 24f, y, 498f, 1f, Cor("#24405f"), 0f);
+            var trocar = p.Botao(painel, "trocar_deck", "botao", 0f, y + 43f, 46f, null, nenhum ? T("Criar") : T("Trocar"), () => { if (nenhum) contexto.EditarDeck(null, false); else EscolherDeck(); });
+            NoCanto(trocar, 522f, y + 43f);
+            var w = 522f - ((RectTransform)trocar.transform).sizeDelta.x - 10f - 20f;
+            var pronto = meu != null && meu.Motivo == null;
+            const float h = 122f;
+            if (!pronto)
+                p.Forma(painel, "alerta", 20f, y + 5f, w, h, Cor("#3a1420"), 10f, Cor("#ff5a6a"), 2f);
+            var nome = p.Vazio(painel, "editar_deck", null, 20f, y + 5f, w, h, () => contexto.EditarDeck(meu?.Nome, false));
+            nome.Fundo(p.Forma(nome.transform, "sobre", 0f, 0f, w, h, Cor("#1f3d6b"), 10f), false);
+            if (meu != null)
+                PreviaDoDeck(nome.transform, meu, 6f, 8f, 106f);
+            else
+                p.Imagem(nome.transform, "icones/alerta", 48f, 35f, 52f, 52f);
+            const float x = 156f;
+            p.Texto(nome.transform, "rotulo", x, 17f, 100f, 22f, T("Seu deck"), 16f, Cor("#a3b8d6"));
+            p.Imagem(nome.transform, "icones/editar", x + p.Largura(T("Seu deck"), 16f, false) + 9f, 19f, 18f, 18f);
+            p.Texto(nome.transform, "valor", x, 37f, w - x - 8f, 33f, meu?.Nome ?? T(nenhum ? "Nenhum deck" : "Escolha um deck"), 20f, p.Do("texto"), true).overflowMode = TextOverflowModes.Ellipsis;
+            p.Paragrafo(nome.transform, "detalhe", x, 68f, w - x - 8f, 42f, meu == null ? T(nenhum ? "Clique para montar o primeiro" : "Clique em Trocar") : meu.Motivo ?? T("[?] cartas, pronto para jogar", meu.Cartas),
+                16f, 20f, Cor(pronto ? "#5fe39c" : "#ff8a94"), !pronto);
+        }
+
+        /// <summary>A mesma peca da lista de decks: a caixa e as 3 cartas. Apagada quando o deck nao pode duelar, como na lista.</summary>
+        void PreviaDoDeck(Transform pai, DeckGuardado deck, float x, float y, float altura)
+        {
+            var (caixa, cartas) = PecaDoDeck.Criar(contexto.ItemDaListaDeDecks, p.Caixa(pai, "previa", x, y, PecaDoDeck.LarguraPara(altura), altura), altura);
+            if (deck.Motivo != null)
+                caixa.material = Resources.Load<Material>("DeckApagado");
+            contexto.Previa(deck, caixa, cartas);
+        }
+
+        /// <summary>So a caixa do deck, para o confronto.</summary>
+        internal void PorCaixa(Transform pai, DeckGuardado deck, float x, float y, float w, float h) => contexto.Previa(deck, CaixaDoDeck(pai, x, y, w, h), Array.Empty<RawImage>());
+
+        Image CaixaDoDeck(Transform pai, float x, float y, float w, float h)
+        {
+            var caixa = p.Caixa(pai, "caixa", x, y, w, h).gameObject.AddComponent<Image>();
+            (caixa.preserveAspect, caixa.raycastTarget, caixa.enabled) = (true, false, false);
+            return caixa;
         }
 
         string Historico(Oponente o)
@@ -91,22 +137,15 @@ namespace OmniDeck.Confronto
             return v + d == 0 ? T("Vocês ainda não se enfrentaram") : T(v == 1 ? "[?] vitória" : "[?] vitórias", v) + ", " + T(d == 1 ? "[?] derrota" : "[?] derrotas", d);
         }
 
-        void Linha(Transform painel, string nome, float y, string caixa, string icone, string rotulo, string valor, string detalhe, string corDoDetalhe, string botao, bool ativo, Action acao)
+        void Linha(Transform painel, string nome, float y, string icone, string rotulo, string valor, string detalhe, string botao, Action acao)
         {
             p.Forma(painel, "risco", 24f, y, 498f, 1f, Cor("#24405f"), 0f);
-            if (caixa != null)
-                Pincel.SemTema(p.Imagem(painel, caixa, 24f + (62f - 54.7f) / 2f, y + 12f, 54.7f, 62f));
-            else
-                p.Imagem(painel, "confronto/icones/" + (icone ?? "bot"), 35f, y + 23f, 40f, 40f, 0.9f);
-            var b = p.Botao(painel, "trocar_" + nome, "botao", 0f, y + 20f, 46f, null, botao, acao, ativo: ativo);
-            var rect = (RectTransform)b.transform;
-            rect.anchoredPosition = new Vector2(522f - rect.sizeDelta.x, -(y + 20f));
-            var w = 522f - rect.sizeDelta.x - 12f - 98f;
-            var topo = detalhe == null ? y + 19f : y + 8f;
+            var w = 424f - ((RectTransform)NoCanto(p.Botao(painel, "trocar_" + nome, "botao", 0f, y + 20f, 46f, null, botao, acao), 522f, y + 20f).transform).sizeDelta.x - 12f;
+            p.Imagem(painel, "confronto/icones/" + icone, 35f, y + 23f, 40f, 40f, 0.9f);
+            var topo = y + 8f;
             p.Texto(painel, "rotulo", 98f, topo, w, 22f, rotulo, 16f, Cor("#a3b8d6"));
             p.Texto(painel, "valor", 98f, topo + 18f, w, 33f, valor, 20f, p.Do("texto"), true).overflowMode = TextOverflowModes.Ellipsis;
-            if (detalhe != null)
-                p.Texto(painel, "detalhe", 98f, topo + 44f, w, 28f, detalhe, 16f, Cor(corDoDetalhe)).overflowMode = TextOverflowModes.Ellipsis;
+            p.Texto(painel, "detalhe", 98f, topo + 44f, w, 28f, detalhe, 16f, Cor("#a3b8d6")).overflowMode = TextOverflowModes.Ellipsis;
         }
 
         // ---------------------------------------------------------------- janelas
@@ -133,56 +172,50 @@ namespace OmniDeck.Confronto
             return botao;
         }
 
-        public void EscolherDeck(bool dele)
+        public void EscolherDeck()
         {
             const float w = 760f, passo = 208.5f, largura = 225f;
             const int visiveis = 3;
-            var decks = contexto.Decks;
-            var total = decks.Count + (dele ? 1 : 0);
-            var linhas = (total + 2) / 3;
+            // Na ordem de OrdemDosDecks; o em uso tem contorno dourado e a lista abre rolada ate ele.
+            var decks = contexto.Decks.ToList();
+            var linhas = Mathf.Max(1, (decks.Count + 2) / 3);
             var alturaDaLista = Mathf.Min(linhas, visiveis) * passo - 12f;
-            var h = 79f + alturaDaLista + (dele ? 46f : 0f) + 20f + 46f + 26f;
+            var h = 79f + alturaDaLista + 20f + 46f + 26f;
             var caixa = Janela("decks", w, h);
-            p.Texto(caixa, "titulo", 30f, 26f, w - 60f, 38f, dele ? T("Deck do oponente") : T("Seu deck"), 27f, p.Do("texto"), true);
+            p.Texto(caixa, "titulo", 30f, 26f, w - 60f, 38f, T("Seu deck"), 27f, p.Do("texto"), true);
             var lista = RolagemEditor.Criar(p, caixa, "lista", 26f, 75f, 720f, alturaDaLista + 8f, 710f);
             lista.Passo = passo;
             lista.Medir(alturaDaLista + 8f, linhas * passo - 4f);
             BotaoEditor atual = null;
-            for (var i = 0; i < total; i++)
+            for (var i = 0; i < decks.Count; i++)
             {
-                var deck = dele ? i == 0 ? null : decks[i - 1] : decks[i];
-                var marcado = dele ? deck?.Nome == DeckDele?.Nome : deck.Nome == contexto.MeuDeck?.Nome;
-                var botao = p.Vazio(lista.Conteudo, "deck_" + i, null, 4f + i % 3 * 237.5f, 4f + i / 3 * passo, largura, 196f, () =>
+                var deck = decks[i];
+                var marcado = deck.Nome == contexto.MeuDeck?.Nome;
+                float x = 4f + i % 3 * 237.5f, y = 4f + i / 3 * passo;
+                var botao = p.Vazio(lista.Conteudo, "deck_" + i, null, x, y, largura, 196f, () =>
                 {
-                    if (dele)
-                        DeckDele = deck;
-                    else
-                        contexto.UsarDeck(deck.Nome);
+                    contexto.UsarDeck(deck.Nome);
                     Fechar();
                 });
-                p.Forma(botao.transform, "fundo", 0f, 0f, largura, 196f, Cor("#0c1930"), 8f, marcado ? Cor("#ffd24a") : Cor("#2a4264"), 2f);
+                p.Forma(botao.transform, "fundo", 0f, 0f, largura, 196f, Cor("#0c1930"), 8f, Cor(marcado ? "#ffd24a" : deck.Motivo != null ? "#8a3040" : "#2a4264"), 2f);
                 botao.Fundo(p.Forma(botao.transform, "sobre", 0f, 0f, largura, 196f, Cor("#1f3d6b"), 8f), false);
-                if (deck == null)
-                    p.Imagem(botao.transform, "confronto/icones/bot", (largura - 80f) / 2f, 26f, 80f, 80f);
-                else
-                    Pincel.SemTema(p.Imagem(botao.transform, deck.Caixa, (largura - 91.8f) / 2f, 14f, 91.8f, 104f));
-                p.Texto(botao.transform, "nome", 10f, 128f, largura - 20f, 32f, deck?.Nome ?? T("O deck dele"), 18f, p.Do("texto"), true, HorizontalAlignmentOptions.Center).overflowMode = TextOverflowModes.Ellipsis;
-                p.Paragrafo(botao.transform, "cartas", 8f, 154f, largura - 16f, 40f, deck == null ? T("Feito para esse oponente") : deck.Motivo != null && !dele ? deck.Motivo : T("[?] cartas", deck.Cartas),
-                    15f, 19f, Cor(deck?.Motivo != null && !dele ? "#ff8a94" : "#a3b8d6"), false, HorizontalAlignmentOptions.Center);
+                PreviaDoDeck(botao.transform, deck, (largura - PecaDoDeck.LarguraPara(110f)) / 2f, 12f, 110f);
+                p.Texto(botao.transform, "nome", 10f, 128f, largura - 20f, 32f, deck.Nome, 18f, p.Do("texto"), true, HorizontalAlignmentOptions.Center).overflowMode = TextOverflowModes.Ellipsis;
+                p.Paragrafo(botao.transform, "cartas", 8f, 154f, largura - 16f, 40f, deck.Motivo ?? T("[?] cartas", deck.Cartas), 15f, 19f, Cor(deck.Motivo != null ? "#ff8a94" : "#a3b8d6"), false, HorizontalAlignmentOptions.Center);
+                p.Botao(lista.Conteudo, "editar_" + i, "botao", x + largura - 46f, y + 6f, 40f, "editar", null, () => contexto.EditarDeck(deck.Nome, true), 40f, ladoIcone: 22f);
                 if (marcado)
                     atual = botao;
             }
-            if (dele)
-                p.Texto(caixa, "aviso", 30f, 79f + alturaDaLista + 12f, w - 60f, 30f, T("Com outro deck, o oponente joga de um jeito genérico, sem os combos próprios."), 17f, Cor("#cfe0f5"));
-            NoCanto(p.Botao(caixa, "fechar", "botao", 0f, h - 72f, 46f, null, T("Fechar"), Fechar), w - 30f, h - 72f);
+            var fechar = NoCanto(p.Botao(caixa, "fechar", "botao", 0f, h - 72f, 46f, null, T("Fechar"), Fechar), w - 30f, h - 72f);
+            p.Botao(caixa, "novo", "botao", 30f, h - 72f, 46f, "mais", T("Criar deck"), () => contexto.EditarDeck(null, true));
             if (atual != null)
                 lista.Mostrar(-((RectTransform)atual.transform).anchoredPosition.y - 4f, -((RectTransform)atual.transform).anchoredPosition.y + 200f);
-            foco.Ir(atual);
+            foco.Ir(atual != null ? atual : fechar);
         }
 
         public void AbrirRegras()
         {
-            const float w = 760f, h = 433f;
+            const float w = 760f, h = 499f;
             var antes = foco.Atual != null && JanelaAberta ? foco.Atual.name : null;
             var caixa = Janela("regras", w, h);
             p.Texto(caixa, "titulo", 30f, 26f, w - 60f, 38f, T("Regras deste duelo"), 27f, p.Do("texto"), true);
@@ -199,18 +232,24 @@ namespace OmniDeck.Confronto
             void Numero(int i, string nome, string rotulo, int valor, int minimo, int maximo, Action<int> mudar)
             {
                 var item = Item(i, rotulo, null);
-                void Por(int v) { mudar(v); AbrirRegras(); }
+                void Por(int v) { mudar(v); contexto.GuardarRegras(); AbrirRegras(); }
                 p.Botao(item, nome + "_menos", "botao", w - 182f, 11f, 46f, "menos", null, () => Por(valor - 1), 46f, ativo: valor > minimo);
                 p.Texto(item, nome, w - 136f, 1f, 60f, 66f, valor.ToString(), 25f, p.Do("texto"), true, HorizontalAlignmentOptions.Center);
                 p.Botao(item, nome + "_mais", "botao", w - 76f, 11f, 46f, "mais", null, () => Por(valor + 1), 46f, ativo: valor < maximo);
             }
-            Numero(1, "mao", T("Mão inicial"), Regras.Mao, 1, 10, v => Regras.Mao = v);
-            Numero(2, "compra", T("Cartas por compra"), Regras.Compra, 1, 5, v => Regras.Compra = v);
-            var chave = p.Vazio(Item(3, T("Embaralhar os decks"), T("Desligue para testar uma mão específica")), "embaralhar", null, w - 96f, 16f, 66f, 36f, () => { Regras.Embaralhar = !Regras.Embaralhar; AbrirRegras(); });
+            var listas = Item(1, T("Lista de banimentos"), contexto.DataDaLista == null ? T("Todas as cartas liberadas, até 3 cópias de cada.") : T("Edição [?]. Vale para o seu deck e o do oponente.", contexto.DataDaLista));
+            for (var i = 0; i < contexto.Listas.Count; i++)
+            {
+                var regiao = contexto.Listas[i];
+                p.Botao(listas, "lista_" + regiao, "chip", w - 30f - (contexto.Listas.Count - i) * 96f + 8f, 11f, 46f, null, regiao, () => { contexto.Lista = regiao; AbrirRegras(); }, 88f, ligado: regiao == contexto.Lista);
+            }
+            Numero(2, "mao", T("Mão inicial"), Regras.Mao, 1, 10, v => Regras.Mao = v);
+            Numero(3, "compra", T("Cartas por compra"), Regras.Compra, 1, 5, v => Regras.Compra = v);
+            var chave = p.Vazio(Item(4, T("Embaralhar os decks"), T("Desligue para testar uma mão específica")), "embaralhar", null, w - 96f, 16f, 66f, 36f, () => { Regras.Embaralhar = !Regras.Embaralhar; contexto.GuardarRegras(); AbrirRegras(); });
             p.Forma(chave.transform, "trilho", 0f, 0f, 66f, 36f, Cor(Regras.Embaralhar ? "#0f62c4" : "#1c2c48"), 18f, Cor(Regras.Embaralhar ? "#8fe6ff" : "#35507a"), 2f);
             p.Forma(chave.transform, "bola", Regras.Embaralhar ? 36f : 6f, 6f, 24f, 24f, Regras.Embaralhar ? Color.white : Cor("#8fa8cc"), 12f);
-            var pronto = NoCanto(p.Botao(caixa, "pronto", "primario", 0f, 0f, 46f, null, T("Pronto"), Fechar), w - 30f, 362f);
-            NoCanto(p.Botao(caixa, "padrao", "botao", 0f, 0f, 46f, null, T("Voltar ao padrão"), () => { Regras = new RegrasDoDuelo(); AbrirRegras(); }, ativo: !Regras.Padrao), w - 30f - ((RectTransform)pronto.transform).sizeDelta.x - 11f, 362f);
+            var pronto = NoCanto(p.Botao(caixa, "pronto", "primario", 0f, 0f, 46f, null, T("Pronto"), Fechar), w - 30f, 428f);
+            NoCanto(p.Botao(caixa, "padrao", "botao", 0f, 0f, 46f, null, T("Voltar ao padrão"), () => { contexto.Regras = new RegrasDoDuelo(); AbrirRegras(); }, ativo: !Regras.Padrao), w - 30f - ((RectTransform)pronto.transform).sizeDelta.x - 11f, 428f);
             foco.Ir(antes == null ? pronto : caixa.GetComponentsInChildren<BotaoEditor>().FirstOrDefault(b => b.name == antes && b.Ativo) ?? pronto);
         }
     }

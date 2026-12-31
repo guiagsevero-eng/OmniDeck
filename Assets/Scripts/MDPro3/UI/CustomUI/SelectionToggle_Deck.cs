@@ -80,7 +80,9 @@ namespace MDPro3.UI
             if (enumeratorCase != null)
                 StopCoroutine(enumeratorCase);
             enumeratorCase = RefreshDeckCaseAsync();
-            StartCoroutine(enumeratorCase);
+            // Quadro reciclado fora da tela nao roda corrotina; ele se atualiza de novo quando voltar.
+            if (gameObject.activeInHierarchy)
+                StartCoroutine(enumeratorCase);
 
             refreshed = false;
             if (pickuping)
@@ -140,6 +142,8 @@ namespace MDPro3.UI
             if (card0 != 0)
             {
                 var task = TextureManager.LoadCardAsync(card0, true);
+                if (!task.IsCompleted)
+                    cardImage0.texture = TextureManager.Verso;
                 while (!task.IsCompleted)
                     yield return null;
                 cardImage0.material = materiaisDasCartas[0];
@@ -164,6 +168,8 @@ namespace MDPro3.UI
             if (card1 != 0)
             {
                 var task = TextureManager.LoadCardAsync(card1, true);
+                if (!task.IsCompleted)
+                    cardImage1.texture = TextureManager.Verso;
                 while (!task.IsCompleted)
                     yield return null;
                 cardImage1.material = materiaisDasCartas[1];
@@ -188,6 +194,8 @@ namespace MDPro3.UI
             if (card2 != 0)
             {
                 var task = TextureManager.LoadCardAsync(card2, true);
+                if (!task.IsCompleted)
+                    cardImage2.texture = TextureManager.Verso;
                 while (!task.IsCompleted)
                     yield return null;
                 cardImage2.material = materiaisDasCartas[2];

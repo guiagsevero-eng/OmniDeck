@@ -112,6 +112,7 @@ namespace OmniDeck.Decks
             return (zona.HasValue ? Deck.Da(zona.Value) : Deck.Todas).Count(id => Raiz(id) == raiz);
         }
 
+        /// <summary>Por que a carta nao entra, ou nulo. Nao ter a carta, em qualquer arte, nao impede: ela entra e conta como falta.</summary>
         public string MotivoRecusa(int cartaId, Zona zona)
         {
             var motivo = MotivoDaZona(cartaId, zona);
@@ -185,13 +186,20 @@ namespace OmniDeck.Decks
             });
         }
 
-        /// <summary>Troca a arte de todas as copias iguais. E a mesma carta: nenhum limite muda.</summary>
-        public bool TrocarArte(int de, int para) => de != para && Raiz(de) == Raiz(para) && Comandar(() =>
+        /// <summary>Troca a arte das copias iguais. E a mesma carta: nenhum limite muda.</summary>
+        /// <param name="quantas">Quantas copias da arte nova o jogador ainda pode por no deck.</param>
+        public bool TrocarArte(int de, int para, int quantas = int.MaxValue) => de != para && quantas > 0 && Raiz(de) == Raiz(para) && Comandar(() =>
         {
-            foreach (var cartas in Zonas.Select(Deck.Da).Append(Deck.Capa))
-                for (var i = 0; i < cartas.Count; i++)
+            foreach (var cartas in Zonas.Select(Deck.Da))
+                for (var i = 0; i < cartas.Count && quantas > 0; i++)
                     if (cartas[i] == de)
+                    {
                         cartas[i] = para;
+                        quantas--;
+                    }
+            for (var i = 0; i < Deck.Capa.Count; i++)
+                if (Deck.Capa[i] == de && !Zonas.Any(z => Deck.Da(z).Contains(de)))
+                    Deck.Capa[i] = para;
         });
 
         public void Organizar() => Comandar(() =>

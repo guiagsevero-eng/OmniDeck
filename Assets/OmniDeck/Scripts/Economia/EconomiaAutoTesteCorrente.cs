@@ -11,6 +11,7 @@ using MDPro3.UI;
 using MDPro3.YGOSharp;
 using MDPro3.YGOSharp.OCGWrapper.Enums;
 using OmniDeck.Decks;
+using OmniDeck.Duelo;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -84,6 +85,12 @@ namespace OmniDeck.Economia
                 yield return Efeitos();
             else if (passo == "real")
                 yield return Real();
+            else if (passo == "ritmo")
+                yield return Ritmo();
+            else if (passo == "cliques")
+                yield return Cliques();
+            else if (passo == "brilho")
+                yield return Brilho();
             else if (passo == "duelos")
                 yield return Duelos();
             Verificar("o vigia nao precisou agir", OcgCore.filasSoltas == (passo == "erros" ? 1 : 0), OcgCore.filasSoltas.ToString());
@@ -112,6 +119,8 @@ namespace OmniDeck.Economia
             Directory.CreateDirectory(Program.tempFolder);
             File.WriteAllText(Program.tempFolder + "corrente.lua", lua.ToString());
             zonaRespondida = 0;
+            // O duelo anterior so termina de sair no fim da transicao; pelos menus nao da para chegar antes.
+            yield return Ate(() => !Program.instance.ocgcore.showing && Todas.Count == 0, 5f);
             Program.instance.puzzle.StartPuzzle(Program.tempFolder + "corrente");
             var ate = Time.realtimeSinceStartup + 25f;
             while ((!Program.instance.ocgcore.showing || Todas.Count == 0 || Fila.Count > 0) && Time.realtimeSinceStartup < ate)
@@ -305,10 +314,10 @@ namespace OmniDeck.Economia
             foreach (var encerrar in new[] { false, true })
             {
                 yield return Montar("aviso" + (encerrar ? 1 : 0), Lua(0, Mao, Enterro) + Lua(0, 1, Leao) + Lua(0, 1, Leao));
-                yield return Ate(() => Ultima() == GameMessage.SelectIdleCmd, 10f);
+                yield return Ate(() => Ultima() == GameMessage.SelectIdleCmd && Fila.Count == 0, 20f);
                 OcgCore.janelasQuebradas = 2;
                 Enviar(Inteiro(5));
-                yield return Ate(() => Ultima() is GameMessage.SelectPlace, 6f);
+                yield return Ate(() => Ultima() is GameMessage.SelectPlace && Fila.Count == 0, 6f);
                 if (Ultima() == GameMessage.SelectPlace && Fila.Count == 0)
                     Enviar(Resposta(Todas[Todas.Count - 1], new int[0]));
                 yield return Ate(() => JanelaDeFalha, 15f);
@@ -337,9 +346,12 @@ namespace OmniDeck.Economia
                 yield return Sair();
             }
 
+            yield return CliqueDuplo();
+            yield return PedraPapelTesoura();
+
             // Vigia: a fila fica presa de proposito.
             yield return Montar("vigia", Lua(0, Mao, Raio) + Lua(1, Campo, Leao));
-            yield return Ate(() => Ultima() == GameMessage.SelectIdleCmd, 10f);
+            yield return Ate(() => Ultima() == GameMessage.SelectIdleCmd && Fila.Count == 0, 20f);
             var prender = true;
             OcgCore.ensaio = m =>
             {
@@ -356,6 +368,52 @@ namespace OmniDeck.Economia
             Verificar("vigia solta a fila presa e o duelo segue", OcgCore.filasSoltas == 1 && Fichas(1).Count == 1, $"{demorou:0.0} s");
             yield return Sair();
             ensaiando = false;
+        }
+
+        // Engrenagem de Transmissao: a unica carta que pede pedra, papel ou tesoura no meio do duelo.
+        IEnumerator PedraPapelTesoura()
+        {
+            const int Engrenagem = 58297729;
+            var duelo = Program.instance.ocgcore;
+            yield return Montar("maos", Lua(0, Campo, 46986414) + Lua(0, MagiaCampo, Engrenagem, 0, 8) + Lua(1, Campo, 89631139));
+            yield return AteAsJogadas();
+            Enviar(Inteiro(6)); // fase de batalha
+            var rodadas = 0;
+            var caminho = new List<string>();
+            var abriu = false;
+            var ate = Time.realtimeSinceStartup + 60f;
+            var vista = -1;
+            while (Time.realtimeSinceStartup < ate && Movimentos().Count(m => m.para.location == 32) == 0)
+            {
+                yield return new WaitForSecondsRealtime(0.3f);
+                if (Fila.Count > 0 || Todas.Count == 0 || Todas.Count - 1 == vista)
+                    continue;
+                yield return new WaitForSecondsRealtime(0.6f);
+                if (Fila.Count > 0)
+                    continue; // chegou mais coisa: a pergunta ainda vem
+                vista = Todas.Count - 1;
+                var pergunta = Ultima();
+                caminho.Add(pergunta.ToString());
+                if (pergunta == GameMessage.RockPaperScissors)
+                {
+                    yield return Ate(() => duelo.currentPopup is MDPro3.UI.PopupDuelSelection, 6f);
+                    abriu = duelo.currentPopup is MDPro3.UI.PopupDuelSelection;
+                    if (rodadas++ == 0)
+                        yield return Foto("corrente_maos");
+                    Enviar(Inteiro(rodadas % 3 + 1));
+                }
+                else if (pergunta == GameMessage.SelectBattleCmd)
+                    Enviar(Inteiro(1)); // ataca com o primeiro
+                else
+                {
+                    var resposta = Resposta(Todas[vista], new[] { 7 });
+                    if (resposta != null)
+                        Enviar(resposta);
+                }
+            }
+            Verificar("carta de pedra, papel ou tesoura abre a escolha", abriu, rodadas + " rodadas");
+            Verificar("o duelo segue depois da escolha", rodadas > 0 && Movimentos().Any(m => m.para.location == 32), string.Join(" ", caminho));
+            yield return Sair();
         }
 
         static List<int> Elos()
@@ -456,11 +514,13 @@ namespace OmniDeck.Economia
             {
                 yield return Quebra("metade_" + nome, cartas, ordem);
                 var carta = NoCampo(codigo);
-                var texto = carta == null ? "" : carta.model.GetComponent<YgomSystem.ElementSystem.ElementObjectManager>().GetElement<TextMeshPro>("TextPowerPoint").text;
-                var limpo = System.Text.RegularExpressions.Regex.Replace(texto, "<[^>]*>", "");
+                string Numero() => carta == null ? "" : System.Text.RegularExpressions.Regex.Replace(carta.model.GetComponent<YgomSystem.ElementSystem.ElementObjectManager>().GetElement<TextMeshPro>("TextPowerPoint").text, "<[^>]*>", "");
+                yield return Ate(() => Numero() == $"{atk}/{def}", 3f); // o numero muda aos poucos
+                var limpo = Numero();
+                var bruto = carta == null ? "" : carta.model.GetComponent<YgomSystem.ElementSystem.ElementObjectManager>().GetElement<TextMeshPro>("TextPowerPoint").text;
                 Verificar("ATK/DEF pela metade: " + nome, carta != null && carta.GetData().Attack == atk && carta.GetData().Defense == def && limpo == $"{atk}/{def}",
                     carta == null ? "nao entrou" : $"dados {carta.GetData().Attack}/{carta.GetData().Defense}, na carta {limpo}");
-                Verificar("numero reduzido aparece em vermelho: " + nome, texto.Contains("#FF0000") && texto.Contains("#990000"), texto);
+                Verificar("numero reduzido aparece em vermelho: " + nome, bruto.Contains("#FF0000") && bruto.Contains("#990000"), bruto);
                 yield return Sair();
             }
         }
@@ -479,7 +539,6 @@ namespace OmniDeck.Economia
                 Conta.Atual.cartas[id] = 3;
             Colecao.Esquecer();
             Config.Set("DeckInUse", DeckDeTeste);
-            Config.Set("AutoRPS", "1");
             Program.instance.ShiftToServant(Program.instance.menu);
             yield return new WaitForSecondsRealtime(1f);
             Program.instance.menu.OnSolo();
@@ -570,12 +629,215 @@ namespace OmniDeck.Economia
             yield return SairDoRobo();
         }
 
+        static Vector2 NaTela(Vector3 mundo) => Program.instance.camera_.cameraMain.WorldToScreenPoint(mundo);
+        static Vector2 NaTela(Component c) => ((RectTransform)c.transform).TransformPoint(((RectTransform)c.transform).rect.center) is var p && c.GetComponentInParent<Canvas>().rootCanvas is var q && q.renderMode == RenderMode.ScreenSpaceOverlay ? (Vector2)p : (Vector2)q.worldCamera.WorldToScreenPoint(p);
+
+        // Um clique de gente: leva o ponteiro, aperta, segura e solta. Passa pelo mesmo caminho do mouse.
+        static IEnumerator Clicar(Func<Vector2> onde, float segurando = 0.2f)
+        {
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            void Estado(bool apertado)
+            {
+                var s = new UnityEngine.InputSystem.LowLevel.MouseState { position = onde() };
+                if (apertado)
+                    s = s.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left);
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, s);
+            }
+            Estado(false);
+            yield return new WaitForSecondsRealtime(0.15f);
+            Estado(true);
+            yield return new WaitForSecondsRealtime(segurando);
+            Estado(false);
+            yield return new WaitForSecondsRealtime(0.15f);
+        }
+
+        IEnumerator Cliques()
+        {
+            var duelo = Program.instance.ocgcore;
+            UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+            GPS Pilha(CardLocation l) => new GPS { controller = 0, location = (uint)l };
+            DuelButton Botao(ButtonType tipo) => Program.instance.ui_.duelButton.GetComponentsInChildren<DuelButton>().FirstOrDefault(b => b.type == tipo && b.transform.localScale.x > 0.9f);
+
+            // Deck Adicional
+            yield return Montar("clique_extra", Lua(0, Campo, Elfa) + Lua(0, Campo, Elfa, 1) + string.Concat(Enumerable.Range(0, 15).Select(i => Lua(0, 0x40, 12014404, i, 8))));
+            yield return Ate(() => Ultima() == GameMessage.SelectIdleCmd && Fila.Count == 0, 20f);
+            yield return new WaitForSecondsRealtime(3.5f);
+            yield return Clicar(() => NaTela(GameCard.GetCardPosition(Pilha(CardLocation.Extra))));
+            yield return new WaitForSecondsRealtime(0.4f);
+            yield return Foto("clique_extra");
+            var botao = Botao(ButtonType.SpSummon);
+            Verificar("clicar no Deck Adicional mostra o botao de invocar", botao != null, null);
+            if (botao != null)
+            {
+                yield return Clicar(() => NaTela(botao), 0.3f);
+                yield return Ate(() => duelo.currentPopup is PopupDuelSelectCard j && j.monos.Count > 0, 4f);
+                yield return new WaitForSecondsRealtime(0.8f);
+                yield return Foto("clique_extra_janela");
+                var janela = duelo.currentPopup as PopupDuelSelectCard;
+                Verificar("clicar em invocar abre a escolha", janela != null && janela.monos.Count > 0, janela == null ? "nada abriu" : janela.monos.Count + " cartas");
+                if (janela != null)
+                {
+                    yield return Clicar(() => NaTela(janela.monos[0]));
+                    yield return Clicar(() => NaTela(janela.btnConfirm));
+                    yield return Ate(() => Ultima() != GameMessage.SelectIdleCmd, 5f);
+                    Verificar("confirmar comeca a Invocacao-Xyz", Ultima() != GameMessage.SelectIdleCmd, Ultima().ToString());
+                    yield return Jogar(new int[0], 20f, () => NoCampo(12014404) != null);
+                    Verificar("o monstro do Deck Adicional entra", NoCampo(12014404) != null, null);
+                }
+            }
+            yield return Sair();
+
+            // Cemiterio e banidas com muitas cartas
+            var varias = new[] { 88570004, 46986414, 14965713, Leao, Raio, Enterro, Elfa, 41350418, Jarro, 13243125, Aranha, Buraco };
+            yield return Montar("clique_listas", string.Concat(varias.Select((c, i) => Lua(0, 0x10, c, i))) + string.Concat(varias.Select((c, i) => Lua(0, 0x20, c, i))));
+            yield return Ate(() => Ultima() == GameMessage.SelectIdleCmd && Fila.Count == 0, 20f);
+            yield return new WaitForSecondsRealtime(1f);
+            foreach (var (lugar, nome) in new[] { (CardLocation.Grave, "cemiterio"), (CardLocation.Removed, "banidas") })
+            {
+                yield return Clicar(() => NaTela(GameCard.GetCardPosition(Pilha(lugar))));
+                yield return new WaitForSecondsRealtime(2f);
+                duelo.list.scrollRect.verticalNormalizedPosition = 0.63f; // cartas cortadas nas duas bordas
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Foto("lista_" + nome);
+                var itens = duelo.list.scrollRect.GetComponentsInChildren<CardListItem>();
+                Verificar(nome + ": a lista abre com todas e respeita a borda", itens.Length == varias.Length && itens.All(i => i.face.materialForRendering.shader.name == "OmniDeck/Carta na Lista"), itens.Length + " cartas");
+            }
+            yield return Clicar(() => NaTela(duelo.list.scrollRect.GetComponentsInChildren<CardListItem>()[4]));
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Foto("lista_descricao");
+            yield return Sair();
+
+            // Revelar: uma carta sozinha e a mao inteira do oponente
+            const int sentinela = 42829885;
+            foreach (var quantas in new[] { 2, 5 })
+            {
+                yield return Montar("revelar" + quantas, Lua(0, Mao, sentinela) + string.Concat(new[] { Leao, Caveira, Raio, Enterro, Elfa }.Take(quantas).Select((c, i) => Lua(1, Mao, c, i, 8))));
+                yield return Ate(() => Ultima() == GameMessage.SelectIdleCmd && Fila.Count == 0, 20f);
+                var jogada = StartCoroutine(Jogar(new[] { 5 }, 30f, () => Todas.Any(p => (GameMessage)p.Function == GameMessage.ConfirmCards)));
+                yield return Ate(() => Todas.Any(p => (GameMessage)p.Function == GameMessage.ConfirmCards), 20f);
+                Verificar($"revelar {quantas}: o jogo pediu para mostrar", Todas.Any(p => (GameMessage)p.Function == GameMessage.ConfirmCards), Ultima().ToString());
+                for (var i = 0; i < 6; i++)
+                {
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    yield return Foto($"revelar{quantas}_{i}");
+                }
+                StopCoroutine(jogada);
+                yield return Sair();
+            }
+        }
+
+        // O brilho do Deck Adicional em varios tamanhos: fotos do momento em que ele aparece e com o mouse em cima.
+        IEnumerator Brilho()
+        {
+            foreach (var (w, h) in new[] { (1280, 720), (1920, 1080), (2560, 1080), (1920, 1200) })
+            {
+                Screen.SetResolution(w, h, FullScreenMode.Windowed);
+                yield return new WaitForSecondsRealtime(1f);
+                yield return Montar($"brilho_{w}x{h}", Lua(0, Campo, Elfa) + Lua(0, Campo, Elfa, 1) + string.Concat(Enumerable.Range(0, 15).Select(i => Lua(0, 0x40, 12014404, i, 8))));
+                yield return Ate(() => Ultima() == GameMessage.SelectIdleCmd && Fila.Count == 0, 20f);
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Foto($"brilho_{w}x{h}");
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Foto($"brilho_{w}x{h}_b");
+                yield return Sair();
+            }
+        }
+
+        // A mesma jogada em 1x e em 5x, e a pagina das velocidades aberta durante o duelo.
+        IEnumerator Ritmo()
+        {
+            var duelo = Program.instance.ocgcore;
+            var tempos = new List<float>();
+            foreach (var valor in new[] { 1, 5 })
+            {
+                foreach (var (tipo, _, _) in RitmoDoDuelo.Tipos)
+                    RitmoDoDuelo.Por(tipo, valor);
+                yield return Montar("ritmo" + valor, Lua(0, Mao, Raio) + Lua(1, Campo, Leao));
+                yield return Ate(() => Ultima() == GameMessage.SelectIdleCmd && Fila.Count == 0, 20f);
+                Verificar($"{valor}x: esperando o jogador, tempo normal", Mathf.Approximately(Time.timeScale, 1f), Time.timeScale.ToString());
+                var maior = 0f;
+                var antes = Time.realtimeSinceStartup;
+                var jogada = StartCoroutine(Jogar(new[] { 5 }, 40f, () => false));
+                while (!(Entrou(FichaLeao) && Fila.Count == 0) && Time.realtimeSinceStartup - antes < 40f)
+                {
+                    maior = Mathf.Max(maior, Time.timeScale);
+                    yield return null;
+                }
+                tempos.Add(Time.realtimeSinceStartup - antes);
+                Verificar($"{valor}x: a jogada termina", Entrou(FichaLeao) && Mathf.Approximately(maior, valor), $"{tempos.Last():0.0} s, tempo do jogo ate {maior}x");
+                if (valor == 5)
+                {
+                    Program.instance.ShowSubServant(Program.instance.setting);
+                    yield return new WaitForSecondsRealtime(1.5f);
+                    var pagina = Program.instance.setting.Manager.GetElement<MDPro3.UI.SelectionToggle_Setting>("Page5 Expansions");
+                    pagina.OnPointerClick(new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { button = UnityEngine.EventSystems.PointerEventData.InputButton.Left });
+                    yield return new WaitForSecondsRealtime(1f);
+                    var linhas = pagina.Conteudo.GetComponentsInChildren<MDPro3.UI.SelectionButton_Setting>(false);
+                    Verificar("uma linha por tipo durante o duelo", linhas.Length == RitmoDoDuelo.Tipos.Count + 1, linhas.Length.ToString());
+                    Verificar("configuracoes abertas correm no tempo normal", Mathf.Approximately(Time.timeScale, 1f), Time.timeScale.ToString());
+                    yield return Foto("ritmo_pagina");
+                    var vistos = new List<string>();
+                    for (var i = 0; i < 5; i++)
+                    {
+                        linhas[1].GetComponent<Button>().onClick.Invoke();
+                        vistos.Add(linhas[1].GetModeText());
+                    }
+                    Verificar("cada clique sobe 1x e volta depois de 5x", string.Join(" ", vistos) == "1x 2x 3x 4x 5x", string.Join(" ", vistos));
+                    linhas[1].GetComponent<Button>().onClick.Invoke();
+                    Verificar("so o tipo clicado muda", RitmoDoDuelo.De(RitmoDoDuelo.Tipos[0].tipo) == 1 && RitmoDoDuelo.De(RitmoDoDuelo.Tipos[1].tipo) == 5 && RitmoDoDuelo.DeTodos == 0, linhas[0].GetModeText());
+                    linhas[0].GetComponent<Button>().onClick.Invoke();
+                    Verificar("a linha Todas volta tudo para 1x", RitmoDoDuelo.DeTodos == 1, linhas[0].GetModeText());
+                    Program.instance.ExitCurrentServant();
+                    yield return new WaitForSecondsRealtime(1f);
+                }
+                StopCoroutine(jogada);
+                yield return Sair();
+                Verificar($"{valor}x: fora do duelo, tempo normal", Mathf.Approximately(Time.timeScale, 1f), Time.timeScale.ToString());
+            }
+            Verificar("5x e mais rapido que 1x", tempos[1] < tempos[0] * 0.6f, $"{tempos[0]:0.0} s contra {tempos[1]:0.0} s");
+        }
+
+        // Confirmar duas vezes seguidas: so a primeira vale, e vem a carta que foi clicada.
+        IEnumerator CliqueDuplo()
+        {
+            var duelo = Program.instance.ocgcore;
+            const int outra = 46986414;
+            yield return Montar("clique_duplo", Lua(0, Mao, Enterro) + Lua(0, 1, Leao) + Lua(0, 1, outra));
+            yield return Ate(() => Ultima() == GameMessage.SelectIdleCmd && Fila.Count == 0 && DoDuelo<object>("pergunta") != null, 20f); // recebida nao e o mesmo que perguntada
+            var respostas = 0;
+            var original = duelo.handler;
+            duelo.handler = b => { respostas++; original(b); };
+            Enviar(Inteiro(5));
+            yield return Ate(() => Ultima() is GameMessage.SelectPlace && Fila.Count == 0, 6f);
+            if (Ultima() == GameMessage.SelectPlace && Fila.Count == 0)
+                Enviar(Resposta(Todas[Todas.Count - 1], new int[0]));
+            yield return Ate(() => duelo.currentPopup is PopupDuelSelectCard j && j.monos.Count == 2, 15f);
+            var janela = duelo.currentPopup as PopupDuelSelectCard;
+            Verificar("clique duplo: a escolha abriu", janela != null, null);
+            if (janela == null)
+                yield break;
+            respostas = 0;
+            yield return new WaitForSecondsRealtime(18f); // mais que o limite do vigia da fila
+            Verificar("a escolha do jogador espera sem fechar nem responder", janela != null && duelo.currentPopup == janela && respostas == 0 && Ultima() == GameMessage.SelectCard, $"{respostas} respostas");
+            var alvo = janela.monos.First(m => m.card.GetData().Id == outra);
+            alvo.button.onClick.Invoke();
+            respostas = 0;
+            janela.OnConfirm();
+            janela.OnConfirm();
+            yield return null;
+            Verificar("clique duplo: uma resposta so", respostas == 1, respostas.ToString());
+            Verificar("clique duplo: a janela nao aceita mais cliques", janela == null || !janela.GetComponent<CanvasGroup>().blocksRaycasts, null);
+            yield return Ate(() => Movimentos().Any(m => m.codigo == outra), 8f);
+            Verificar("clique duplo: foi a carta escolhida", Movimentos().Any(m => m.codigo == outra) && !Movimentos().Any(m => m.codigo == Leao), null);
+            yield return Sair();
+        }
+
         IEnumerator Duelos()
         {
             var robos = new[] { "'Nível 8' Deck='Level VIII'", "'Rank 5' Deck='Rank V'", "'Horus' Deck='Horus'", "'Dragunidade' Deck='Dragunity'", "'Ladrao' Deck='TimeThief'",
                 "'Olhos Azuis' Deck='Blue-Eyes'", "'Forca' Deck='SkyStriker'", "'Mago' Deck='DarkMagician'", "'Zoodiac' Deck='Zoodiac'", "'Espadalma' Deck='Swordsoul'" };
             var primeiro = int.Parse(Argumento("-de") ?? "0");
-            Program.instance.timeScale = float.Parse(Argumento("-ritmo") ?? "1", System.Globalization.CultureInfo.InvariantCulture);
+            OcgCore.ritmoDosTestes = float.Parse(Argumento("-ritmo") ?? "1", System.Globalization.CultureInfo.InvariantCulture);
             for (var i = primeiro; i < Math.Min(robos.Length, primeiro + int.Parse(Argumento("-quantos") ?? "2")); i++)
             {
                 yield return Contra($"Name={robos[i]} Dialog=Swordsman.PT", DeckSimples(), () => false, 600f);
@@ -583,7 +845,7 @@ namespace OmniDeck.Economia
                 yield return Foto("corrente_duelo" + (i + 1));
                 yield return SairDoRobo();
             }
-            Program.instance.timeScale = 1f;
+            OcgCore.ritmoDosTestes = 1f;
         }
 
         #endregion

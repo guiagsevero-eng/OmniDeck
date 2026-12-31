@@ -42,6 +42,18 @@ namespace MDPro3.UI
             return modeText.text;
         }
 
+        /// <summary>O titulo destas linhas nao tem nome proprio no prefab: e o texto que sobra alem do valor e da explicacao.</summary>
+        public override void SetButtonText(string title)
+        {
+            foreach (var texto in GetComponentsInChildren<TextMeshProUGUI>(true))
+                if (texto != modeText && texto != noteText)
+                {
+                    texto.name = "Titulo"; // com o nome original, a troca de idioma escreveria por cima
+                    texto.text = title;
+                    return;
+                }
+        }
+
         public void SetNoteText(string text)
         {
             if (noteText == null)

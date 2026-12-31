@@ -182,6 +182,12 @@ namespace MDPro3
 
             return returnValue;
         }
+        sealed class Aberto { public AssetBundleCreateRequest pedido; public int usos; }
+
+        // A Unity recusa abrir duas vezes o mesmo pacote. Duas cargas juntas dividem o pedido, e uma carga interrompida no meio
+        // deixa o pacote aqui para a proxima usar.
+        static readonly Dictionary<string, Aberto> abertos = new Dictionary<string, Aberto>();
+
         public static IEnumerator<GameObject> LoadFromFolderAsync(string path, string abName = "GameObject", bool cache = false, bool copy = true)
         {
             GameObject returnValue = new GameObject(abName);
@@ -224,11 +230,14 @@ namespace MDPro3
 
             for (int i = 0; i < files.Length; i++)
             {
-                var abr = AssetBundle.LoadFromFileAsync(files[i].FullName);
-                while (!abr.isDone)
+                var arquivo = files[i].FullName;
+                if (!abertos.TryGetValue(arquivo, out var aberto) || aberto.pedido.isDone && aberto.pedido.assetBundle == null)
+                    abertos[arquivo] = aberto = new Aberto { pedido = AssetBundle.LoadFromFileAsync(arquivo) };
+                aberto.usos++;
+                while (!aberto.pedido.isDone)
                     yield return null;
-                if (abr.assetBundle != null)
-                    bundles.Add(abr.assetBundle);
+                if (aberto.pedido.assetBundle != null)
+                    bundles.Add(aberto.pedido.assetBundle);
             }
             var cached = new List<GameObject>();
             foreach (AssetBundle bundle in bundles)
@@ -244,8 +253,13 @@ namespace MDPro3
             else if (cache)
                 if (!cachedABFolder.ContainsKey(path))
                     cachedABFolder.Add(path, cached);
-            foreach (AssetBundle bundle in bundles)
-                bundle.Unload(false);
+            foreach (var arquivo in files)
+                if (abertos.TryGetValue(arquivo.FullName, out var aberto) && --aberto.usos <= 0)
+                {
+                    abertos.Remove(arquivo.FullName);
+                    if (aberto.pedido.assetBundle != null)
+                        aberto.pedido.assetBundle.Unload(false);
+                }
             if (copy)
             {
                 foreach (var prefab in cached)

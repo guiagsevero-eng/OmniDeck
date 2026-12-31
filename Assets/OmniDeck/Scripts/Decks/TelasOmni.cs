@@ -6,6 +6,6 @@ namespace OmniDeck.Decks
     public sealed class TelasOmni : ScriptableObject
     {
         public const string Nome = "TelasOmni";
-        public GameObject editorDeck;
+        public GameObject editorDeck, abertura;
     }
 }

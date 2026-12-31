@@ -15,6 +15,7 @@ namespace OmniDeck.Entrega
         readonly ConcurrentDictionary<string, (Uri onde, DateTime ate)> desvios = new ConcurrentDictionary<string, (Uri, DateTime)>();
         /// <summary>So para teste: milissegundos parados a cada leitura, para ver o andamento com uma pasta local.</summary>
         internal static int Freio;
+        readonly Ritmo ritmo = new Ritmo();
         /// <summary>A rede falhou mais de uma vez seguida e o download esta esperando ela voltar.</summary>
         public event Action Esperando;
 
@@ -67,6 +68,8 @@ namespace OmniDeck.Entrega
                                 throw new IOException("O download terminou antes da hora.");
                             lidos += n;
                             andou(n);
+                            if (web)
+                                ritmo.Passou(n, parar);
                             if (Freio > 0)
                                 Thread.Sleep(Freio);
                         }

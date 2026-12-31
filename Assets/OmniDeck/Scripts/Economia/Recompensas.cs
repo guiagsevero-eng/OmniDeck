@@ -21,17 +21,30 @@ namespace OmniDeck.Economia
     {
         public const int Dias = 7;
         /// <summary>
-        /// Vem com o primeiro deck: 150 boosters. Abrindo os que ajudam, desmontando o que sobra e fabricando o que falta, monta 2 decks
-        /// com folga ou 3 com sorte. Conta feita por tools/simular-boas-vindas.mjs; refazer se o preco, as chances ou os custos mudarem.
+        /// Vem com o primeiro deck: 1.200 boosters, valor pedido pelo responsavel para dar uns 3 decks.
+        /// Conta de quantos decks saem: tools/simular-boas-vindas.mjs.
         /// </summary>
-        public const int BoasVindas = 15 * Boosters.PrecoDez;
-        public enum Tipo { Deck, Moedas, Campo }
+        public const int BoasVindas = 120000;
 
-        public struct Dia
+        /// <summary>O que a conta ja recebeu, conforme a versao dela. Quem recebeu menos ganha a diferenca, uma vez.</summary>
+        public static int JaPago(int versao) => versao == 4 ? 54000 : versao == 3 ? 13500 : 0;
+
+        public class Dia
         {
-            public Tipo tipo;
-            public int moedas;
             public DeckPronto deck;
+            public int moedas, bilhetes;
+            /// <summary>Um item sorteado entre os que o jogador ainda nao tem.</summary>
+            public Items.ItemType? item;
+            /// <summary>Um personagem sorteado entre os que o jogador ainda nao tem.</summary>
+            public bool personagem;
+            public (string raridade, int quantas)[] essencias = Array.Empty<(string, int)>();
+        }
+
+        /// <summary>O que os sorteios do dia deram.</summary>
+        public class Sorteado
+        {
+            public int item;
+            public string personagem = string.Empty;
         }
 
         // Deck oficial da Konami: Legendary Hero Decks (2018), LEHD-ENA00 a ENA37, com as quantidades do produto.
@@ -65,13 +78,13 @@ namespace OmniDeck.Economia
 
         public static readonly Dia[] Lista =
         {
-            new Dia { tipo = Tipo.Deck, deck = Hero, moedas = BoasVindas },
-            new Dia { tipo = Tipo.Moedas, moedas = 200 },
-            new Dia { tipo = Tipo.Moedas, moedas = 300 },
-            new Dia { tipo = Tipo.Campo },
-            new Dia { tipo = Tipo.Moedas, moedas = 400 },
-            new Dia { tipo = Tipo.Moedas, moedas = 500 },
-            new Dia { tipo = Tipo.Deck, deck = OlhosAzuis },
+            new Dia { deck = Hero, moedas = BoasVindas },
+            new Dia { moedas = 5000, bilhetes = 5 },
+            new Dia { item = Items.ItemType.Protector, moedas = 5000 },
+            new Dia { item = Items.ItemType.Mat, bilhetes = 5 },
+            new Dia { personagem = true, moedas = 7500 },
+            new Dia { essencias = new[] { ("comum", 150), ("rara", 100), ("super", 100), ("ultra", 100) }, bilhetes = 10 },
+            new Dia { deck = OlhosAzuis, moedas = 15000, bilhetes = 10 },
         };
 
         static string Hoje => Missoes.Agora().ToString("yyyy-MM-dd");
@@ -82,27 +95,39 @@ namespace OmniDeck.Economia
         // Comparar datas em ordem impede ganhar de novo so voltando o relogio.
         public static bool Pronta => !Completo && string.CompareOrdinal(Hoje, Conta.Atual.loginUltimo) > 0;
 
-        /// <summary>Entrega o presente de hoje. O item sorteado sai em <paramref name="item"/>.</summary>
-        public static bool Receber(out Dia dia, out int item)
+        /// <summary>Entrega o presente de hoje. O que foi sorteado sai em <paramref name="sorteado"/>. Quem ja tem tudo recebe o preco em Omnis.</summary>
+        public static bool Receber(out Dia dia, out Sorteado sorteado)
         {
-            dia = default;
-            item = 0;
+            (dia, sorteado) = (null, new Sorteado());
             if (!Pronta)
                 return false;
             dia = Lista[Recebidos];
-            Conta.Atual.moedas += dia.moedas;
-            switch (dia.tipo)
+            var motivo = InterString.Get("Presente de login: dia [?]", (Recebidos + 1).ToString());
+            Conta.Creditar(dia.moedas, motivo);
+            Conta.Atual.bilhetes += dia.bilhetes;
+            foreach (var (raridade, quantas) in dia.essencias)
+                Conta.Atual.essencias[raridade] = Oficina.Essencias(raridade) + quantas;
+            if (dia.item is { } tipo)
             {
-                case Tipo.Campo:
-                    var campos = Cosmeticos.Compraveis(Items.ItemType.Mat).Where(c => !Cosmeticos.Possui(c.id)).ToList();
-                    if (campos.Count > 0)
-                        Conta.Entregar(new Premio(Premio.Tipo.Item, item = campos[UnityEngine.Random.Range(0, campos.Count)].id));
-                    break;
-                case Tipo.Deck:
-                    foreach (var (id, copias) in dia.deck.principal.Concat(dia.deck.extra))
-                        Colecao.Entregar(id, copias);
-                    Montar(dia.deck);
-                    break;
+                var faltam = Cosmeticos.Compraveis(tipo).Where(c => !Cosmeticos.Possui(c.id)).ToList();
+                if (faltam.Count > 0)
+                    Conta.Atual.itens.Add(sorteado.item = faltam[UnityEngine.Random.Range(0, faltam.Count)].id);
+                else
+                    Conta.Creditar(Cosmeticos.Preco(Cosmeticos.Compraveis(tipo)[0].id), motivo);
+            }
+            if (dia.personagem)
+            {
+                var faltam = Perfil.Personagens.Todos.Where(p => !Perfil.Personagens.Possui(p.id)).ToList();
+                if (faltam.Count > 0)
+                    Conta.Atual.personagens.Add(sorteado.personagem = faltam[UnityEngine.Random.Range(0, faltam.Count)].id);
+                else
+                    Conta.Creditar(Perfil.Personagens.Preco, motivo);
+            }
+            if (dia.deck != null)
+            {
+                foreach (var (id, copias) in dia.deck.principal.Concat(dia.deck.extra))
+                    Colecao.Entregar(id, copias);
+                Montar(dia.deck);
             }
             Conta.Atual.loginDias++;
             Conta.Atual.loginUltimo = Hoje;

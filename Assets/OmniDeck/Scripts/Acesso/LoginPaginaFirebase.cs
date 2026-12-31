@@ -137,7 +137,8 @@ const {initializeAuth,inMemoryPersistence,browserPopupRedirectResolver,GoogleAut
 const auth=initializeAuth(initializeApp(" + new JObject { ["apiKey"] = chave, ["authDomain"] = dominio }.ToString(Newtonsoft.Json.Formatting.None) + @"),{persistence:inMemoryPersistence,popupRedirectResolver:browserPopupRedirectResolver});
 aviso.textContent='Entre com a sua conta para voltar ao jogo.';botao.disabled=false;
 botao.onclick=async()=>{botao.disabled=true;try{
-const {user}=await signInWithPopup(auth,new GoogleAuthProvider());
+const google=new GoogleAuthProvider();google.setCustomParameters({prompt:'select_account'});
+const {user}=await signInWithPopup(auth,google);
 const r=await fetch('/entrar',{method:'POST',body:JSON.stringify({state,token:user.refreshToken,usuario:user.email})});
 if(!r.ok)throw new Error();aviso.textContent='Tudo certo. Pode fechar esta aba e voltar ao OmniDeck.';botao.remove();
 }catch(e){aviso.textContent='O login não foi concluído. Tente de novo.';botao.disabled=false}};

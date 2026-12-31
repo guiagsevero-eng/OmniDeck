@@ -57,8 +57,6 @@ namespace OmniDeck.Duelo
         bool Livre { get; }
         /// <summary>Falso enquanto o teclado serve ao bate-papo ou a outra janela.</summary>
         bool Teclas { get; }
-        /// <summary>Os botoes do duelo estao na tela.</summary>
-        bool Botoes { get; }
     }
 
     /// <summary>Etiqueta ao lado da carta, coluna da corrente, vez de responder e modo de pergunta. Medidas em 1920x1080, presas ao lado direito da tela.</summary>
@@ -66,7 +64,7 @@ namespace OmniDeck.Duelo
     {
         /// <summary>Nome do prefab em Resources.</summary>
         public const string Recurso = "AnunciosDuelo";
-        const float Compacto = 52f, EspacoCompacto = 4f, AlturaDoModo = 52f, AcimaDosBotoes = 196f;
+        const float Compacto = 52f, EspacoCompacto = 4f, AcimaDosBotoes = 196f;
         const int MaximoEtiquetas = 3;
 
         sealed class Etiqueta
@@ -98,7 +96,7 @@ namespace OmniDeck.Duelo
 
         Pincel p;
         IContextoAnuncios contexto;
-        RectTransform palco, areaBrilhos, areaEtiquetas, areaCorrente, areaVez, areaModo, areaFala;
+        RectTransform palco, areaBrilhos, areaEtiquetas, areaCorrente, areaVez, areaFala;
         CanvasGroup tudo;
         NavegacaoFoco foco;
         readonly List<Etiqueta> etiquetas = new List<Etiqueta>();
@@ -127,7 +125,6 @@ namespace OmniDeck.Duelo
         /// <summary>Numeros dos elos na ordem em que resolveram, desde a ultima corrente aberta.</summary>
         public readonly List<int> Resolvidos = new List<int>();
         public string UltimoAviso { get; private set; }
-        public event Action TrocarModo;
 
         string T(string frase, params string[] valores) => contexto.Traduzir(frase, valores);
         static Color Cor(string hex) => Pincel.Cor(hex);
@@ -149,7 +146,6 @@ namespace OmniDeck.Duelo
             areaCorrente = Area("corrente");
             areaVez = Area("vez");
             areaFala = Area("fala");
-            areaModo = Area("modo");
             foco = new NavegacaoFoco(p, palco, () => new Transform[] { areaVez });
             Encaixar();
         }
@@ -163,7 +159,6 @@ namespace OmniDeck.Duelo
             palco.localScale = Vector3.one * escala;
             palco.anchoredPosition = new Vector2(-960f, -540f) * escala;
             (esquerda, fundo) = (1920f - area.x / escala, area.y / escala);
-            areaModo.anchoredPosition = new Vector2(0f, -(fundo - AcimaDosBotoes));
         }
 
         void Update()
@@ -173,9 +168,7 @@ namespace OmniDeck.Duelo
             var livre = contexto.Livre;
             tudo.alpha = livre ? 1f : 0f;
             tudo.blocksRaycasts = tudo.interactable = livre;
-            Avancar(Time.unscaledDeltaTime * 1000f);
-            if (areaModo.gameObject.activeSelf != contexto.Botoes)
-                areaModo.gameObject.SetActive(contexto.Botoes);
+            Avancar(Time.unscaledDeltaTime * 1000f * RitmoDoDuelo.De(TipoDeAnimacao.Anuncio));
             if (livre && Perguntando && contexto.Teclas)
                 Teclas();
             foco.Pintar();
@@ -748,31 +741,6 @@ namespace OmniDeck.Duelo
         }
 
         // ---------------------------------------------------------------- modo de pergunta e falas
-
-        /// <param name="condicao">Nome em ChainCondition. Nulo esconde o botao.</param>
-        public void Modo(string condicao)
-        {
-            p.Limpar(areaModo);
-            if (condicao == null)
-                return;
-            var modo = Config.modos.First(m => m.chainCondition == condicao);
-            const float Largura = 252f;
-            var x = 1896f - Largura;
-            var botao = p.Vazio(areaModo, "modo", "botao", x, 0f, Largura, AlturaDoModo, () => TrocarModo?.Invoke());
-            p.Imagem(botao.transform, "corrente/icones/modo_" + modo.id, 16f, 12f, 28f, 28f);
-            p.Texto(botao.transform, "nome", 56f, 0f, Largura - 66f, AlturaDoModo, T(modo.nome), 18f, Color.white, true);
-            RectTransform dica = null;
-            botao.Passou = em =>
-            {
-                Tirar(ref dica);
-                if (!em)
-                    return;
-                var frase = T(modo.texto);
-                dica = p.Caixa(areaModo, "dica", 1520f, -84f, 376f, 72f);
-                Quadro(dica, false, 376f, 72f);
-                p.Paragrafo(dica, "texto", 16f, 0f, 344f, 72f, frase, 17f, 23f, Cor("#cfe0f5"), false, HorizontalAlignmentOptions.Left, true);
-            };
-        }
 
         /// <summary>O nome do modo em minusculas, para o aviso de quem passou sozinho.</summary>
         public string NomeDoModo(string condicao) => T(Config.modos.First(m => m.chainCondition == condicao).nome).ToLowerInvariant();

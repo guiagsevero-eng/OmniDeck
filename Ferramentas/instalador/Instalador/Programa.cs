@@ -43,11 +43,17 @@ namespace OmniDeck.Entrega
             using (var unico = new Mutex(false, @"Local\OmniDeckEntrega-" + Pedacos.Hash(Encoding.UTF8.GetBytes((pasta ?? "instalar").ToLowerInvariant()), 0, Encoding.UTF8.GetByteCount((pasta ?? "instalar").ToLowerInvariant())).Substring(0, 16)))
             {
                 bool meu;
-                try { meu = unico.WaitOne(0); } catch (AbandonedMutexException) { meu = true; }
+                // A troca espera quem baixou terminar de fechar.
+                try { meu = unico.WaitOne(args.Contains("--trocar") ? 15000 : 0); } catch (AbandonedMutexException) { meu = true; }
                 if (!meu)
                     return 3;
                 if (args.Contains("--desinstalar") && instalado)
                     return Desinstalar(aqui, fonte, silencioso);
+                int.TryParse(Valor("--pai"), out var pai);
+                if (args.Contains("--jogo") && instalado)
+                    return ParaOJogo(aqui, fonte, pai);
+                if (instalado && !args.Contains("--reparar") && !silencioso && Abrir(aqui, fonte, pai, args.Contains("--sem-abrir"), args.Contains("--teste")))
+                    return 0;
                 if (silencioso)
                     return Silencioso(pasta, fonte, args.Contains("--reparar"));
                 var programa = new System.Windows.Application();
@@ -55,6 +61,123 @@ namespace OmniDeck.Entrega
                 janela.Loaded += (s, e) => janela.Comecar();
                 programa.Run(janela);
                 return 0;
+            }
+        }
+
+        /// <summary>
+        /// O jogo chama enquanto carrega, sem janela nenhuma. Baixa a versao nova e conta o andamento, uma linha por vez:
+        /// A|texto|parte, NADA (ja esta na ultima), PRONTO|versao (falta trocar com o jogo fechado) ou ERRO|mensagem.
+        /// </summary>
+        static int ParaOJogo(string pasta, Fonte fonte, int pai)
+        {
+            var saida = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true };
+            void Falar(string linha)
+            {
+                try { lock (saida) saida.WriteLine(linha); } catch (IOException) { } // o jogo fechou
+            }
+            var parar = new CancellationTokenSource();
+            // Se o jogo fechar, o download para; o que ja chegou fica guardado.
+            if (pai > 0)
+                new Thread(() => { Esperar(pai, -1); parar.Cancel(); }) { IsBackground = true }.Start();
+            try
+            {
+                var motor = new Motor(pasta, fonte, ChavePublica);
+                // Outra janela do jogo aberta impede a troca: fica para a proxima vez.
+                if (Motor.JogoAberto(pasta, pai))
+                {
+                    Falar("NADA");
+                    return 0;
+                }
+                if (!motor.FaltaTrocar)
+                {
+                    var aviso = motor.Consultar(6000);
+                    var tem = motor.Atual()?.Versao ?? 0;
+                    if (aviso.Versao <= tem)
+                    {
+                        Falar("NADA");
+                        return 0;
+                    }
+                    motor.Progresso = (texto, parte) => Falar($"A|{texto}|{parte.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)}");
+                    motor.Trazer(aviso, false, parar.Token);
+                    Anotar(pasta, $"versao {aviso.Versao} baixada pelo jogo");
+                }
+                Falar("PRONTO|" + (motor.Atual()?.Versao ?? 0));
+                return 0;
+            }
+            catch (OperationCanceledException) { return 1; }
+            catch (Exception e)
+            {
+                Anotar(pasta, "ERRO " + e.GetType().Name + ": " + e.Message);
+                Falar("ERRO|" + Explicar(e).Replace("\r", " ").Replace("\n", " "));
+                return 1;
+            }
+        }
+
+        static void Esperar(int processo, int ms)
+        {
+            try
+            {
+                using (var p = Process.GetProcessById(processo))
+                    p.WaitForExit(ms);
+            }
+            catch (ArgumentException) { } // ja fechou
+        }
+
+        const string AoEntrar = @"Software\Microsoft\Windows\CurrentVersion\RunOnce";
+
+        /// <summary>
+        /// Termina a troca que estiver pendente e abre o jogo, sem mostrar nada. Serve tambem aos atalhos antigos, que apontavam para ca.
+        /// Falso quando algo deu errado: ai a janela aparece e explica.
+        /// </summary>
+        static bool Abrir(string pasta, Fonte fonte, int pai, bool semAbrir, bool teste)
+        {
+            try
+            {
+                if (pai > 0)
+                    Esperar(pai, 20000);
+                var motor = new Motor(pasta, fonte, ChavePublica);
+                if (motor.FaltaTrocar)
+                {
+                    if (Motor.JogoAberto(pasta))
+                        return false;
+                    // Se faltar luz no meio, o Windows termina a troca quando ligar de novo.
+                    if (!teste)
+                        using (var k = Registry.CurrentUser.CreateSubKey(AoEntrar))
+                            k.SetValue("OmniDeck", $"\"{Path.Combine(pasta, Motor.Atualizador)}\" --trocar --sem-abrir");
+                    motor.TerminarTroca();
+                    if (!teste)
+                        using (var k = Registry.CurrentUser.CreateSubKey(AoEntrar))
+                            k.DeleteValue("OmniDeck", false);
+                    Anotar(pasta, "versao " + motor.Atual()?.Versao);
+                }
+                if (!teste)
+                    AcertarAtalhos(pasta);
+                if (!semAbrir)
+                    AbrirJogo(pasta);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Anotar(pasta, "ERRO " + e.GetType().Name + ": " + e.Message);
+                return false;
+            }
+        }
+
+        // Quem instalou antes da versao 88 tem atalhos para este programa. Passam a abrir o jogo direto.
+        static void AcertarAtalhos(string pasta)
+        {
+            try
+            {
+                foreach (var lugar in new[] { Environment.SpecialFolder.Programs, Environment.SpecialFolder.DesktopDirectory })
+                {
+                    var atalho = Path.Combine(Environment.GetFolderPath(lugar), "OmniDeck.lnk");
+                    if (File.Exists(atalho) && Destino(atalho).Equals(Path.Combine(pasta, Motor.Atualizador), StringComparison.OrdinalIgnoreCase))
+                        Atalho(atalho, Path.Combine(pasta, Motor.Jogo), pasta);
+                }
+            }
+            catch (Exception e)
+            {
+                Anotar(pasta, "atalho: " + e.Message); // o atalho antigo continua funcionando
             }
         }
 
@@ -132,10 +255,10 @@ namespace OmniDeck.Entrega
         {
             if (!Registra)
                 return;
-            var programa = Path.Combine(pasta, Motor.Atualizador);
-            Atalho(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "OmniDeck.lnk"), programa, pasta);
+            string programa = Path.Combine(pasta, Motor.Atualizador), jogo = Path.Combine(pasta, Motor.Jogo);
+            Atalho(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "OmniDeck.lnk"), jogo, pasta);
             if (areaDeTrabalho)
-                Atalho(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "OmniDeck.lnk"), programa, pasta);
+                Atalho(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "OmniDeck.lnk"), jogo, pasta);
             using (var k = Registry.CurrentUser.CreateSubKey(Registro))
             {
                 k.SetValue("DisplayName", "OmniDeck");
@@ -173,7 +296,7 @@ namespace OmniDeck.Entrega
             foreach (var lugar in new[] { Environment.SpecialFolder.Programs, Environment.SpecialFolder.DesktopDirectory })
             {
                 var atalho = Path.Combine(Environment.GetFolderPath(lugar), "OmniDeck.lnk");
-                if (File.Exists(atalho) && Destino(atalho).Equals(Path.Combine(pasta, Motor.Atualizador), StringComparison.OrdinalIgnoreCase))
+                if (File.Exists(atalho) && Path.GetDirectoryName(Destino(atalho)).Equals(pasta.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
                     File.Delete(atalho);
             }
             using (var k = Registry.CurrentUser.OpenSubKey(Registro))

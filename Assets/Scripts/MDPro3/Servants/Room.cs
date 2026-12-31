@@ -40,6 +40,8 @@ namespace MDPro3
         public static bool soloLockHand;
         public static bool fromLocalHost;
         public static int coreShowing = 0;
+        /// <summary>A lista de salas de onde esta veio.</summary>
+        public static Servant TelaDeVolta => OmniDeck.Online.Nuvem.Nossa ? Program.instance.salas : Program.instance.online;
         public class Player
         {
             public string name = "";
@@ -97,7 +99,7 @@ namespace MDPro3
                 returnServant = Program.instance.contraIA;
             else
             {
-                returnServant = Program.instance.online;
+                returnServant = TelaDeVolta;
                 if (fromLocalHost)
                     YgoServer.StopServer();
             }
@@ -235,6 +237,8 @@ namespace MDPro3
                     roomInfo += InterString.Get("本机地址：") + ip + rn;
                 roomInfo += InterString.Get("端口：") + "7911" + rn;
             }
+            if (OmniDeck.Online.Nuvem.Nossa)
+                roomInfo += OmniDeck.Online.Nuvem.NomeDaSala + rn + InterString.Get("Código da sala: [?]", OmniDeck.Online.Nuvem.Codigo) + rn;
             roomInfo += StringHelper.GetUnsafe(1227) + StringHelper.GetUnsafe(1244 + mode) + rn;//决斗模式：
             roomInfo += StringHelper.GetUnsafe(1236) + StringHelper.GetUnsafe(1259 + Program.instance.ocgcore.MasterRule) + rn;//规则：
             roomInfo += StringHelper.GetUnsafe(1225) + StringHelper.GetUnsafe(1481 + rule) + rn;//卡片允许：
@@ -311,7 +315,7 @@ namespace MDPro3
                 Manager.GetElement("ButtonAddBot").SetActive(false);
             }
 
-            if (fromSolo)
+            if (fromSolo || OmniDeck.Online.Nuvem.Nossa)
                 Manager.GetElement("ButtonAddBot").SetActive(false);
 
             if (selfType == 7)
@@ -382,7 +386,7 @@ namespace MDPro3
             if(fromSolo)
                 Program.instance.ocgcore.returnServant = Program.instance.contraIA;
             else
-                Program.instance.ocgcore.returnServant = Program.instance.online;
+                Program.instance.ocgcore.returnServant = TelaDeVolta;
             if (selfType == 7)
                 Program.instance.ocgcore.condition = OcgCore.Condition.Watch;
             else
@@ -501,19 +505,8 @@ namespace MDPro3
                 Program.instance.contraIA.Confronto.ChegouMao();
                 return;
             }
-            if (soloLockHand || Config.Get("AutoRPS", "0") == "0")
-            {
-                var handle = Addressables.InstantiateAsync("PopupRockPaperScissors");
-                handle.Completed += (result) =>
-                {
-                    result.Result.transform.SetParent(Program.instance.ui_.popup, false);
-                    var popupRPS = result.Result.GetComponent<UI.Popup.PopupRockPaperScissors>();
-                    popupRPS.args = new List<string> { InterString.Get("猜拳") };
-                    popupRPS.Show();
-                };
-            }
-            else
-                TcpHelper.CtosMessage_HandResult(Random.Range(1, 4));
+            // O servidor so sabe decidir por pedra, papel e tesoura: aqui a jogada e sorteada e ninguem espera.
+            TcpHelper.CtosMessage_HandResult(Random.Range(1, 4));
         }
 
         public void StocMessage_SelectTp(BinaryReader r)
@@ -526,7 +519,7 @@ namespace MDPro3
             List<string> selections = new List<string>
             {
                 Program.instance.currentServant == Program.instance.room ?
-                InterString.Get("猜拳获胜") :
+                InterString.Get("Você ganhou o sorteio") :
                 InterString.Get("选择先后手"),
                 InterString.Get("选择是否由我方先手？"),
                 InterString.Get("先攻"),
@@ -552,12 +545,10 @@ namespace MDPro3
                 Program.instance.contraIA.Confronto.ChegouResultado(meResult, opResult);
                 return;
             }
-            if (meResult == opResult)
-                MessageManager.Cast(InterString.Get("猜拳平局。"));
-            else if (meResult == 1 && opResult == 2
+            if (meResult == 1 && opResult == 2
                 || meResult == 2 && opResult == 3
                 || meResult == 3 && opResult == 1)
-                MessageManager.Cast(InterString.Get("猜拳落败。"));
+                MessageManager.Cast(InterString.Get("O oponente ganhou o sorteio e escolhe quem começa"));
         }
 
         public void StocMessage_TpResult(BinaryReader r)

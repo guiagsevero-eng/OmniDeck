@@ -10,7 +10,11 @@ using UnityEngine.UI;
 
 namespace OmniDeck.Decks
 {
-    public enum EstadoAbertura { Vitrine, AguardandoRasgo, Rasgando, SaindoCartas, Virando, FimPacote, PuloRasgo, PuloCartas, PuloVirada, Resumo }
+    /// <summary>Etapas da abertura, na ordem em que acontecem. AberturaPacoteController.Ir recusa qualquer troca fora dela.</summary>
+    public enum EstadoAbertura
+    {
+        Idle, PackSelected, PackIntro, PackShaking, PackOpening, PackBurst, CardsEmerging, CardsPositioning, CardReveal, CardFlip, CardSpecialEffect, ResultPresentation, Finished
+    }
 
     /// <summary>
     /// Roteiro da abertura. So mostra: quando comeca, as cartas ja foram sorteadas, cobradas e entregues pelo IServicoColecao.
@@ -38,22 +42,29 @@ namespace OmniDeck.Decks
 
         RectTransform tremido, camadaAtras, camadaBrilhos, camadaCartas, camadaBrilhoTopo, camadaCartaTopo, camadaPacotes, camadaTextos, rodape, fila;
         CanvasGroup cabecalho;
-        TextMeshProUGUI titulo, dica, dicaMenor;
+        TextMeshProUGUI titulo, dica, dicaMenor, achou;
         BotaoEditor botaoPular;
         EntradaRasgo entrada;
         BrilhoRaridade brilho;
         ParticulasUI.Grupo particulas;
         readonly List<PacoteNaCena> naCena = new List<PacoteNaCena>();
         readonly List<CartaAbertura> grandes = new List<CartaAbertura>(), pequenas = new List<CartaAbertura>();
-        readonly List<(Image imagem, Image luz)> miniaturas = new List<(Image, Image)>();
+        readonly List<(RawImage imagem, Image luz)> miniaturas = new List<(RawImage, Image)>();
         readonly List<BotaoEditor> botoes = new List<BotaoEditor>();
         readonly Relogio relogio = new Relogio();
-        Valor visivelCabecalho;
+        Valor visivelCabecalho, visivelAchou;
+        bool jaComemorou;
         int foco = -1;
 
         CancellationTokenSource pulo, fim;
-        Relogio.Espera esperaRasgo, esperaBotao;
-        bool rapido, tudo;
+        Relogio.Espera esperaRasgo, esperaBotao, esperaToque, esperaEscolha;
+        bool rapido, tudo, arrastando;
+        readonly List<int> escolhidas = new List<int>();
+        CeuAbertura ceuVivo;
+        RaiosUI raios;
+        Image cortina;
+        Valor escuridao;
+        Texture2D folha;
         int atual;
 
         public EstadoAbertura Estado { get; private set; }
@@ -62,7 +73,11 @@ namespace OmniDeck.Decks
         /// <summary>Movimento reduzido: sem tremor, particulas, clarao, giro nem voo de cartas. O rasgo, a virada e as cores continuam.</summary>
         public bool Calmo { get; set; } = MovimentoReduzido.Ligado;
 
-        /// <summary>abrir (quantidade), desmontar_excedentes, concluir.</summary>
+        /// <summary>Verdadeiro enquanto os detalhes de uma carta estao por cima: a cena para e nao le teclas.</summary>
+        public Func<bool> Coberta { get; set; }
+        bool estavaCoberta;
+
+        /// <summary>abrir (quantidade), ver (carta), desmontar_excedentes, concluir.</summary>
         public event Action<string, int> Pediu;
         /// <summary>Momento do som e intensidade de 0 a 1.</summary>
         public event Action<string, float> Tocar;
@@ -72,10 +87,31 @@ namespace OmniDeck.Decks
         public EntradaRasgo Entrada => entrada;
         public BrilhoRaridade Brilho => brilho;
         public int Pacote => atual;
+        public IReadOnlyList<PacoteAberto> Abertos => pacotes;
+        /// <summary>A cena da carta procurada esta na tela; Achou, com a frase dela visivel.</summary>
+        public bool Procurando { get; private set; }
+        public bool Achou => achou != null && visivelAchou.Atual > 0.5f;
+        /// <summary>O pacote esta parado, a espera do toque.</summary>
+        public bool EsperaToque => esperaToque != null;
+        /// <summary>Trocas de etapa recusadas por estarem fora da ordem. Zero em uma abertura certa.</summary>
+        public int ForaDeOrdem { get; private set; }
+        /// <summary>A folha de quadros do pacote que vai ser aberto. Nula usa a do Pacote Aurora.</summary>
+        public Texture2D Folha
+        {
+            get => folha == null ? pecas.folhaPacote : folha;
+            set
+            {
+                folha = value;
+                foreach (var x in naCena)
+                    x.Vestir(Folha);
+                foreach (var (imagem, _) in miniaturas)
+                    imagem.texture = Folha;
+            }
+        }
 
         /// <summary>Momentos que podem ter som.</summary>
         public static IEnumerable<string> Momentos(AberturaConfig config) =>
-            new[] { "rasgo_inicio", "rasgo_continuo", "rasgo_fim", "cartas_saem", "virar", "suspense" }.Concat(config.raridades.Select(r => "revela_" + r.id)).Append("pular");
+            new[] { "entrada", "raio", "promocao", "rasgo_inicio", "rasgo_continuo", "rasgo_fim", "cartas_saem", "cartas_sobem", "virar", "suspense" }.Concat(config.raridades.Select(r => "revela_" + r.id)).Append("procurada").Append("pular");
 
         string T(string frase, params object[] valores) => contexto.Traduzir(frase, valores.Select(v => v.ToString()).ToArray());
         int Ordem(string raridade) => economia.De(raridade).Ordem;
@@ -107,6 +143,8 @@ namespace OmniDeck.Decks
             imagem.rectTransform.sizeDelta *= Mathf.Sqrt(2f); // o degrade termina na cor das bordas, sem emenda em telas largas
             imagem.raycastTarget = false;
 
+            ceuVivo = new CeuAbertura(Camada(fundo, "vivo"), pecas.soma);
+
             // De tras para a frente.
             tremido = Camada(palco, "tremido");
             camadaAtras = Camada(tremido, "interior");
@@ -116,8 +154,12 @@ namespace OmniDeck.Decks
             camadaBrilhoTopo = Camada(tremido, "brilho_destaque");
             camadaCartaTopo = Camada(tremido, "carta_destaque");
             camadaPacotes = Camada(palco, "pacotes");
+            raios = Camada(palco, "raios").gameObject.AddComponent<RaiosUI>();
+            raios.material = pecas.soma;
+            raios.raycastTarget = false;
             var camadaParticulas = Camada(palco, "particulas");
             var clarao = Cobrir(Camada(palco, "clarao"), Color.clear);
+            cortina = Cobrir(Camada(palco, "cortina"), Color.clear);
             camadaTextos = Camada(palco, "textos");
 
             brilho = new BrilhoRaridade(pecas, camadaBrilhos, tremido, escuro, clarao);
@@ -131,6 +173,9 @@ namespace OmniDeck.Decks
             fila = p.Caixa(topo, "fila", 0f, 78f, 1920f, 46f);
             dica = p.Texto(camadaTextos, "dica", 0f, 972f, 1920f, 30f, string.Empty, 22f, Color.white, true, HorizontalAlignmentOptions.Center);
             dicaMenor = p.Texto(camadaTextos, "dica_menor", 0f, 1006f, 1920f, 23f, string.Empty, 17f, Pincel.Cor("#a9bddb"), false, HorizontalAlignmentOptions.Center);
+            achou = p.Texto(camadaTextos, "achou", 0f, config.procurada.textoY, 1920f, 64f, string.Empty, 46f, Pincel.Cor(config.procurada.cor), true, HorizontalAlignmentOptions.Center);
+            achou.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            achou.rectTransform.anchoredPosition += new Vector2(960f, -32f);
             rodape = p.Caixa(camadaTextos, "rodape", 0f, 0f, 1920f, 1080f);
 
             naCena.Clear();
@@ -138,8 +183,10 @@ namespace OmniDeck.Decks
             pequenas.Clear();
             miniaturas.Clear();
             Novo();
-            entrada.Comecou += () => { Ir(EstadoAbertura.Rasgando); Soar("rasgo_inicio"); Dica(T("Continue até a outra ponta"), string.Empty); };
-            entrada.Clicou += _ => Adiantar();
+            entrada.Comecou += () => { Soar("rasgo_inicio"); Dica(T("Continue até a outra ponta"), string.Empty); Tocado(true); };
+            entrada.Clicou += Clicado;
+            entrada.Apertou += ponto => apertada = CartaEm(ponto);
+            entrada.Arrastou += Escolher;
         }
 
         RectTransform Camada(Transform pai, string nome)
@@ -162,6 +209,7 @@ namespace OmniDeck.Decks
         PacoteNaCena Novo()
         {
             var novo = new PacoteNaCena(pecas, camadaAtras, camadaPacotes);
+            novo.Vestir(Folha);
             novo.Papel = (ponto, quantos, escala, cor) => particulas.Rasgo(ponto, quantos, escala, cor, novo.Rasgo.Direcao);
             naCena.Add(novo);
             return novo;
@@ -181,13 +229,22 @@ namespace OmniDeck.Decks
                 while (miniaturas.Count < pacotes.Count)
                 {
                     var luz = p.Luz(fila, 0f, 0f, 32f, 46f, 2f, 1f, 9f, Color.white);
-                    miniaturas.Add((p.Imagem(fila, "pacote/" + pacote.id, 0f, 0f, 32f, 46f), luz));
+                    var imagem = p.Caixa(fila, "pacote", 0f, 0f, 32f, 46f).gameObject.AddComponent<RawImage>();
+                    imagem.raycastTarget = false;
+                    imagem.texture = Folha;
+                    miniaturas.Add((imagem, luz));
                 }
             }
-            brilho.Reservar(pacotes.Count == 1 ? pacote.cartas : Mathf.Max(pacote.cartas, pacotes.Sum(x => x.Cartas.Count(c => Ordem(c.RaridadeId) >= OrdemAlta))));
+            brilho.Reservar(pacotes.Count == 1 ? pacote.cartas : Mathf.Max(pacote.cartas, pacotes.Sum(x => x.Cartas.Count(c => Ordem(c.RaridadeId) >= OrdemAlta || c.Procurada))));
         }
 
         // ---------------------------------------------------------------- comandos
+
+        /// <summary>Nome da carta que o jogador veio buscar, para o resumo contar tambem quando ela nao sai. Vazio quando ele so abriu pacotes.</summary>
+        public string NomeProcurada { get; set; } = string.Empty;
+        /// <summary>O resumo esta com a carta procurada em evidencia.</summary>
+        public bool Evidenciada { get; private set; }
+        public string Titulo => titulo.text;
 
         /// <summary>Comeca a mostrar pacotes que ja sao do jogador.</summary>
         public void Abrir(EconomiaCartas.Pacote novoPacote, IReadOnlyList<PacoteAberto> abertos, IBancoCartas novoBanco, IContextoEditor novoContexto, int novosExcedentes, long novasMoedas)
@@ -199,8 +256,11 @@ namespace OmniDeck.Decks
                 Montar();
             Limpar();
             Reservar();
-            brilho.Calmo = Calmo;
-            (rapido, tudo, atual) = (false, false, 0);
+            Ir(EstadoAbertura.PackSelected);
+            ForaDeOrdem = 0;
+            brilho.Calmo = ceuVivo.Calmo = Calmo;
+            (rapido, tudo, jaComemorou, Procurando, atual) = (false, false, false, false, 0);
+            visivelAchou.Ja(0f);
             pulo = new CancellationTokenSource();
             fim = new CancellationTokenSource();
             BotaoPular(T("Pular"));
@@ -217,7 +277,7 @@ namespace OmniDeck.Decks
         public void AtualizarResumo(int novosExcedentes, long novasMoedas)
         {
             (excedentes, moedas) = (novosExcedentes, novasMoedas);
-            if (Estado == EstadoAbertura.Resumo)
+            if (Estado == EstadoAbertura.Finished)
                 BotoesDoResumo();
         }
 
@@ -227,7 +287,7 @@ namespace OmniDeck.Decks
             Interromper();
             if (p != null)
                 Limpar();
-            Ir(EstadoAbertura.Vitrine);
+            Ir(EstadoAbertura.Idle);
             gameObject.SetActive(false);
         }
 
@@ -244,17 +304,97 @@ namespace OmniDeck.Decks
             fim = null;
         }
 
-        /// <summary>O clique da cena: termina so a espera atual da virada.</summary>
+        /// <summary>O clique da cena: termina so a espera atual das cartas.</summary>
         public void Adiantar()
         {
-            if (Estado == EstadoAbertura.Virando)
+            if (Estado >= EstadoAbertura.CardFlip && Estado < EstadoAbertura.Finished)
                 relogio.Adiantar();
         }
+
+        CartaAbertura apertada;
+
+        /// <summary>Cartas ja viradas na tela, na ordem em que aparecem.</summary>
+        public IEnumerable<CartaAbertura> Viradas => pequenas.Concat(grandes).Where(c => c.Visivel && c.FrenteVisivel);
+
+        // So com a cena parada, a espera do jogador. No meio da animacao o clique adianta.
+        CartaAbertura CartaEm(Vector2 ponto)
+        {
+            if (Estado != EstadoAbertura.Finished && (Estado != EstadoAbertura.CardReveal || rapido))
+                return null;
+            return Viradas.OrderByDescending(c => c.Dados.Procurada).FirstOrDefault(c =>
+                Mathf.Abs(c.Pos.x - ponto.x) < config.cartas.largura * c.Raiz.localScale.x / 2f && Mathf.Abs(c.Pos.y - ponto.y) < config.cartas.altura * c.Raiz.localScale.y / 2f);
+        }
+
+        void Clicado(Vector2 ponto)
+        {
+            // Quem virou a carta com este mesmo aperto nao quer os detalhes ainda.
+            var carta = CartaEm(ponto);
+            var mesma = carta != null && carta == apertada;
+            apertada = null;
+            if (mesma)
+                Pediu?.Invoke("ver", carta.Dados.CartaId);
+            else if (Estado == EstadoAbertura.CardReveal)
+                Escolher(ponto);
+            else if (esperaToque != null || esperaRasgo != null)
+                Confirmar();
+            else
+                Adiantar();
+        }
+
+        // O jogador tocou no pacote (o corte e automatico) ou comecou a rasgar com o mouse.
+        void Tocado(bool comMouse)
+        {
+            if (esperaToque == null)
+                return;
+            arrastando = comMouse;
+            Soltar(ref esperaToque);
+        }
+
+        /// <summary>Escolhe para virar a carta que estiver neste ponto.</summary>
+        public void Escolher(Vector2 ponto)
+        {
+            if (Estado != EstadoAbertura.CardReveal && Estado != EstadoAbertura.CardFlip && Estado != EstadoAbertura.CardSpecialEffect || rapido)
+                return;
+            for (var j = 0; j < pacote.cartas; j++)
+                if (Mathf.Abs(Lugar(j).x - ponto.x) < config.cartas.largura / 2f && Mathf.Abs(Lugar(j).y - ponto.y) < config.cartas.altura / 2f)
+                    Escolher(j);
+        }
+
+        public void Escolher(int j)
+        {
+            Marcar(j);
+            if (esperaEscolha != null && escolhidas.Count > 0)
+                Soltar(ref esperaEscolha);
+        }
+
+        void Marcar(int j)
+        {
+            if (Grande(j).Vista || Grande(j).Aberta || escolhidas.Contains(j))
+                return;
+            escolhidas.Add(j);
+            if (Especial(j))
+            {
+                Grande(j).Tremer(true);
+                Soar("suspense");
+            }
+        }
+
+        public void AbrirTodas()
+        {
+            // Todas marcadas antes de soltar o roteiro: as simples viram juntas.
+            for (var j = 0; j < pacote.cartas; j++)
+                Marcar(j);
+            if (esperaEscolha != null && escolhidas.Count > 0)
+                Soltar(ref esperaEscolha);
+        }
+
+        // A procurada vira sozinha, seja qual for a raridade.
+        bool Especial(int j) => Grande(j).Dados.Procurada || Ordem(Grande(j).Dados.RaridadeId) >= Ordem("super");
 
         /// <summary>Primeira vez: abre e vira o que falta depressa. De novo: mostra tudo na hora.</summary>
         public void Pular()
         {
-            if (Estado == EstadoAbertura.Vitrine || Estado == EstadoAbertura.Resumo || fim == null)
+            if (Estado == EstadoAbertura.Idle || Estado == EstadoAbertura.Finished || fim == null)
                 return;
             Soar("pular");
             if (!rapido)
@@ -273,13 +413,13 @@ namespace OmniDeck.Decks
         {
             if (foco >= 0 && foco < botoes.Count)
                 botoes[foco].Acionar();
-            else if ((Estado == EstadoAbertura.AguardandoRasgo || Estado == EstadoAbertura.Rasgando) && !rapido)
+            else if (rapido)
+                Adiantar();
+            else if (esperaToque != null)
+                Tocado(false);
+            else if (esperaRasgo != null)
             {
-                if (Estado == EstadoAbertura.AguardandoRasgo)
-                {
-                    Ir(EstadoAbertura.Rasgando);
-                    Soar("rasgo_inicio");
-                }
+                // O jogador parou o mouse no meio: o resto rasga sozinho.
                 entrada.Mirar(null);
                 PacoteAtual.Rasgo.Sozinho(config.rasgo.automaticoMs);
             }
@@ -290,7 +430,7 @@ namespace OmniDeck.Decks
         /// <summary>Esc ou o botao de voltar do controle.</summary>
         public void Voltar()
         {
-            if (Estado == EstadoAbertura.Resumo)
+            if (Estado == EstadoAbertura.Finished)
                 Pediu?.Invoke("concluir", 0);
             else
                 Pular();
@@ -314,6 +454,11 @@ namespace OmniDeck.Decks
 
         void Update()
         {
+            // A tecla que fecha os detalhes nao pode valer tambem para a cena.
+            var antes = estavaCoberta;
+            estavaCoberta = Coberta?.Invoke() == true;
+            if (antes || estavaCoberta)
+                return;
             LerTeclas();
             Avancar(Mathf.Min(QuadroMaximoMs, Time.unscaledDeltaTime * 1000f) * Velocidade);
         }
@@ -356,7 +501,7 @@ namespace OmniDeck.Decks
                     Soar("rasgo_fim");
                 todosAbertos &= !pacoteNaCena.Visivel || pacoteNaCena.Rasgo.Estado == Rasgo.Situacao.Aberto;
             }
-            if (Estado == EstadoAbertura.Rasgando)
+            if (arrastando && esperaRasgo != null)
                 Soar("rasgo_continuo", Mathf.Clamp01(entrada.Velocidade / config.rasgo.velocidadeMaxima));
             for (var i = 0; i < grandes.Count; i++)
                 grandes[i].Avancar(ms);
@@ -364,6 +509,15 @@ namespace OmniDeck.Decks
                 pequenas[i].Avancar(ms);
             brilho.Avancar(ms);
             particulas.Avancar(ms);
+            ceuVivo.Avancar(ms);
+            raios.Avancar(ms);
+            visivelAchou.Avancar(ms);
+            achou.enabled = visivelAchou.Atual > 0.003f;
+            achou.alpha = Mathf.Clamp01(visivelAchou.Atual);
+            achou.rectTransform.localScale = Vector3.one * (Calmo ? 1f : Mathf.LerpUnclamped(0.7f, 1f, visivelAchou.Atual));
+            escuridao.Avancar(ms);
+            cortina.enabled = escuridao.Atual > 0.003f;
+            cortina.color = new Color(0f, 0f, 0f, escuridao.Atual);
             visivelCabecalho.Avancar(ms);
             cabecalho.alpha = visivelCabecalho.Atual;
             if (todosAbertos && esperaRasgo != null)
@@ -378,7 +532,23 @@ namespace OmniDeck.Decks
             esta.Terminar();
         }
 
-        void Ir(EstadoAbertura estado) => Estado = estado;
+        void Ir(EstadoAbertura estado)
+        {
+            if (!Pode(Estado, estado))
+            {
+                ForaDeOrdem++;
+                Debug.LogError($"[Abertura] etapa fora de ordem: {Estado} para {estado}");
+            }
+            Estado = estado;
+        }
+
+        static bool Pode(EstadoAbertura de, EstadoAbertura para)
+        {
+            if (para == EstadoAbertura.Idle || para == EstadoAbertura.PackSelected || para >= de)
+                return true;
+            // Depois de um pacote vem outro. Entre as cartas, o jogador escolhe e vira quantas vezes precisar.
+            return de == EstadoAbertura.ResultPresentation || para >= EstadoAbertura.CardReveal && de <= EstadoAbertura.CardSpecialEffect;
+        }
 
         // ---------------------------------------------------------------- roteiro
 
@@ -437,27 +607,134 @@ namespace OmniDeck.Decks
             LimparCena();
             titulo.text = pacotes.Count > 1 ? T("Pacote [?] de [?]", atual + 1, pacotes.Count) : pacote.nome;
             Fila(false);
-            var dados = config.pacote;
+            var q = config.sequencia;
             var esta = naCena[0];
-            esta.Mostrar(new Vector2(dados.centroX, dados.centroY), dados.escala, CorDaMelhor(atual), dados.entradaMs, Calmo);
-            esta.Guia = true;
+            var ordem = Ordem(Melhor(pacotes[atual]).RaridadeId);
+            var especial = ordem >= Ordem("super");
             for (var j = 0; j < pacote.cartas; j++)
             {
                 PrepararGrande(j);
                 Grande(j).Raiz.gameObject.SetActive(false);
             }
+
+            Ir(EstadoAbertura.PackIntro);
+            arrastando = false;
+            ceuVivo.Tingir(corDaEspera);
+            await Entra(esta, sinal);
+            esta.Guia = true;
             entrada.Mirar(esta);
-            Ir(EstadoAbertura.AguardandoRasgo);
-            Dica(entrada.Toque ? T("Passe o dedo de uma ponta à outra para rasgar") : T("Passe o mouse de uma ponta à outra para rasgar"), Gamepad.current != null && Keyboard.current == null ? T("Ou aperte o botão principal") : T("Ou aperte Espaço"));
-            await Rasgos(sinal);
+            Dica(entrada.Toque ? T("Toque no pacote para abrir") : T("Clique para abrir o pacote"), Gamepad.current != null && Keyboard.current == null ? T("Ou aperte o botão principal") : T("Ou aperte Espaço, ou rasgue de uma ponta à outra"));
+            esperaToque = relogio.Ate(sinal);
+            await esperaToque.Fim;
+            esta.Guia = false;
+
+            Ir(EstadoAbertura.PackShaking);
+            var quantos = especial ? ordem >= Ordem("ultra") ? 3 : 2 : 1;
+            if (arrastando)
+            {
+                Raio(esta);
+                await Rasgos(sinal);
+            }
+            else
+            {
+                entrada.Mirar(null);
+                Dica(string.Empty, string.Empty);
+                for (var i = 0; i < quantos; i++)
+                {
+                    Raio(esta);
+                    await Esperar(q.raioIntervaloMs, sinal);
+                }
+                await Esperar(q.raiosMs[quantos - 1] - quantos * q.raioIntervaloMs, sinal);
+                if (especial && !Calmo)
+                {
+                    // O pacote encolhe, estoura e assume a cor da melhor carta.
+                    Soar("promocao");
+                    esta.Pulsar(q.promocaoEscala);
+                    await Esperar(q.promocaoTrocaMs, sinal);
+                    ceuVivo.Tingir(CorDaMelhor(atual));
+                    ceuVivo.Pulsar(1f, 700f);
+                    brilho.Clarear(0.3f, CorDaMelhor(atual));
+                    particulas.Estourar(config.De(Melhor(pacotes[atual]).RaridadeId).particulas, esta.Centro, 1.5f);
+                    await Esperar(Trilha.Fim(q.promocaoEscala) - q.promocaoTrocaMs, sinal);
+                }
+            }
+
+            Ir(EstadoAbertura.PackOpening);
             entrada.Mirar(null);
             Dica(string.Empty, string.Empty);
-            await SaemCartas(esta, 1f, sinal);
-            Ir(EstadoAbertura.Virando);
-            Dica(string.Empty, T("Clique para adiantar"), true);
-            for (var j = 0; j < pacote.cartas; j++)
-                await Virar(j, false, sinal);
-            Dica(string.Empty, string.Empty);
+            if (!arrastando)
+            {
+                Soar("rasgo_inicio");
+                esta.Rasgo.Sozinho(q.corteMs);
+                await Rasgos(sinal);
+            }
+            ceuVivo.Tingir(CorDaMelhor(atual));
+            brilho.Clarear(config.seguranca.claraoMaximo, Color.white);
+            await Saem(esta, 1f, sinal);
+            await Revelar(sinal);
+            Ir(EstadoAbertura.ResultPresentation);
+            ceuVivo.Correr(false, 500f);
+            await Esperar(q.saidaMs, sinal);
+        }
+
+        static readonly Color corDaEspera = new Color(0.35f, 0.55f, 1f);
+
+        void Raio(PacoteNaCena alvo)
+        {
+            Soar("raio");
+            if (Calmo)
+                return;
+            var ponto = alvo.Centro + new Vector2(UnityEngine.Random.Range(-70f, 70f), UnityEngine.Random.Range(-120f, 60f));
+            raios.color = PacoteNaCena.Tingir(corDaEspera);
+            raios.Cair(ponto);
+            ceuVivo.Pulsar(0.9f, 420f);
+            alvo.Tremer();
+            particulas.Soltar("particula_luz", new[] { Color.white, raios.color }, 14, ponto, 520f, 700f, 0.5f, Vector2.one * 20f);
+        }
+
+        /// <summary>O primeiro pacote chega girando; em uma compra de varios, todos giram juntos e so ele fica. Os outros entram pelo lado.</summary>
+        async Awaitable Entra(PacoteNaCena esta, CancellationToken sinal)
+        {
+            var q = config.sequencia;
+            var dados = config.pacote;
+            var centro = new Vector2(dados.centroX, dados.centroY);
+            if (atual > 0)
+            {
+                esta.Mostrar(centro, dados.escala, CorDaMelhor(atual), 0f, Calmo);
+                if (Calmo)
+                    return;
+                esta.Ir(centro.x + 1300f, dados.escala, 0f, Curva.Frear);
+                esta.Ir(centro.x, dados.escala, q.entraDoLadoMs, Curva.Frear);
+                await Esperar(q.entraDoLadoMs, sinal);
+                return;
+            }
+            Soar("entrada");
+            escuridao.Ja(1f);
+            escuridao.Ir(0f, q.cortinaMs, Curva.Suave);
+            ceuVivo.Nascer(100f, 400f);
+            if (pacotes.Count == 1 || Calmo)
+            {
+                esta.Mostrar(centro, dados.escala, CorDaMelhor(atual), 0f, Calmo);
+                esta.Girar(q.giroGraus, q.giroMs, q.giroAtrasoMs);
+                await Esperar(q.giroAtrasoMs + q.giroMs, sinal);
+                return;
+            }
+            const int colunas = 5;
+            const float pequena = 0.6f;
+            for (var i = 0; i < pacotes.Count; i++)
+            {
+                naCena[i].Mostrar(new Vector2(960f + (i % colunas - (colunas - 1) / 2f) * 300f, i < colunas ? 330f : 780f), pequena, CorDaMelhor(i), 0f, Calmo);
+                naCena[i].Girar(-q.giroGraus, q.filaGiroMs, q.giroAtrasoMs + i * q.filaIntervaloMs);
+            }
+            await Esperar(q.filaSaiMs, sinal);
+            for (var i = 1; i < pacotes.Count; i++)
+                naCena[i].Ir(naCena[i].Centro.x + 2000f, pequena, q.filaSairMs, Curva.Acelerar, i % colunas * 20f);
+            await Esperar(q.filaSairMs * 0.6f, sinal);
+            esta.Ir(centro.x, dados.escala, q.filaSairMs, Curva.Frear);
+            esta.Subir(centro.y, q.filaSairMs);
+            await Esperar(q.filaSairMs + 100f, sinal);
+            for (var i = 1; i < pacotes.Count; i++)
+                naCena[i].Esconder();
         }
 
         void PrepararGrande(int j)
@@ -474,34 +751,207 @@ namespace OmniDeck.Decks
             return new Vector2(960f + (j - (pacote.cartas - 1) / 2f) * (c.largura + c.espaco), c.centroY);
         }
 
-        async Awaitable SaemCartas(PacoteNaCena de, float ritmo, CancellationToken sinal)
+        /// <summary>O pacote aberto desce, dispara as cartas para fora da tela e cai; elas voltam por baixo, de verso, em fileira.</summary>
+        async Awaitable Saem(PacoteNaCena de, float ritmo, CancellationToken sinal)
         {
-            Ir(EstadoAbertura.SaindoCartas);
-            Soar("cartas_saem");
-            var s = config.saida;
+            var q = config.sequencia;
             visivelCabecalho.Ir(0f, 200f, Curva.Suave);
-            de.Tremer();
-            await Esperar(s.luzMs * ritmo, sinal);
-            const float escala = 0.94f;
+            await Esperar(q.depoisDoCorteMs * ritmo, sinal);
+            ceuVivo.Correr(true, 480f * ritmo);
+            de.Descer(q.descerPx, q.descerMs * ritmo);
+            await Esperar((q.descerMs + q.disparoAtrasoMs) * ritmo, sinal);
+
+            Ir(EstadoAbertura.PackBurst);
+            Soar("cartas_saem");
             for (var j = 0; j < pacote.cartas; j++)
             {
                 var carta = Grande(j);
+                var boca = de.Centro + new Vector2((j - (pacote.cartas - 1) / 2f) * 6f, q.descerPx - 40f);
                 carta.Raiz.gameObject.SetActive(true);
-                carta.Por(new Vector2(de.Centro.x + (j - 2) * 3f, de.Centro.y + 30f - j * 2f), escala);
-                carta.Ir(new Vector2(de.Centro.x + (j - 2) * 4f, de.Centro.y + 30f - s.subirPx - j * 2f), escala, s.subirMs * ritmo, j * 18f * ritmo);
+                carta.Por(boca, 0.94f);
+                carta.Ir(new Vector2(boca.x, -420f), 0.94f, q.disparoMs * ritmo, 0f, Curva.IrEVoltar);
+                de.Recuar(q.recuoPx);
+                ceuVivo.Pulsar(0.8f, 160f);
+                if (!Calmo)
+                    particulas.Soltar("particula_luz", new[] { Color.white, PacoteNaCena.Tingir(CorDaMelhor(atual)) }, 8, new Vector2(de.Centro.x, de.PontoDaCena(new Vector2(250f, config.rasgo.linhaY)).y + q.descerPx), 620f, 900f, 0.45f, new Vector2(150f, 10f));
+                await Esperar(q.disparoIntervaloMs * ritmo, sinal);
             }
-            await Esperar(s.subirMs * ritmo, sinal);
-            de.Cair(s.corpoDescerMs * ritmo);
-            await Esperar(s.corpoDescerMs * 0.45f * ritmo, sinal);
+            de.Cair(q.pacoteSaiMs * ritmo);
+            await Esperar(q.pacoteSaiMs * ritmo, sinal);
+
+            Ir(EstadoAbertura.CardsEmerging);
+            Soar("cartas_sobem");
+            brilho.Clarear(0.22f, Color.white);
             for (var j = 0; j < pacote.cartas; j++)
-                Grande(j).Ir(Lugar(j), 1f, s.abrirLequeMs * ritmo, j * s.intervaloMs * ritmo);
+            {
+                Grande(j).Por(new Vector2(Lugar(j).x, 1420f), 1f);
+                Grande(j).Ir(Lugar(j), 1f, q.subirMs * ritmo, j * q.subirIntervaloMs * ritmo, Curva.Frear);
+            }
             visivelCabecalho.Ir(1f, 200f, Curva.Suave);
-            await Esperar((s.abrirLequeMs + (pacote.cartas - 1) * s.intervaloMs) * ritmo, sinal);
+            await Esperar((q.subirMs + (pacote.cartas - 1) * q.subirIntervaloMs) * ritmo, sinal);
+            Ir(EstadoAbertura.CardsPositioning);
+            await Esperar(q.posicionarMs * ritmo, sinal);
         }
+
+        /// <summary>O jogador escolhe quais virar. As simples viram juntas; as altas balancam e viram depois, uma de cada vez.</summary>
+        async Awaitable Revelar(CancellationToken sinal)
+        {
+            escolhidas.Clear();
+            for (var j = 0; j < pacote.cartas; j++)
+                if (Especial(j))
+                    Grande(j).Insinuar();
+            while (Enumerable.Range(0, pacote.cartas).Any(j => !Grande(j).Vista))
+            {
+                Ir(EstadoAbertura.CardReveal);
+                if (escolhidas.Count == 0)
+                {
+                    Dica(entrada.Toque ? T("Toque nas cartas ou arraste sobre elas para virar") : T("Clique nas cartas ou arraste sobre elas para virar"), string.Empty);
+                    dica.rectTransform.anchoredPosition = new Vector2(0f, -930f);
+                    Botoes(p.Botao(rodape, "abrir_todas", "primario", 0f, 982f, 54f, null, T("Abrir todas"), AbrirTodas, tamanho: 20f, margem: 40f));
+                    Focar(0);
+                    esperaEscolha = relogio.Ate(sinal);
+                    await esperaEscolha.Fim;
+                    Botoes();
+                    Dica(string.Empty, string.Empty);
+                }
+                var simples = escolhidas.Where(j => !Especial(j)).ToList();
+                if (simples.Count > 0)
+                {
+                    escolhidas.RemoveAll(simples.Contains);
+                    await VirarSimples(simples, sinal);
+                }
+                else
+                {
+                    var j = escolhidas.OrderBy(i => Grande(i).Dados.Procurada).ThenBy(i => Ordem(Grande(i).Dados.RaridadeId)).First();
+                    escolhidas.Remove(j);
+                    if (Grande(j).Dados.Procurada)
+                    {
+                        Ir(EstadoAbertura.CardSpecialEffect);
+                        await Comemorar(Grande(j), sinal);
+                    }
+                    else
+                        await VirarEspecial(j, sinal);
+                }
+            }
+            escolhidas.Clear();
+        }
+
+        async Awaitable VirarSimples(List<int> quais, CancellationToken sinal)
+        {
+            var q = config.sequencia;
+            Ir(EstadoAbertura.CardFlip);
+            Soar("virar");
+            foreach (var j in quais)
+                Grande(j).Virar(q.viradaMs);
+            await Esperar(q.viradaMs * 0.53f, sinal);
+            foreach (var j in quais)
+                Mostrada(j);
+            await Esperar(q.viradaTotalMs - q.viradaMs * 0.53f, sinal);
+        }
+
+        async Awaitable VirarEspecial(int j, CancellationToken sinal)
+        {
+            var carta = Grande(j);
+            var r = config.De(carta.Dados.RaridadeId);
+            var chaves = Ordem(r.id) >= Ordem("ultra") ? config.sequencia.ultra : config.sequencia.super;
+            Ir(EstadoAbertura.CardSpecialEffect);
+            carta.Raiz.SetParent(camadaCartaTopo, false);
+            brilho.Escurecer(Mathf.Max(r.escurecer, 0.35f));
+            Soar("virar");
+            carta.Apresentar(chaves);
+            var frente = Calmo ? 0f : Trilha.Quando(chaves.giro, 90f);
+            await Esperar(frente, sinal);
+            var maior = Calmo ? 1f : chaves.escala.Max(c => c[1]);
+            var meio = Calmo ? carta.Casa : carta.NoAlto(maior);
+            Mostrada(j, camadaBrilhoTopo, meio, maior);
+            if (!Calmo)
+                particulas.Estourar(r.particulas, meio, maior);
+            brilho.Clarear(Mathf.Max(r.clarao, 0.18f), Pincel.Cor(r.cor));
+            brilho.Tremer(Mathf.Max(r.tremorPx, maior > 1.7f ? 5f : 0f));
+            await Esperar(Mathf.Max(0f, chaves.escala[chaves.escala.Length - 2][0] - frente), sinal);
+            brilho.Escurecer(0f);
+            Repousar(carta, r);
+            carta.MostrarLegenda();
+            await Esperar(chaves.totalMs - chaves.escala[chaves.escala.Length - 2][0], sinal);
+            Assentar(carta);
+        }
+
+        /// <summary>A carta que o jogador procurava: vem ao centro, vira, comemora e volta ao lugar. A segunda do mesmo pedido passa mais depressa.</summary>
+        async Awaitable Comemorar(CartaAbertura carta, CancellationToken sinal)
+        {
+            var q = config.procurada;
+            var r = config.De(q.brilhoDe);
+            var cor = Pincel.Cor(q.cor);
+            var centro = Calmo ? carta.Casa : new Vector2(config.destaque.centroX, config.destaque.centroY + 20f);
+            var escala = Calmo ? carta.EscalaCasa : q.escala;
+            Procurando = true;
+            carta.Raiz.SetParent(camadaCartaTopo, false);
+            brilho.Escurecer(q.escurecer);
+            Soar("suspense");
+            carta.Ir(centro, escala, q.irMs);
+            carta.Suspense(true);
+            await Esperar(jaComemorou ? q.irMs : q.irMs + q.suspenseMs, sinal);
+            Soar("virar");
+            carta.Virar(q.viradaMs);
+            await Esperar(q.viradaMs * 0.55f, sinal);
+            carta.Vista = true;
+            carta.MostrarLegenda();
+            Soar("procurada");
+            achou.text = T("É a carta que você queria!");
+            visivelAchou.Ir(1f, 320f, Curva.Carta);
+            var halo = carta.Halo = brilho.Pegar(r);
+            halo?.Raiz.SetParent(camadaBrilhoTopo, false);
+            halo?.Acender(centro, q.brilhoTamanho * escala / q.escala, 120f, 1f, 480f);
+            brilho.Clarear(config.seguranca.claraoMaximo, cor);
+            brilho.Tremer(q.tremorPx);
+            for (var i = 0; i < (jaComemorou ? 1 : q.estouros) && !tudo; i++)
+            {
+                if (!Calmo)
+                    particulas.Estourar(q.particulas, centro, escala);
+                await Esperar(q.estouroIntervaloMs, sinal);
+            }
+            await Esperar(jaComemorou ? q.pausaRepetidaMs : q.pausaMs, sinal);
+            jaComemorou = true;
+            visivelAchou.Ir(0f, 220f, Curva.Suave);
+            brilho.Escurecer(0f);
+            carta.Ir(carta.Casa, carta.EscalaCasa, q.voltarMs);
+            // O brilho continua atras dela: na grade, e como o jogador a encontra.
+            halo?.Ir(carta.Casa, r.brilhoTamanho * config.repouso.escala * carta.EscalaCasa, 0.9f, q.voltarMs);
+            await Esperar(q.voltarMs, sinal);
+            Assentar(carta);
+            Procurando = false;
+        }
+
+        void Mostrada(int j, Transform camada = null, Vector2? onde = null, float escala = 1f)
+        {
+            var carta = Grande(j);
+            var r = config.De(carta.Dados.RaridadeId);
+            carta.Vista = true;
+            // A ampliada ganha a legenda quando volta ao tamanho normal.
+            if (camada == null)
+                carta.MostrarLegenda();
+            Soar("revela_" + r.id);
+            var halo = carta.Halo = brilho.Pegar(r);
+            if (halo == null)
+                return;
+            halo.Raiz.SetParent(camada ?? camadaBrilhos, false);
+            if (camada != null)
+                halo.Acender(onde.Value, r.brilhoTamanho * escala, 96f * escala, r.brilhoOpacidade, 420f);
+            else
+                halo.Acender(carta.Casa, r.brilhoTamanho * config.repouso.escala, 96f, r.brilhoOpacidade * config.repouso.opacidade, 300f);
+        }
+
+        void Repousar(CartaAbertura carta, AberturaConfig.Raridade r) =>
+            carta.Halo?.Ir(carta.Casa, r.brilhoTamanho * config.repouso.escala * carta.EscalaCasa, r.brilhoOpacidade * config.repouso.opacidade, config.destaque.voltarMs);
 
         async Awaitable Virar(int j, bool depressa, CancellationToken sinal)
         {
             var carta = Grande(j);
+            if (carta.Dados.Procurada && !tudo)
+            {
+                await Comemorar(carta, sinal);
+                return;
+            }
             var r = config.De(carta.Dados.RaridadeId);
             var casa = carta.Casa;
             var normal = carta.EscalaCasa;
@@ -556,7 +1006,6 @@ namespace OmniDeck.Decks
 
         async Awaitable FimDoPacote(CancellationToken sinal)
         {
-            Ir(EstadoAbertura.FimPacote);
             Fila(true);
             var ultimo = atual == pacotes.Count - 1;
             esperaBotao = relogio.Ate(sinal);
@@ -570,53 +1019,73 @@ namespace OmniDeck.Decks
             Botoes();
             if (ultimo)
                 return;
+            var q = config.sequencia;
             for (var j = 0; j < pacote.cartas; j++)
             {
-                Grande(j).Ir(new Vector2(300f + j * 20f, 1250f), 0.4f, 300f, j * 25f, Curva.Sair, -20f);
+                Grande(j).Ir(Lugar(j) - new Vector2(2100f, 0f), 1f, q.saidaMs, j * q.saidaIntervaloMs, Curva.Acelerar);
                 Grande(j).Halo?.Apagar();
             }
-            await Esperar(260f, sinal);
+            await Esperar(q.saidaMs + 4f * q.saidaIntervaloMs, sinal);
         }
 
         // ---------------------------------------------------------------- pular
 
-        async Awaitable UmDepressa(CancellationToken sinal)
+        // Solta tudo o que esperava o jogador e deixa a cena pronta para o atalho.
+        void Acelerar()
         {
             entrada.Mirar(null);
+            esperaToque = esperaEscolha = null;
+            escolhidas.Clear();
+            Botoes();
             Dica(string.Empty, string.Empty);
             brilho.Escurecer(0f);
+            raios.Limpar();
+            escuridao.Ja(0f);
+            visivelAchou.Ja(0f);
+            Procurando = false;
             BotaoPular(T("Mostrar tudo"));
             visivelCabecalho.Ir(1f, 200f, Curva.Suave);
+        }
+
+        async Awaitable UmDepressa(CancellationToken sinal)
+        {
+            Acelerar();
             var esta = naCena[0];
             if (!Grande(0).Visivel)
             {
-                Ir(EstadoAbertura.PuloRasgo);
+                if (Estado < EstadoAbertura.PackOpening)
+                    Ir(EstadoAbertura.PackOpening);
+                esta.Firmar();
                 if (esta.Rasgo.Estado != Rasgo.Situacao.Aberto)
                 {
                     esta.Rasgo.Sozinho(240f);
                     await RasgosOuTudo(sinal);
                 }
-                await SaemCartas(esta, 0.5f, sinal);
+                await Saem(esta, 0.45f, sinal);
             }
             else
             {
                 esta.Apagar(150f);
                 for (var j = 0; j < pacote.cartas; j++)
                 {
-                    Grande(j).Suspense(false);
-                    Assentar(Grande(j));
-                    Grande(j).Ir(Lugar(j), 1f, 200f);
-                    if (Grande(j).Vista && Grande(j).Halo != null)
-                    {
-                        var r = config.De(Grande(j).Dados.RaridadeId);
-                        Grande(j).Halo.Ir(Lugar(j), r.brilhoTamanho * config.repouso.escala, r.brilhoOpacidade * config.repouso.opacidade, 200f);
-                    }
+                    var carta = Grande(j);
+                    carta.Raiz.gameObject.SetActive(true);
+                    carta.Suspense(false);
+                    carta.Tremer(false);
+                    Assentar(carta);
+                    carta.Ir(Lugar(j), 1f, 200f);
+                    if (!carta.Vista)
+                        continue;
+                    carta.MostrarLegenda();
+                    Repousar(carta, config.De(carta.Dados.RaridadeId));
                 }
             }
-            Ir(EstadoAbertura.PuloVirada);
+            Ir(EstadoAbertura.CardFlip);
             for (var j = 0; j < pacote.cartas; j++)
                 if (!Grande(j).Vista)
                     await Virar(j, true, sinal);
+            Ir(EstadoAbertura.ResultPresentation);
+            ceuVivo.Correr(false, 400f);
         }
 
         async Awaitable RasgosOuTudo(CancellationToken sinal)
@@ -633,69 +1102,93 @@ namespace OmniDeck.Decks
             pequenas[i].Preparar(carta, economia.De(carta.RaridadeId), Ordem(carta.RaridadeId) >= OrdemAlta, Calmo);
         }
 
-        /// <summary>Todas as cartas na grade: cada coluna e um pacote. As que o jogador ja viu entram abertas.</summary>
+        /// <summary>
+        /// Todas as cartas na grade: cada coluna e um pacote. Os pacotes fechados entram em fila, se juntam no centro e rasgam de uma vez; todas as cartas
+        /// saem dali viradas para baixo e so viram depois que a ultima chega. Quem ja abriu os pacotes um por um ve as cartas sairem abertas.
+        /// </summary>
         async Awaitable Grade(bool vistas, CancellationToken sinal)
         {
             var g = config.pular;
             int n = pacotes.Count, porPacote = pacote.cartas;
-            entrada.Mirar(null);
-            Dica(string.Empty, string.Empty);
-            Botoes();
-            BotaoPular(T("Mostrar tudo"));
+            Acelerar();
+            Ir(EstadoAbertura.ResultPresentation);
             fila.gameObject.SetActive(false);
-            visivelCabecalho.Ir(1f, 200f, Curva.Suave);
-            // O que o jogador ja viu: os pacotes anteriores inteiros e as cartas viradas do atual.
-            var jaVista = new bool[n * porPacote];
-            for (var i = 0; i < jaVista.Length; i++)
-                jaVista[i] = vistas || i / porPacote < atual || i / porPacote == atual && Grande(i % porPacote).Vista;
+            var total = n * porPacote;
             var saiuDoAtual = atual < n && Grande(0).Visivel;
             LimparCena();
-
-            var faltam = Enumerable.Range(0, n).Where(i => !vistas && (i > atual || i == atual && !saiuDoAtual)).ToList();
-            var origem = new Vector2?[n];
-            if (faltam.Count > 0)
+            // As imagens carregam durante a cena dos pacotes; as cartas so aparecem depois.
+            for (var i = 0; i < total; i++)
             {
-                Ir(EstadoAbertura.PuloRasgo);
-                titulo.text = faltam.Count == 1 ? T("Abrindo 1 pacote") : T("Abrindo [?] pacotes", faltam.Count);
-                for (var j = 0; j < faltam.Count; j++)
-                {
-                    origem[faltam[j]] = new Vector2(960f + (j - (faltam.Count - 1) / 2f) * g.pacotePasso, g.pacoteCentroY);
-                    naCena[j].Mostrar(origem[faltam[j]].Value, g.pacoteEscala, CorDaMelhor(faltam[j]), 160f, Calmo);
-                }
-                await Esperar(200f, sinal);
-                var cada = g.rasgoMs / faltam.Count;
-                Soar("rasgo_inicio");
-                for (var j = 0; j < faltam.Count; j++)
-                    naCena[j].Rasgo.Sozinho(cada * 1.15f, j * cada);
-                await RasgosOuTudo(sinal);
-                await Esperar(140f, sinal);
+                PrepararPequena(i);
+                pequenas[i].Raiz.gameObject.SetActive(false);
             }
 
-            Ir(EstadoAbertura.PuloCartas);
+            var faltam = Enumerable.Range(0, n).Where(i => !vistas && (i > atual || i == atual && !saiuDoAtual)).ToList();
+            var centro = new Vector2(960f, g.pacoteCentroY);
+            if (faltam.Count > 0)
+            {
+                Ir(EstadoAbertura.PackOpening);
+                titulo.text = faltam.Count == 1 ? T("Abrindo 1 pacote") : T("Abrindo [?] pacotes", faltam.Count);
+                float DoMeio(int j) => j - (faltam.Count - 1) / 2f;
+                for (var j = 0; j < faltam.Count; j++)
+                {
+                    naCena[j].Mostrar(centro + new Vector2(1300f + DoMeio(j) * g.pacotePasso, 0f), g.pacoteEscala, CorDaMelhor(faltam[j]), 0f, Calmo);
+                    naCena[j].Ir(960f + DoMeio(j) * g.pacotePasso, g.pacoteEscala, g.filaMs, Curva.Carta, j * g.filaIntervaloMs);
+                }
+                await Esperar(g.filaMs + (faltam.Count - 1) * g.filaIntervaloMs + g.filaPausaMs, sinal);
+                if (faltam.Count > 1)
+                {
+                    // Os de fora chegam por ultimo.
+                    for (var j = 0; j < faltam.Count; j++)
+                        naCena[j].Ir(960f + DoMeio(j) * g.juntarPassoX, g.juntarEscala, g.juntarMs, Curva.IrEVoltar, Mathf.Abs(DoMeio(j)) * g.juntarIntervaloMs);
+                    await Esperar(g.juntarMs + faltam.Count / 2f * g.juntarIntervaloMs, sinal);
+                }
+                for (var j = 0; j < faltam.Count; j++)
+                {
+                    naCena[j].Firmar();
+                    naCena[j].Tremer();
+                }
+                await Esperar(g.tremorMs, sinal);
+                Soar("rasgo_inicio");
+                for (var j = 0; j < faltam.Count; j++)
+                    naCena[j].Rasgo.Sozinho(g.rasgoMs);
+                await RasgosOuTudo(sinal);
+                if (!tudo)
+                {
+                    brilho.Clarear(config.seguranca.claraoMaximo * 0.6f, Color.white);
+                    brilho.Tremer(4f);
+                }
+                await Esperar(60f, sinal);
+            }
+
+            Ir(EstadoAbertura.CardsEmerging);
             Soar("cartas_saem");
             titulo.text = T("[?] cartas", n * porPacote);
             var escala = g.cartaLargura / config.cartas.largura;
-            for (var i = 0; i < jaVista.Length; i++)
+            for (var i = 0; i < total; i++)
             {
                 int coluna = i / porPacote, linha = i % porPacote;
                 var carta = pequenas[i];
-                PrepararPequena(i);
+                carta.Raiz.gameObject.SetActive(true);
                 carta.Casa = new Vector2(960f + (coluna - (n - 1) / 2f) * g.passoX, g.topoY + g.cartaAltura / 2f + linha * g.passoY);
                 carta.EscalaCasa = escala;
-                if (jaVista[i])
+                if (vistas)
                     carta.AbrirJa();
-                carta.Por(origem[coluna] ?? (jaVista[i] ? carta.Casa : new Vector2(960f, config.cartas.centroY)), escala * (jaVista[i] ? 0.7f : 0.6f));
-                carta.Ir(carta.Casa, escala, jaVista[i] ? 200f : g.voarMs, jaVista[i] ? 0f : (linha * 5 + Mathf.Abs(coluna - (n - 1) / 2f)) * g.voarIntervaloMs);
+                carta.Por(centro, escala * 0.6f);
+                carta.Ir(carta.Casa, escala, g.voarMs, (linha * 5 + Mathf.Abs(coluna - (n - 1) / 2f)) * g.voarIntervaloMs);
             }
             foreach (var x in naCena)
                 x.Apagar(260f);
-            await Esperar(vistas ? 200f : g.voarMs + 30f * g.voarIntervaloMs, sinal);
-            for (var i = 0; i < jaVista.Length; i++)
-                if (jaVista[i])
-                    BrilhoPequeno(pequenas[i]);
+            await Esperar(g.voarMs + ((porPacote - 1) * 5 + n / 2f) * g.voarIntervaloMs + g.voarPausaMs, sinal);
+            if (vistas)
+                foreach (var carta in pequenas.Take(total))
+                    BrilhoPequeno(carta);
 
-            Ir(EstadoAbertura.PuloVirada);
-            var restam = pequenas.Take(jaVista.Length).Where(c => !c.Vista).ToList();
+            Ir(EstadoAbertura.CardFlip);
+            // Em onda, do canto de cima a esquerda para o de baixo a direita.
+            var restam = Enumerable.Range(0, total).OrderBy(i => i / porPacote + i % porPacote).Select(i => pequenas[i]).Where(c => !c.Vista).ToList();
+            var queridas = restam.Where(c => c.Dados.Procurada).ToList();
+            restam.RemoveAll(queridas.Contains);
             foreach (var carta in restam.Where(c => Ordem(c.Dados.RaridadeId) < OrdemAlta).ToList())
             {
                 VirarPequena(carta);
@@ -719,7 +1212,18 @@ namespace OmniDeck.Decks
                 }
                 await Esperar(g.altasIntervaloMs * 0.45f, sinal);
             }
+            // A que o jogador procurava fica para o fim. Com varias copias, a cena grande e uma so; as outras viram antes, no lugar delas.
+            foreach (var carta in queridas)
+                if (tudo || jaComemorou || carta != queridas[queridas.Count - 1])
+                {
+                    VirarPequena(carta);
+                    await Esperar(g.altasIntervaloMs * 0.45f, sinal);
+                }
+                else
+                    await Comemorar(carta, sinal);
             await Esperar(restam.Count > 0 ? 350f : 0f, sinal);
+            Ir(EstadoAbertura.ResultPresentation);
+            ceuVivo.Correr(false, 400f);
         }
 
         void VirarPequena(CartaAbertura carta)
@@ -736,7 +1240,7 @@ namespace OmniDeck.Decks
         // Na grade, o brilho so aparece da raridade alta para cima.
         void BrilhoPequeno(CartaAbertura carta)
         {
-            var r = config.De(carta.Dados.RaridadeId);
+            var r = config.De(carta.Dados.Procurada ? config.procurada.brilhoDe : carta.Dados.RaridadeId);
             if (Ordem(r.id) < OrdemAlta || carta.Halo != null)
                 return;
             carta.Halo = brilho.Pegar(r);
@@ -748,9 +1252,12 @@ namespace OmniDeck.Decks
 
         void Resumo()
         {
-            Ir(EstadoAbertura.Resumo);
+            Ir(EstadoAbertura.Finished);
             fim = null;
-            esperaRasgo = esperaBotao = null;
+            esperaRasgo = esperaBotao = esperaToque = esperaEscolha = null;
+            escuridao.Ja(0f);
+            raios.Limpar();
+            ceuVivo.Correr(false, 400f);
             entrada.Mirar(null);
             Dica(string.Empty, string.Empty);
             fila.gameObject.SetActive(false);
@@ -772,9 +1279,47 @@ namespace OmniDeck.Decks
             var todas = pacotes.SelectMany(x => x.Cartas).ToList();
             var novas = todas.Count(c => c.Nova);
             var melhor = todas.Aggregate((a, b) => Ordem(b.RaridadeId) > Ordem(a.RaridadeId) ? b : a);
-            titulo.text = (novas == 0 ? T("Nenhuma carta nova") : novas == 1 ? T("1 carta nova") : T("[?] cartas novas", novas)) + ". "
+            visivelAchou.Ja(0f);
+            var queridas = todas.Where(c => c.Procurada).ToList();
+            if (queridas.Count > 0)
+            {
+                var nome = banco.De(queridas[0].CartaId).Nome;
+                titulo.text = queridas.Count == 1 ? T("Saiu a carta que você queria: [?]!", nome) : T("Saiu [?]x a carta que você queria: [?]!", queridas.Count, nome);
+                Evidenciar();
+            }
+            else
+                titulo.text = (NomeProcurada.Length > 0 ? T("Desta vez não saiu: [?]", NomeProcurada) + ". " : string.Empty) + (novas == 0 ? T("Nenhuma carta nova") : novas == 1 ? T("1 carta nova") : T("[?] cartas novas", novas)) + ". "
                 + T("Melhor: [?], [?]", banco.De(melhor.CartaId).Nome, economia.De(melhor.RaridadeId).nome);
+            if (queridas.Count == 0 && NomeProcurada.Length > 0)
+                titulo.color = Pincel.Cor(config.procurada.corFalta);
             BotoesDoResumo();
+        }
+
+        // Quem pula precisa bater o olho e saber se conseguiu: as outras cartas escurecem e a procurada fica maior, na frente, com contorno dourado.
+        void Evidenciar()
+        {
+            var q = config.procurada;
+            var cor = Pincel.Cor(q.cor);
+            var naGrade = Cartas == pequenas;
+            var achadas = Cartas.Where(c => c.Visivel && c.Dados.Procurada).ToList();
+            foreach (var carta in achadas)
+            {
+                var vezes = !naGrade ? q.resumoEscala : achadas.Count > 1 ? q.resumoEscalaRepetida : q.resumoEscalaGrade;
+                // Perto da borda, a carta maior nao pode cobrir o titulo nem os botoes.
+                if (naGrade)
+                    carta.Casa = new Vector2(carta.Casa.x, Mathf.Clamp(carta.Casa.y, 100f + config.pular.cartaAltura * vezes / 2f, 960f - config.pular.cartaAltura * vezes / 2f));
+                var escala = carta.EscalaCasa * vezes;
+                carta.Raiz.SetParent(camadaCartaTopo, false);
+                carta.Evidenciar(cor);
+                carta.Ir(carta.Casa, escala, Calmo ? 0f : q.voltarMs);
+                var r = config.De(q.brilhoDe);
+                carta.Halo ??= brilho.Pegar(r);
+                carta.Halo?.Raiz.SetParent(camadaBrilhoTopo, false);
+                carta.Halo?.Ir(carta.Casa, naGrade ? config.pular.brilhoTamanho * r.brilhoTamanho / 900f * vezes : r.brilhoTamanho * config.repouso.escala * escala, 1f, q.voltarMs);
+            }
+            brilho.Escurecer(q.resumoEscurecer);
+            (titulo.color, titulo.fontSize) = (cor, q.resumoTexto);
+            Evidenciada = achadas.Count > 0;
         }
 
         void BotoesDoResumo()
@@ -834,6 +1379,7 @@ namespace OmniDeck.Decks
 
         void Dica(string principal, string menor, bool noMeio = false)
         {
+            dica.rectTransform.anchoredPosition = new Vector2(0f, -972f);
             dica.text = principal;
             dicaMenor.text = menor;
             dicaMenor.rectTransform.anchoredPosition = new Vector2(0f, noMeio ? -976f : -1006f);
@@ -859,7 +1405,7 @@ namespace OmniDeck.Decks
                     luz.color = CorDaMelhor(i);
                     luz.rectTransform.anchoredPosition = new Vector2(x - luz.rectTransform.sizeDelta.x / 2f, luz.rectTransform.anchoredPosition.y);
                 }
-                imagem.sprite = pecas[aberto ? "pacote_aurora_corpo" : "pacote/" + pacote.id];
+                imagem.uvRect = new Rect(aberto ? 0.25f : 0.5f, 0f, 0.25f, 1f);
                 imagem.color = new Color(1f, 1f, 1f, aberto ? 0.9f : este ? 1f : 0.55f);
                 imagem.rectTransform.pivot = Vector2.one / 2f;
                 imagem.rectTransform.anchoredPosition = new Vector2(x, -23f);
@@ -870,9 +1416,10 @@ namespace OmniDeck.Decks
         // Tira da cena cartas, pacotes e luzes. Os textos continuam.
         void LimparCena()
         {
+            // A carta procurada termina o resumo na camada da frente, com o brilho dela.
             foreach (var carta in grandes.Concat(pequenas))
             {
-                carta.Raiz.SetParent(camadaCartas, false);
+                Assentar(carta);
                 carta.Guardar();
             }
             foreach (var x in naCena)
@@ -885,10 +1432,16 @@ namespace OmniDeck.Decks
         {
             LimparCena();
             particulas.Limpar();
+            raios.Limpar();
+            ceuVivo.Limpar();
+            escuridao.Ja(0f);
+            esperaToque = esperaEscolha = null;
+            escolhidas.Clear();
             Botoes();
             BotaoPular(null);
             Dica(string.Empty, string.Empty);
             titulo.text = string.Empty;
+            (titulo.color, titulo.fontSize, Evidenciada) = (p.Do("texto"), 30f, false);
             fila.gameObject.SetActive(false);
             visivelCabecalho.Ja(1f);
             cabecalho.alpha = 1f;
@@ -902,10 +1455,10 @@ namespace OmniDeck.Decks
         {
             var lista = new List<string>();
             if (naCena.Any(x => x.Visivel)) lista.Add("pacote");
-            if (brilho.Sombra > 0.003f) lista.Add("cena escura");
+            if (brilho.Sombra > 0.003f && !Evidenciada) lista.Add("cena escura");
             if (brilho.Tremendo || tremido.anchoredPosition != Vector2.zero) lista.Add("tremor");
             if (brilho.Clareando > 0.003f) lista.Add("clarao");
-            if (camadaBrilhoTopo.childCount + camadaCartaTopo.childCount > 0) lista.Add("destaque");
+            if (camadaBrilhoTopo.childCount + camadaCartaTopo.childCount > 0 && !Evidenciada) lista.Add("destaque");
             if (particulas.Total > 0) lista.Add("particulas");
             if (relogio.Pendentes > 0) lista.Add("espera");
             if (botaoPular != null) lista.Add("botao Pular");
@@ -944,7 +1497,7 @@ namespace OmniDeck.Decks
             titulo.text = T("Brilho de cada raridade. Clique em uma carta para ver a virada");
             Botoes(p.Botao(rodape, "fechar", "botao", 0f, 982f, 54f, null, T("Fechar"), () => Pediu?.Invoke("concluir", 0), tamanho: 20f, margem: 22f));
             Focar(0);
-            Ir(EstadoAbertura.Resumo);
+            Ir(EstadoAbertura.Finished);
             fim = pulo = new CancellationTokenSource();
             entrada.Clicou -= Repetir;
             entrada.Clicou += Repetir;
