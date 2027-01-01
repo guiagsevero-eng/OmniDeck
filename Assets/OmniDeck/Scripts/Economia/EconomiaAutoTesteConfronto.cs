@@ -209,6 +209,8 @@ namespace OmniDeck.Economia
             yield return new WaitForSecondsRealtime(1f);
             Verificar("o avatar abre o perfil", perfil.showing && perfil.Folhas == 5, $"{perfil.Folhas} folhas, {Perfil.Personagens.Todos.Count} personagens");
             Verificar("todo personagem do perfil tem imagem", Perfil.Personagens.Todos.All(p => Perfil.Personagens.Retrato(p.id) != null), null);
+            var semCabeca = Perfil.Personagens.Todos.Where(p => Resources.Load<Sprite>("Oponentes/rosto/" + p.id) == null || Resources.Load<Texture2D>("Oponentes/moeda/" + p.id) == null).Select(p => p.id).ToList();
+            Verificar("todo personagem tem o rosto do duelo e o da moeda", semCabeca.Count == 0, string.Join(", ", semCabeca));
             // Quem nao foi comprado nao pode ser usado; a compra desconta o preco e libera.
             var saldo = Conta.Atual.moedas;
             Conta.Atual.moedas = 100;
@@ -238,9 +240,35 @@ namespace OmniDeck.Economia
             yield return Ate(() => perfil.showing && !perfil.inTransition, 10f);
             yield return new WaitForSecondsRealtime(1f);
             yield return Foto("perfil_todos");
+            // O clique so mostra; quem troca e o botao "Usar este personagem".
+            bool TemBotao(string nome) => perfil.Botoes.Any(b => b.name == nome);
+            Conta.Atual.personagem = string.Empty;
+            perfil.Ver(Perfil.Personagens.Atual);
+            Verificar("quem nunca escolheu ja tem um personagem", Perfil.Personagens.Atual == "yami_yugi" && Perfil.Personagens.Meu(null)?.name == "yami_yugi" && !TemBotao("Usar") && !TemBotao("Comprar"), Perfil.Personagens.Atual);
+            Verificar("nao ha figura padrao", !TemBotao("Padrao") && perfil.GetComponentsInChildren<TMPro.TextMeshProUGUI>(true).All(t => !t.text.ToLower().Contains("figura")), null);
             perfil.Botoes.First(b => b.name == "Personagem_mokuba_kaiba").acao();
-            Verificar("o comprado pode ser usado", Conta.Atual.personagem == "mokuba_kaiba", Conta.Atual.personagem);
-            perfil.IrPara(2);
+            Verificar("o clique mostra sem trocar", perfil.Visto == "mokuba_kaiba" && Conta.Atual.personagem.Length == 0 && TemBotao("Usar"), perfil.Visto);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Foto("perfil_usar");
+            perfil.Botoes.First(b => b.name == "Usar").acao();
+            Verificar("o comprado pode ser usado", Conta.Atual.personagem == "mokuba_kaiba" && !TemBotao("Usar"), Conta.Atual.personagem);
+            perfil.Ver("seto_kaiba");
+            Verificar("quem falta oferece a compra", TemBotao("Comprar") && !TemBotao("Usar") && Conta.Atual.personagem == "mokuba_kaiba", null);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Foto("perfil_comprar");
+            Conta.Atual.moedas = 500;
+            perfil.Botoes.First(b => b.name == "Comprar").acao();
+            yield return new WaitForSecondsRealtime(1f);
+            Confirmar();
+            yield return new WaitForSecondsRealtime(1f);
+            Verificar("comprado no perfil, aparece o botao de usar", Perfil.Personagens.Possui("seto_kaiba") && TemBotao("Usar") && Conta.Atual.moedas == 300 && Conta.Atual.personagem == "mokuba_kaiba", Conta.Atual.moedas.ToString());
+            Conta.Atual.moedas = saldo;
+            perfil.IrPara(Perfil.TelaPersonagem.AbaMeus);
+            yield return new WaitForSecondsRealtime(0.5f);
+            var meus = perfil.Botoes.Where(b => b.name.StartsWith("Personagem_")).Select(b => b.name.Substring(11)).ToList();
+            Verificar("a aba Meus personagens so tem os meus", meus.Count == 9 && meus.All(Perfil.Personagens.Possui), string.Join(", ", meus));
+            yield return Foto("perfil_meus");
+            perfil.IrPara(3);
             yield return new WaitForSecondsRealtime(0.5f);
             Verificar("aba GX", perfil.Botoes.Count(b => b.name.StartsWith("Personagem_")) == Perfil.Personagens.Todos.Count(p => p.serie.EndsWith("GX")), null);
             perfil.Escolher("jaden_yuki");
@@ -334,9 +362,9 @@ namespace OmniDeck.Economia
             }
             Verificar("os sorteios variam e ignoram o filtro", surpresas.Count > 1 && surpresas.Any(n => tela.Achados.All(o => o.nome != n)), string.Join(", ", surpresas));
             tela.Categoria(string.Empty);
-            foreach (var nome in new[] { "Yusei Fudo", "Maximillion Pegasus" })
+            foreach (var nome in new[] { "Yusei Fudo", "Maximillion Pegasus", "Mokuba Kaiba" })
             {
-                yield return Confrontar(todos.First(o => o.nome == nome).id, true, true, () => Program.instance.ocgcore.showing);
+                yield return Confrontar(todos.First(o => o.nome == nome).id, true, true, () => Program.instance.ocgcore.showing, "moeda_" + nome.Split(' ')[0]);
                 yield return Ate(Comecou, 40f);
                 Verificar("no duelo o oponente se chama " + nome, Comecou() && Room.players.Any(p => p?.name == nome), string.Join(" x ", Room.players.Where(p => p != null).Select(p => p.name)));
                 yield return new WaitForSecondsRealtime(2f);

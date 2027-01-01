@@ -158,6 +158,17 @@ namespace OmniDeck.Acesso
             var limite = Time.realtimeSinceStartup + 8f;
             while (Time.realtimeSinceStartup < limite && (Program.instance == null || Program.instance.menu == null || Program.instance.menu.Home == null || !Program.instance.menu.Home.Arte.Pronta))
                 await Task.Yield();
+            var progresso = direto ? Perfil.ProgressoNaConta.Estado.SemServico : await Perfil.ProgressoNaConta.EntrarAsync(ct);
+            if (progresso == Perfil.ProgressoNaConta.Estado.Falhou || progresso == Perfil.ProgressoNaConta.Estado.Escolher)
+            {
+                // A pergunta e uma janela do jogo: a tela de entrada sai da frente dela.
+                await TrocarAsync(aberta, 0f);
+                aberta.gameObject.SetActive(false);
+                progresso = await Perfil.ProgressoNaConta.PerguntarAsync(progresso, ct);
+            }
+            else if (progresso == Perfil.ProgressoNaConta.Estado.JogoAntigo)
+                await Perfil.ProgressoNaConta.PerguntarAsync(progresso, ct);
+            var tinhaNome = Perfil.PerfilDoJogador.TemNome;
             var (comPerfil, motivo) = direto ? (true, null) : await Perfil.PerfilDoJogador.EntrarAsync(ct);
             await TrocarAsync(aberta, 0f);
             Destroy(gameObject);
@@ -165,10 +176,15 @@ namespace OmniDeck.Acesso
             if (direto)
                 return;
             Perfil.CopiaDaColecao.Ligar();
+            Perfil.ProgressoNaConta.Ligar(progresso);
             if (comPerfil)
             {
                 Program.instance.menu.Home.Jogador.Atualizar();
-                AbrirPresente();
+                // A conta so tinha o nome: falta escolher o personagem.
+                if (!tinhaNome && Economia.Conta.Atual.personagem.Length == 0)
+                    Program.instance.ShiftToServant(Program.instance.personagem);
+                else
+                    AbrirPresente();
             }
             else
                 Program.instance.perfil.Abrir(motivo, AbrirPresente);

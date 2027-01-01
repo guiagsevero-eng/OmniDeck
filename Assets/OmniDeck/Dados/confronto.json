@@ -55,15 +55,15 @@
  "sorteio": {
   "retratoEscala": 0.8,
   "eu": {
-   "x": 196,
+   "x": 262,
    "y": 790
   },
   "ele": {
-   "x": 1724,
+   "x": 1658,
    "y": 790
   },
   "mudarMs": 420,
-  "moedaY": 360,
+  "moedaY": 425,
   "girarMs": 850,
   "vencedorMs": 700
  },

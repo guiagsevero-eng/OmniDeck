@@ -225,6 +225,28 @@ namespace OmniDeck.Economia
             return Enumerable.Range(1, quantas).Select(n => lista[lista.Count * n / (quantas + 1)].id).ToArray();
         }
 
+        /// <summary>Tempo para ver o presente antes de os boosters abrirem sozinhos.</summary>
+        internal static float EsperaDosBoosters = 2f;
+        Action abrir;
+
+        void AbrirBoosters()
+        {
+            var acao = abrir;
+            abrir = null;
+            if (acao == null || !showing)
+                return;
+            FecharCamada();
+            acao();
+        }
+
+        public override void OnReturn()
+        {
+            if (abrir != null && !inTransition)
+                AbrirBoosters();
+            else
+                base.OnReturn();
+        }
+
         void Receber(int numero)
         {
             if (numero != Recompensas.Recebidos + 1 || !Recompensas.Receber(out var dia, out var sorteado))
@@ -233,6 +255,10 @@ namespace OmniDeck.Economia
                     : InterString.Get("Entre no jogo em outro dia para receber. É um presente por dia."));
                 return;
             }
+            // Os boosters gratis ja saem abertos e guardados; a abertura vem logo depois deste quadro.
+            var booster = Boosters.DoPresente;
+            if (Boosters.UsarBilhetes(booster, dia.bilhetes, out var cartas))
+                abrir = () => Program.instance.loja.AbrirPresente(booster, cartas);
             Remontar();
 
             // Um quadro para cada parte do presente.
@@ -248,7 +274,7 @@ namespace OmniDeck.Economia
             if (dia.moedas > 0)
                 quadros.Add((InterString.Get("[?] Omnis", dia.moedas.ToString("N0")), q => Kit.Moeda(q, 50f, 50f, 200f)));
             if (dia.bilhetes > 0)
-                quadros.Add((InterString.Get("[?] boosters grátis", dia.bilhetes.ToString()), q => Capa(q, 60f, 14f, 180f, 272f, Boosters.Todos[0])));
+                quadros.Add((InterString.Get("[?] boosters grátis", dia.bilhetes.ToString()), q => Capa(q, 60f, 14f, 180f, 272f, booster)));
 
             var escala = quadros.Count > 4 ? 0.8f : 1f;
             float passo = 324f * escala, w = Mathf.Max(900f, quadros.Count * passo + 56f);
@@ -266,8 +292,10 @@ namespace OmniDeck.Economia
             }
             if (dia.deck != null)
                 Kit.Texto(janela, "Detalhe", 40f, h - 146f, w - 80f, 44f, InterString.Get("Os cards são seus e o deck já está montado em Decks."), 24f, HorizontalAlignmentOptions.Center);
-            Kit.BotaoTexto(janela, "Continuar", w / 2f - 165f, h - 90f, 330f, 64f, InterString.Get("Continuar"), OnReturn, true);
+            Kit.BotaoTexto(janela, "Continuar", w / 2f - 165f, h - 90f, 330f, 64f, abrir != null ? InterString.Get("Abrir [?]", dia.bilhetes.ToString()) : InterString.Get("Continuar"), OnReturn, true);
             FocarCamada();
+            if (abrir != null)
+                DOVirtual.DelayedCall(EsperaDosBoosters, AbrirBoosters).SetLink(janela.gameObject);
         }
 
         void MontarPasse()

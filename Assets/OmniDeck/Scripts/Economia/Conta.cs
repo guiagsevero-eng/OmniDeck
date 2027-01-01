@@ -57,7 +57,7 @@ namespace OmniDeck.Economia
             public string nome = string.Empty;
             public bool nomeReservado;
             public int foto, fotoEnviada;
-            /// <summary>Personagem escolhido no perfil, que representa o jogador no confronto. Vazio usa a figura padrao.</summary>
+            /// <summary>Personagem escolhido no perfil, que representa o jogador. Para usar, leia Personagens.Atual: aqui fica vazio ate a primeira escolha.</summary>
             public string personagem = string.Empty;
             /// <summary>Personagens comprados na loja.</summary>
             public HashSet<string> personagens = new HashSet<string>();
@@ -69,7 +69,7 @@ namespace OmniDeck.Economia
 
         public const int MoedasIniciais = 0, MaximoDeLancamentos = 300;
         // 3: quem recebeu o primeiro deck antes de ele vir com as moedas de boas-vindas ganha as moedas uma vez.
-        const int Versao = 5;
+        internal const int Versao = 5;
         const string Perfis = "Data/perfis/", Visitante = "visitante", DonoDoDeck = "DeckInUseDaConta";
 
         static string caminho = Perfis + Visitante + "/economia.json";
@@ -88,6 +88,7 @@ namespace OmniDeck.Economia
             caminho = CaminhoDe(Acesso.Contas.Atual.Id);
             Program.deckPath = Path.GetDirectoryName(caminho).Replace('\\', '/') + "/Deck/";
             Directory.CreateDirectory(Program.deckPath);
+            PrepararReplays();
             Carregar();
             Cosmeticos.AjustarAparencia();
             Perfil.PerfilDoJogador.Aplicar();
@@ -98,6 +99,31 @@ namespace OmniDeck.Economia
             if (!File.Exists(Program.deckPath + Config.Get("DeckInUse", string.Empty) + Program.ydkExpansion))
                 Config.Set("DeckInUse", "@ui");
             Application.quitting += GuardarPreferencias;
+        }
+
+        // Os replays eram de todas as contas deste computador: a pasta da conta comeca com uma copia deles.
+        static void PrepararReplays()
+        {
+            var antiga = Program.replayPath;
+            Program.replayPath = Path.GetDirectoryName(caminho).Replace('\\', '/') + "/Replay/";
+            if (Directory.Exists(Program.replayPath))
+                return;
+            Directory.CreateDirectory(Program.replayPath);
+            if (!EmTeste && Directory.Exists(antiga))
+                foreach (var replay in Directory.GetFiles(antiga))
+                    File.Copy(replay, Program.replayPath + Path.GetFileName(replay));
+        }
+
+        /// <summary>O arquivo da conta foi trocado: le de novo e refaz o que depende dele. So antes de qualquer tela.</summary>
+        public static void Recarregar()
+        {
+            Carregar();
+            SepararArtes();
+            Cosmeticos.AjustarAparencia();
+            Perfil.PerfilDoJogador.Restaurar();
+            Config.Set("DeckInUse", File.Exists(Program.deckPath + Atual.deckEmUso + Program.ydkExpansion) ? Atual.deckEmUso : "@ui");
+            Config.Save();
+            Mudou?.Invoke();
         }
 
         public static void GuardarPreferencias()
@@ -129,6 +155,7 @@ namespace OmniDeck.Economia
         public static void Carregar()
         {
             pendente = false;
+            Perfil.ProgressoNaConta.AoLer(caminho);
             var lido = Ler(caminho) ?? Ler(caminho + ".bak");
             if (lido == null)
             {

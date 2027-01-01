@@ -264,7 +264,7 @@ namespace OmniDeck.Decks
             pulo = new CancellationTokenSource();
             fim = new CancellationTokenSource();
             BotaoPular(T("Pular"));
-            // As imagens das 50 cartas comecam a carregar enquanto o jogador rasga o primeiro pacote.
+            // As imagens de todas as cartas comecam a carregar enquanto o jogador rasga o primeiro pacote.
             if (pacotes.Count > 1)
                 for (var i = 0; i < pacotes.Count * pacote.cartas; i++)
                     PrepararPequena(i);
@@ -356,7 +356,7 @@ namespace OmniDeck.Decks
             if (Estado != EstadoAbertura.CardReveal && Estado != EstadoAbertura.CardFlip && Estado != EstadoAbertura.CardSpecialEffect || rapido)
                 return;
             for (var j = 0; j < pacote.cartas; j++)
-                if (Mathf.Abs(Lugar(j).x - ponto.x) < config.cartas.largura / 2f && Mathf.Abs(Lugar(j).y - ponto.y) < config.cartas.altura / 2f)
+                if (Mathf.Abs(Lugar(j).x - ponto.x) < config.cartas.largura * Tamanho / 2f && Mathf.Abs(Lugar(j).y - ponto.y) < config.cartas.altura * Tamanho / 2f)
                     Escolher(j);
         }
 
@@ -742,13 +742,20 @@ namespace OmniDeck.Decks
             var carta = pacotes[atual].Cartas[j];
             Grande(j).Preparar(carta, economia.De(carta.RaridadeId), true, Calmo);
             Grande(j).Raiz.SetParent(camadaCartas, false);
-            (Grande(j).Casa, Grande(j).EscalaCasa) = (Lugar(j), 1f);
+            (Grande(j).Casa, Grande(j).EscalaCasa) = (Lugar(j), Tamanho);
         }
+
+        // Pacote com mais cartas do que cabem em uma fileira usa duas, com as cartas um pouco menores.
+        bool DuasFilas => pacote.cartas > config.cartas.porFila;
+        float Tamanho => DuasFilas ? config.cartas.escala : 1f;
 
         Vector2 Lugar(int j)
         {
             var c = config.cartas;
-            return new Vector2(960f + (j - (pacote.cartas - 1) / 2f) * (c.largura + c.espaco), c.centroY);
+            var emCima = DuasFilas ? (pacote.cartas + 1) / 2 : pacote.cartas;
+            var embaixo = j >= emCima;
+            var (i, naFila) = embaixo ? (j - emCima, pacote.cartas - emCima) : (j, emCima);
+            return new Vector2(960f + (i - (naFila - 1) / 2f) * (c.largura * Tamanho + c.espaco), !DuasFilas ? c.centroY : c.filaDeCimaY + (embaixo ? c.filaPasso : 0f));
         }
 
         /// <summary>O pacote aberto desce, dispara as cartas para fora da tela e cai; elas voltam por baixo, de verso, em fileira.</summary>
@@ -784,8 +791,8 @@ namespace OmniDeck.Decks
             brilho.Clarear(0.22f, Color.white);
             for (var j = 0; j < pacote.cartas; j++)
             {
-                Grande(j).Por(new Vector2(Lugar(j).x, 1420f), 1f);
-                Grande(j).Ir(Lugar(j), 1f, q.subirMs * ritmo, j * q.subirIntervaloMs * ritmo, Curva.Frear);
+                Grande(j).Por(new Vector2(Lugar(j).x, 1420f), Tamanho);
+                Grande(j).Ir(Lugar(j), Tamanho, q.subirMs * ritmo, j * q.subirIntervaloMs * ritmo, Curva.Frear);
             }
             visivelCabecalho.Ir(1f, 200f, Curva.Suave);
             await Esperar((q.subirMs + (pacote.cartas - 1) * q.subirIntervaloMs) * ritmo, sinal);
@@ -861,8 +868,9 @@ namespace OmniDeck.Decks
             carta.Apresentar(chaves);
             var frente = Calmo ? 0f : Trilha.Quando(chaves.giro, 90f);
             await Esperar(frente, sinal);
-            var maior = Calmo ? 1f : chaves.escala.Max(c => c[1]);
-            var meio = Calmo ? carta.Casa : carta.NoAlto(maior);
+            var cresce = Calmo ? 1f : chaves.escala.Max(c => c[1]);
+            var maior = cresce * carta.EscalaCasa;
+            var meio = Calmo ? carta.Casa : carta.NoAlto(cresce);
             Mostrada(j, camadaBrilhoTopo, meio, maior);
             if (!Calmo)
                 particulas.Estourar(r.particulas, meio, maior);
@@ -938,7 +946,7 @@ namespace OmniDeck.Decks
             if (camada != null)
                 halo.Acender(onde.Value, r.brilhoTamanho * escala, 96f * escala, r.brilhoOpacidade, 420f);
             else
-                halo.Acender(carta.Casa, r.brilhoTamanho * config.repouso.escala, 96f, r.brilhoOpacidade * config.repouso.opacidade, 300f);
+                halo.Acender(carta.Casa, r.brilhoTamanho * config.repouso.escala * carta.EscalaCasa, 96f, r.brilhoOpacidade * config.repouso.opacidade, 300f);
         }
 
         void Repousar(CartaAbertura carta, AberturaConfig.Raridade r) =>
@@ -1022,10 +1030,10 @@ namespace OmniDeck.Decks
             var q = config.sequencia;
             for (var j = 0; j < pacote.cartas; j++)
             {
-                Grande(j).Ir(Lugar(j) - new Vector2(2100f, 0f), 1f, q.saidaMs, j * q.saidaIntervaloMs, Curva.Acelerar);
+                Grande(j).Ir(Lugar(j) - new Vector2(2100f, 0f), Tamanho, q.saidaMs, j * q.saidaIntervaloMs, Curva.Acelerar);
                 Grande(j).Halo?.Apagar();
             }
-            await Esperar(q.saidaMs + 4f * q.saidaIntervaloMs, sinal);
+            await Esperar(q.saidaMs + (pacote.cartas - 1) * q.saidaIntervaloMs, sinal);
         }
 
         // ---------------------------------------------------------------- pular
@@ -1073,7 +1081,7 @@ namespace OmniDeck.Decks
                     carta.Suspense(false);
                     carta.Tremer(false);
                     Assentar(carta);
-                    carta.Ir(Lugar(j), 1f, 200f);
+                    carta.Ir(Lugar(j), Tamanho, 200f);
                     if (!carta.Vista)
                         continue;
                     carta.MostrarLegenda();
@@ -1103,7 +1111,7 @@ namespace OmniDeck.Decks
         }
 
         /// <summary>
-        /// Todas as cartas na grade: cada coluna e um pacote. Os pacotes fechados entram em fila, se juntam no centro e rasgam de uma vez; todas as cartas
+        /// Todas as cartas na grade, em ate 5 linhas: cada linha leva um pacote, ou dois lado a lado. Os pacotes fechados entram em fila, se juntam no centro e rasgam de uma vez; todas as cartas
         /// saem dali viradas para baixo e so viram depois que a ultima chega. Quem ja abriu os pacotes um por um ve as cartas sairem abertas.
         /// </summary>
         async Awaitable Grade(bool vistas, CancellationToken sinal)
@@ -1164,29 +1172,35 @@ namespace OmniDeck.Decks
             Ir(EstadoAbertura.CardsEmerging);
             Soar("cartas_saem");
             titulo.text = T("[?] cartas", n * porPacote);
-            var escala = g.cartaLargura / config.cartas.largura;
+            // Cada linha leva um pacote; de 6 pacotes em diante, dois.
+            var porLinha = Mathf.CeilToInt(n / 5f);
+            int colunas = porLinha * porPacote, linhas = Mathf.CeilToInt(n / (float)porLinha);
+            const float entrePacotes = 30f;
+            var passoX = Mathf.Min(g.passoX, (1840f - (porLinha - 1) * entrePacotes) / colunas);
+            var escala = Mathf.Min(g.cartaLargura, passoX * 0.87f) / config.cartas.largura;
+            (int coluna, int linha) Posto(int i) => (i / porPacote % porLinha * porPacote + i % porPacote, i / porPacote / porLinha);
             for (var i = 0; i < total; i++)
             {
-                int coluna = i / porPacote, linha = i % porPacote;
+                var (coluna, linha) = Posto(i);
                 var carta = pequenas[i];
                 carta.Raiz.gameObject.SetActive(true);
-                carta.Casa = new Vector2(960f + (coluna - (n - 1) / 2f) * g.passoX, g.topoY + g.cartaAltura / 2f + linha * g.passoY);
+                carta.Casa = new Vector2(960f + (coluna - (colunas - 1) / 2f) * passoX + (coluna / porPacote - (porLinha - 1) / 2f) * entrePacotes, g.topoY + g.cartaAltura / 2f + linha * g.passoY);
                 carta.EscalaCasa = escala;
                 if (vistas)
                     carta.AbrirJa();
                 carta.Por(centro, escala * 0.6f);
-                carta.Ir(carta.Casa, escala, g.voarMs, (linha * 5 + Mathf.Abs(coluna - (n - 1) / 2f)) * g.voarIntervaloMs);
+                carta.Ir(carta.Casa, escala, g.voarMs, (linha * 5 + Mathf.Abs(coluna - (colunas - 1) / 2f)) * g.voarIntervaloMs);
             }
             foreach (var x in naCena)
                 x.Apagar(260f);
-            await Esperar(g.voarMs + ((porPacote - 1) * 5 + n / 2f) * g.voarIntervaloMs + g.voarPausaMs, sinal);
+            await Esperar(g.voarMs + ((linhas - 1) * 5 + colunas / 2f) * g.voarIntervaloMs + g.voarPausaMs, sinal);
             if (vistas)
                 foreach (var carta in pequenas.Take(total))
                     BrilhoPequeno(carta);
 
             Ir(EstadoAbertura.CardFlip);
             // Em onda, do canto de cima a esquerda para o de baixo a direita.
-            var restam = Enumerable.Range(0, total).OrderBy(i => i / porPacote + i % porPacote).Select(i => pequenas[i]).Where(c => !c.Vista).ToList();
+            var restam = Enumerable.Range(0, total).OrderBy(i => Posto(i).coluna + Posto(i).linha).Select(i => pequenas[i]).Where(c => !c.Vista).ToList();
             var queridas = restam.Where(c => c.Dados.Procurada).ToList();
             restam.RemoveAll(queridas.Contains);
             foreach (var carta in restam.Where(c => Ordem(c.Dados.RaridadeId) < OrdemAlta).ToList())
@@ -1237,14 +1251,14 @@ namespace OmniDeck.Decks
                 particulas.Estourar(config.De(carta.Dados.RaridadeId).particulas, carta.Casa, Ordem(carta.Dados.RaridadeId) >= OrdemAlta ? 0.42f : 0.2f);
         }
 
-        // Na grade, o brilho so aparece da raridade alta para cima.
+        // Na grade, a comum nao tem luz nenhuma, a rara e a super tem so o contorno e da ultra para cima ha brilho, que nao passa para tras das vizinhas. So a procurada brilha longe.
         void BrilhoPequeno(CartaAbertura carta)
         {
             var r = config.De(carta.Dados.Procurada ? config.procurada.brilhoDe : carta.Dados.RaridadeId);
             if (Ordem(r.id) < OrdemAlta || carta.Halo != null)
                 return;
             carta.Halo = brilho.Pegar(r);
-            var tamanho = config.pular.brilhoTamanho * r.brilhoTamanho / 900f;
+            var tamanho = (carta.Dados.Procurada ? config.pular.brilhoProcurada : config.pular.brilhoTamanho) * r.brilhoTamanho / 900f;
             carta.Halo?.Acender(carta.Casa, tamanho, tamanho * 0.3f, 0.85f, 360f);
         }
 
@@ -1315,7 +1329,7 @@ namespace OmniDeck.Decks
                 var r = config.De(q.brilhoDe);
                 carta.Halo ??= brilho.Pegar(r);
                 carta.Halo?.Raiz.SetParent(camadaBrilhoTopo, false);
-                carta.Halo?.Ir(carta.Casa, naGrade ? config.pular.brilhoTamanho * r.brilhoTamanho / 900f * vezes : r.brilhoTamanho * config.repouso.escala * escala, 1f, q.voltarMs);
+                carta.Halo?.Ir(carta.Casa, naGrade ? config.pular.brilhoProcurada * r.brilhoTamanho / 900f * vezes : r.brilhoTamanho * config.repouso.escala * escala, 1f, q.voltarMs);
             }
             brilho.Escurecer(q.resumoEscurecer);
             (titulo.color, titulo.fontSize) = (cor, q.resumoTexto);

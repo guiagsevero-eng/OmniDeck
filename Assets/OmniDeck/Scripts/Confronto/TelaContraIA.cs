@@ -196,7 +196,7 @@ namespace OmniDeck.Confronto
                 contexto.Retrato(Tela.RetratoDoPainel, oponente.retrato);
             Confronto.Abrir(new DadosDoConfronto
             {
-                Eu = Config.Get("DuelPlayerName0", "@ui"), MeuRetrato = Perfil.Personagens.Retrato(Conta.Atual.personagem), MeuDeck = meu, Ele = oponente, Regras = Tela.Regras
+                Eu = Config.Get("DuelPlayerName0", "@ui"), MeuRetrato = Perfil.Personagens.Retrato(Perfil.Personagens.Atual), MeuDeck = meu, Ele = oponente, Regras = Tela.Regras
             }, Tela.RetratoDoPainel);
             Tools.ChangeLayer(Confronto.gameObject, gameObject.layer);
             ligando = StartCoroutine(Ligar());
@@ -515,7 +515,7 @@ namespace OmniDeck.Confronto
                     (destino.texture, destino.enabled) = (textura, true);
                 while (retratos.Count > RetratosNaMemoria)
                 {
-                    var velho = retratos.FindIndex(r => r.arquivo != pedido && r.arquivo != Conta.Atual.personagem + ".png"); // o do jogador tambem esta na tela inicial
+                    var velho = retratos.FindIndex(r => r.arquivo != pedido && r.arquivo != Perfil.Personagens.Atual + ".png"); // o do jogador tambem esta na tela inicial
                     Resources.UnloadAsset(retratos[velho].textura);
                     retratos.RemoveAt(velho);
                 }

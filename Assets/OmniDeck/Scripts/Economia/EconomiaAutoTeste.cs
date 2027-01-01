@@ -251,14 +251,14 @@ namespace OmniDeck.Economia
                 d.cartas.Clear();
                 var este = lista[n * 7 % lista.Count];
                 var completo = Enumerable.Range(0, 4).All(r => este.Quantas((Raridade)r) > 0);
-                certos &= Boosters.Comprar(este, 10, out var cartas) && cartas.Count == 50 && d.moedas == cartas.Count(c => c.virouMoeda) * Boosters.MoedasPorRepetida
+                certos &= Boosters.Comprar(este, 10, out var cartas) && cartas.Count == 90 && d.moedas == cartas.Count(c => c.virouMoeda) * Boosters.MoedasPorRepetida
                     && d.cartas.Values.All(v => v <= Boosters.MaximoDeCopias) && cartas.Count(c => c.nova) == d.cartas.Count;
                 for (var p = 0; p < 10; p++)
                 {
-                    var pacote = cartas.Skip(p * 5).Take(5).ToList();
-                    certos &= pacote.Take(3).All(c => c.raridade == este.Fonte(Raridade.N)) && pacote[3].raridade == este.Fonte(Raridade.R) && pacote.Select(c => c.id).Distinct().Count() == 5;
+                    var pacote = cartas.Skip(p * 9).Take(9).ToList();
+                    certos &= pacote.Take(7).All(c => c.raridade == este.Fonte(Raridade.N)) && pacote[7].raridade == este.Fonte(Raridade.R) && pacote.Select(c => c.id).Distinct().Count() == 9;
                     if (completo)
-                        ultimas[(int)pacote[4].raridade]++;
+                        ultimas[(int)pacote[8].raridade]++;
                 }
             }
             Verificar("300 compras de 10 boosters corretas", certos, null);
@@ -279,9 +279,9 @@ namespace OmniDeck.Economia
                     Boosters.Comprar(este, 10, out var cartas);
                     for (var p = 0; p < 10; p++)
                     {
-                        seca = cartas.Skip(p * 5).Take(5).Any(c => Decks.RaridadeReal.UltraOuMelhor(c.impressa)) ? 0 : seca + 1;
+                        seca = cartas.Skip(p * 9).Take(9).Any(c => Decks.RaridadeReal.UltraOuMelhor(c.impressa)) ? 0 : seca + 1;
                         maiorSeca = Math.Max(maiorSeca, seca);
-                        ultimaBaixa += cartas[p * 5 + 4].raridade < Raridade.SR ? 1 : 0;
+                        ultimaBaixa += cartas[p * 9 + 8].raridade < Raridade.SR ? 1 : 0;
                     }
                 }
                 certos &= Boosters.SemUltra(este) == seca;
@@ -434,7 +434,7 @@ namespace OmniDeck.Economia
             yield return Conferir(loja, "loja_booster_aberto");
             var antes = Conta.Atual.moedas;
             yield return Clicar(loja.Botoes.First(b => b.name == "Abrir1"));
-            Verificar("abrir 1 booster", Conta.Atual.moedas == antes - 100 && Conta.Atual.cartas.Values.Sum() == 5, null);
+            Verificar("abrir 1 booster", Conta.Atual.moedas == antes - 100 && Conta.Atual.cartas.Values.Sum() == 9, null);
             yield return Encenar(loja, "abertura_1", false);
             yield return Clicar(loja.Botoes.First(b => b.name == "Abrir10"));
             yield return Encenar(loja, "abertura_10", true);
@@ -1336,18 +1336,49 @@ namespace OmniDeck.Economia
             {
                 var guardado = Newtonsoft.Json.JsonConvert.SerializeObject(Conta.Atual);
                 var agora = Missoes.Agora;
+                var abertura = Program.instance.loja;
+                var espera = TelaMissoes.EsperaDosBoosters;
                 for (var n = 2; n <= 7; n++)
                 {
+                    // No dia 2 os boosters abrem sozinhos; nos outros, pelo botao.
+                    TelaMissoes.EsperaDosBoosters = n == 2 ? espera : 999f;
+                    var gratis = Recompensas.Lista[n - 1].bilhetes;
+                    var (bilhetes, tinha) = (Conta.Atual.bilhetes, Conta.Atual.novas.Count);
                     var frente = DateTime.Now.Date.AddDays(n).AddHours(12);
                     Missoes.Agora = () => frente;
                     missoes.IrPara(TelaMissoes.AbaLogin);
                     yield return Clicar(missoes.Botoes.First(b => b.name == "Dia_" + n));
-                    yield return Imagens(missoes);
-                    yield return new WaitForSecondsRealtime(1f);
+                    if (n != 2)
+                    {
+                        yield return Imagens(missoes);
+                        yield return new WaitForSecondsRealtime(1f);
+                    }
                     Verificar("recebeu o dia " + n, Conta.Atual.loginDias == n && missoes.CamadaAberta && missoes.Botoes.Single().name == "Continuar" && missoes.Botoes.Single().transform.parent.parent.GetSiblingIndex() == missoes.Botoes.Single().transform.parent.parent.parent.childCount - 1, null);
                     yield return Foto("inicio_dia" + n);
-                    yield return Clicar(missoes.Botoes.First(b => b.name == "Continuar"));
+                    if (n != 2)
+                        yield return Clicar(missoes.Botoes.First(b => b.name == "Continuar"));
+                    if (gratis == 0)
+                        continue;
+                    yield return Ate(() => abertura.Cena != null, 25f);
+                    Verificar($"dia {n}: os {gratis} boosters abrem sozinhos", abertura.Cena != null, null);
+                    if (abertura.Cena == null)
+                        yield break;
+                    yield return new WaitForSecondsRealtime(1.2f);
+                    yield return Foto($"inicio_dia{n}_abertura");
+                    var fim = Time.realtimeSinceStartup + 60f;
+                    while (abertura.Cena.Estado != OmniDeck.Decks.EstadoAbertura.Finished && Time.realtimeSinceStartup < fim)
+                    {
+                        abertura.OnReturn();
+                        yield return new WaitForSecondsRealtime(0.5f);
+                    }
+                    yield return new WaitForSecondsRealtime(2f);
+                    yield return Foto($"inicio_dia{n}_cartas");
+                    Verificar($"dia {n}: saem todas as cartas e nenhum bilhete sobra", abertura.Cena.Viradas.Count() == gratis * Boosters.CartasPorBooster && Conta.Atual.bilhetes == bilhetes && Conta.Atual.novas.Count > tinha, $"{abertura.Cena.Viradas.Count()} cartas, {Conta.Atual.bilhetes} bilhetes");
+                    abertura.OnReturn();
+                    yield return Ate(() => missoes.showing && !missoes.inTransition && !abertura.showing, 10f);
+                    Verificar($"dia {n}: depois volta para os presentes", missoes.showing && abertura.Cena == null && !missoes.CamadaAberta, null);
                 }
+                TelaMissoes.EsperaDosBoosters = espera;
                 Verificar("recebidos os 7 dias, a aba some", missoes.Aba == 0 && missoes.Botoes.All(b => b.name != "Aba" + TelaMissoes.AbaLogin), "aba " + missoes.Aba);
                 yield return Foto("inicio_sem_7dias");
                 missoes.IrPara(TelaMissoes.AbaLogin);

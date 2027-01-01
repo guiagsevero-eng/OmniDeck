@@ -151,7 +151,7 @@ namespace OmniDeck.Confronto
             raioVisivel.Ja(0f);
             grupoLados.alpha = 1f;
 
-            retratoEu.GetComponent<RawImage>().texture = dados.MeuRetrato != null ? dados.MeuRetrato : Resources.Load<Texture2D>("Oponentes/jogador");
+            retratoEu.GetComponent<RawImage>().texture = dados.MeuRetrato;
             p.Limpar(areaNomes);
             Sombreado(areaNomes, 90f, 846f, 760f, 66f, dados.Eu, dados.Eu.Length > 16 ? 42f : 58f, 4f, HorizontalAlignmentOptions.Left);
             if (dados.MeuDeck != null)
@@ -293,11 +293,10 @@ namespace OmniDeck.Confronto
                 var retrato = p.Caixa(fundo.transform, "rosto", 0f, 0f, w - 36f, w - 36f).gameObject.AddComponent<RawImage>();
                 retrato.raycastTarget = false;
                 retrato.texture = rosto;
-                retrato.uvRect = new Rect(0.14f, 0.38f, 0.72f, 0.72f * LR / AR);
                 return face;
             }
-            faceDele = Face("dele", retratoDele.texture, Cor(dados.Ele.cor));
-            faceEu = Face("eu", retratoEu.GetComponent<RawImage>().texture, Cor("#2f8cf0"));
+            faceDele = Face("dele", Perfil.Personagens.Moeda(System.IO.Path.GetFileNameWithoutExtension(dados.Ele.retrato)), Cor(dados.Ele.cor));
+            faceEu = Face("eu", Perfil.Personagens.Moeda(retratoEu.GetComponent<RawImage>().texture.name), Cor("#2f8cf0"));
             giroDaMoeda.Ja(0f);
             Tools.ChangeLayer(moeda.gameObject, areaMesa.gameObject.layer);
             var y = config.sorteio.moedaY;
@@ -310,7 +309,7 @@ namespace OmniDeck.Confronto
             var ms = Calmo ? 1f : config.sorteio.girarMs;
             var y = config.sorteio.moedaY;
             giroDaMoeda.Ir(eu ? 1440f : 1620f, Calmo ? 0f : ms, Curva.Frear);
-            animacoes.Tocar(moeda, ms, new[] { new Quadro(960f, y, e: Quadro.Chegar), new Quadro(960f, y - 120f, 1.08f, em: 0.4f, e: Quadro.Entrar), new Quadro(960f, y, em: 0.85f), new Quadro(960f, y) });
+            animacoes.Tocar(moeda, ms, new[] { new Quadro(960f, y, e: Quadro.Chegar), new Quadro(960f, y - 70f, 1.08f, em: 0.4f, e: Quadro.Entrar), new Quadro(960f, y, em: 0.85f), new Quadro(960f, y) });
         }
 
         void MoverMoeda(float ms)

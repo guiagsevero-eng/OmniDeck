@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace OmniDeck.Acesso
 {
-    /// <summary>Sai da conta e reabre o jogo no login. O progresso fica guardado na pasta da conta.</summary>
+    /// <summary>Sai da conta e reabre o jogo no login. O progresso fica na conta e na pasta dela.</summary>
     public static class SaidaDaConta
     {
         const string Esperar = "-esperar";
@@ -24,7 +24,7 @@ namespace OmniDeck.Acesso
             {
                 InterString.Get("Sair da conta"),
                 InterString.Get("Você está na conta [?].", Contas.Atual.Usuario) + "\r\n"
-                    + InterString.Get("Seu progresso fica guardado neste computador. O jogo vai reabrir na tela de login, onde você pode entrar com esta ou com outra conta."),
+                    + InterString.Get("Seu progresso fica guardado na conta e neste computador. O jogo vai reabrir na tela de login, onde você pode entrar com esta ou com outra conta."),
                 InterString.Get("Sair da conta"),
                 InterString.Get("Cancelar")
             }, Sair, null);
@@ -37,6 +37,7 @@ namespace OmniDeck.Acesso
             saindo = true;
             Economia.Conta.GuardarPreferencias();
             Config.Save();
+            await Perfil.ProgressoNaConta.EncerrarAsync(10f);
             await Contas.Atual.SairAsync();
             // Tudo do jogo depende da conta que entrou. Um processo novo comeca limpo.
             var args = Environment.GetCommandLineArgs();

@@ -17,14 +17,14 @@ namespace OmniDeck.Decks
             public DadosVoo voo;
         }
         public sealed class DadosSaida { public float luzMs, subirMs, subirPx, corpoDescerMs, abrirLequeMs, intervaloMs; }
-        public sealed class DadosCartas { public float largura, altura, espaco, centroY; }
+        public sealed class DadosCartas { public float largura, altura, espaco, centroY, escala, filaDeCimaY, filaPasso; public int porFila; }
         public sealed class DadosDestaque { public float centroX, centroY, irMs, voltarMs; }
         public sealed class DadosRepouso { public float escala, opacidade; }
         public sealed class DadosBotao { public float x, y, largura, altura; }
         public sealed class DadosPular
         {
             public DadosBotao botao;
-            public float pacoteEscala, pacotePasso, pacoteCentroY, filaMs, filaIntervaloMs, filaPausaMs, juntarMs, juntarIntervaloMs, juntarEscala, juntarPassoX, tremorMs, rasgoMs, cartaLargura, cartaAltura, passoX, passoY, topoY, voarMs, voarIntervaloMs, voarPausaMs,
+            public float brilhoProcurada, pacoteEscala, pacotePasso, pacoteCentroY, filaMs, filaIntervaloMs, filaPausaMs, juntarMs, juntarIntervaloMs, juntarEscala, juntarPassoX, tremorMs, rasgoMs, cartaLargura, cartaAltura, passoX, passoY, topoY, voarMs, voarIntervaloMs, voarPausaMs,
                 viradaMs, viradaIntervaloMs, altasIntervaloMs, melhorEsperaMs, brilhoTamanho;
             public string altasAPartirDe;
         }

@@ -70,6 +70,7 @@ namespace OmniDeck.Acesso
             else if (parte.StartsWith("discord")) yield return Discord();
             else if (parte == "expirada") yield return Expirada();
             else if (parte == "real") yield return Real();
+            else if (parte.StartsWith("nuvem")) yield return Progresso();
             else yield return Offline();
             Terminar();
         }
@@ -232,6 +233,150 @@ namespace OmniDeck.Acesso
             Verificar("perfil veio da conta", Contas.Atual.Conectado && Perfil.PerfilDoJogador.TemNome, Economia.Conta.Atual.nome);
         }
 
+        // O progresso na conta, em quatro aberturas: guarda e fecha; computador vazio; os dois lados diferentes, com cada escolha.
+        IEnumerator Progresso()
+        {
+            const string NomeDoDeck = "Deck da conta.ydk", NomeDoReplay = "Duelo de teste.yrp3d", Apagado = "Apagado.yrp3d";
+            var gravacao = Enumerable.Range(0, 60000).Select(i => (byte)(i * i % 251)).ToArray();
+            MDPro3.UI.Popup.PopupYesOrNo Pergunta() => Program.instance == null ? null : Program.instance.ui_.popup.GetComponentInChildren<MDPro3.UI.Popup.PopupYesOrNo>();
+            IEnumerator Responder(bool sim, string foto)
+            {
+                yield return Ate(() => Pergunta() != null, 90f);
+                yield return new WaitForSecondsRealtime(1f);
+                yield return Foto(foto);
+                var janela = Pergunta();
+                Verificar("pergunta " + foto, janela != null, janela?.args[1].Replace("\r\n", " | "));
+                (sim ? janela.decideAction : janela.cancelAction).Invoke();
+                janela.Hide();
+                yield return new WaitForSecondsRealtime(1f);
+            }
+            if (parte == "nuvem1" || parte == "nuvem2")
+            {
+                yield return NoLogin("computador " + parte);
+                yield return Enviar(fluxo.Login, "teste@omnideck.local", "Segredo-QA-123");
+            }
+            else if (parte == "nuvem3")
+            {
+                yield return Responder(false, "nuvem_escolher");
+                yield return Responder(false, "nuvem_confirmar");
+                yield return Responder(true, "nuvem_de_novo");
+            }
+            else
+            {
+                yield return Responder(false, "nuvem_escolher_aqui");
+                yield return Responder(true, "nuvem_confirmar_aqui");
+            }
+            if (parte == "nuvem2")
+                yield return Ate(() => fluxo == null, 90f);
+            if (parte == "nuvem2")
+                Verificar("com progresso na conta, nao pede perfil nem da o presente de novo", !Program.instance.perfil.showing && !Economia.Recompensas.Pronta && Program.instance.menu.showing);
+            yield return Home();
+            var d = Economia.Conta.Atual;
+            Perfil.ProgressoNaConta.Espera = 2f;
+            var pasta = Path.GetDirectoryName(Economia.Conta.Caminho);
+            string Guardado(string fim) => Directory.Exists(pasta + "/guardado") ? Directory.GetDirectories(pasta + "/guardado", "*" + fim).Select(g => File.ReadAllText(g + "/economia.json")).FirstOrDefault() ?? string.Empty : string.Empty;
+            if (parte == "nuvem1")
+            {
+                Economia.Recompensas.Receber(out _, out _);
+                (d.moedas, d.personagem) = (777, "jaden_yuki");
+                d.personagens.Add("seto_kaiba");
+                File.WriteAllText(Program.deckPath + NomeDoDeck, "#main\n89631139\n#extra\n!side\n");
+                File.WriteAllBytes(Program.replayPath + NomeDoReplay, gravacao);
+                File.WriteAllBytes(Program.replayPath + Apagado, gravacao);
+                var antes = Perfil.ProgressoNaConta.Envios;
+                Economia.Conta.Alterar();
+                yield return Ate(() => Perfil.ProgressoNaConta.Envios > antes, 30f);
+                Verificar("mudanca enviada sozinha", Perfil.ProgressoNaConta.Envios > antes, Perfil.ProgressoNaConta.Envios.ToString());
+                yield return new WaitForSecondsRealtime(4f);
+                antes = Perfil.ProgressoNaConta.Envios;
+                yield return new WaitForSecondsRealtime(6f);
+                Verificar("sem mudanca nao envia de novo", Perfil.ProgressoNaConta.Envios == antes, Perfil.ProgressoNaConta.Envios.ToString());
+                File.Delete(Program.replayPath + Apagado);
+                Perfil.ProgressoNaConta.Espera = 999f; // daqui em diante, so o envio ao fechar
+                d.moedas = 778;
+                Economia.Conta.Alterar();
+                yield break;
+            }
+            if (parte == "nuvem2")
+            {
+                Verificar("Omnis e personagens voltaram", d.moedas == 778 && d.personagem == "jaden_yuki" && d.personagens.Contains("seto_kaiba"), d.moedas + ", " + d.personagem);
+                Verificar("nome voltou", d.nome.Length > 0 && Config.Get("DuelPlayerName0", "") == d.nome, d.nome);
+                Verificar("decks voltaram", File.Exists(Program.deckPath + NomeDoDeck) && File.ReadAllText(Program.deckPath + NomeDoDeck).Contains("89631139"), Directory.GetFiles(Program.deckPath).Length.ToString());
+                yield return Ate(() => File.Exists(Program.replayPath + NomeDoReplay), 20f);
+                yield return new WaitForSecondsRealtime(1f);
+                Verificar("replay voltou igual", File.Exists(Program.replayPath + NomeDoReplay) && File.ReadAllBytes(Program.replayPath + NomeDoReplay).SequenceEqual(gravacao));
+                Verificar("replay apagado nao voltou", !File.Exists(Program.replayPath + Apagado));
+                yield return OutroComputador(5000);
+                yield return Conflitar(900);
+            }
+            else if (parte == "nuvem3")
+            {
+                Verificar("veio o progresso da conta", d.moedas == 5000, d.moedas.ToString());
+                Verificar("o deste computador ficou guardado", Guardado("-deste-computador").Contains("\"moedas\": 900"));
+                yield return OutroComputador(6000);
+                yield return Conflitar(950);
+            }
+            else
+            {
+                Verificar("ficou o deste computador", d.moedas == 950, d.moedas.ToString());
+                Verificar("o da conta ficou guardado", Guardado("-da-conta").Contains("\"moedas\": 6000"));
+                yield return Ate(() => Perfil.ProgressoNaConta.Envios > 0, 30f);
+                yield return NaConta(950);
+            }
+        }
+
+        string dadosDaConta;
+        static string Abrir(string texto)
+        {
+            using var zip = new System.IO.Compression.GZipStream(new MemoryStream(Convert.FromBase64String(texto)), System.IO.Compression.CompressionMode.Decompress);
+            return new StreamReader(zip).ReadToEnd();
+        }
+
+        IEnumerator NaConta(int moedas)
+        {
+            var pedido = Contas.Atual.DadosAsync("GET", "omnideck_progresso/" + Contas.Atual.Id, null, default);
+            yield return Ate(() => pedido.IsCompleted, 15f);
+            dadosDaConta = Abrir((string)pedido.Result.corpo["fields"]["dados"]["stringValue"]);
+            if (moedas > 0)
+                Verificar("na conta ha " + moedas + " Omnis", dadosDaConta.Contains("\\\"moedas\\\": " + moedas + ","));
+        }
+
+        // Faz o papel de outro computador gravando na mesma conta.
+        IEnumerator OutroComputador(int moedas)
+        {
+            yield return Ate(() => Perfil.ProgressoNaConta.Envios > 0, 10f);
+            yield return new WaitForSecondsRealtime(3f);
+            yield return NaConta(0);
+            var novo = System.Text.RegularExpressions.Regex.Replace(dadosDaConta, "(moedas\\\\\": )\\d+", "${1}" + moedas);
+            using var saida = new MemoryStream();
+            using (var zip = new System.IO.Compression.GZipStream(saida, System.IO.Compression.CompressionLevel.Optimal))
+                zip.Write(System.Text.Encoding.UTF8.GetBytes(novo));
+            Newtonsoft.Json.Linq.JObject V(string valor) => new Newtonsoft.Json.Linq.JObject { ["stringValue"] = valor };
+            var pedido = Contas.Atual.DadosAsync("POST", ":commit", new Newtonsoft.Json.Linq.JObject
+            {
+                ["writes"] = new Newtonsoft.Json.Linq.JArray(new Newtonsoft.Json.Linq.JObject
+                {
+                    ["update"] = new Newtonsoft.Json.Linq.JObject
+                    {
+                        ["name"] = Contas.Atual.RaizDosDados + "/omnideck_progresso/" + Contas.Atual.Id,
+                        ["fields"] = new Newtonsoft.Json.Linq.JObject { ["formato"] = new Newtonsoft.Json.Linq.JObject { ["integerValue"] = "1" }, ["marca"] = V("outro" + moedas), ["dados"] = V(Convert.ToBase64String(saida.ToArray())) }
+                    }
+                })
+            }, default);
+            yield return Ate(() => pedido.IsCompleted, 15f);
+            Verificar("outro computador gravou", pedido.Result.codigo == 200 && novo != dadosDaConta);
+        }
+
+        IEnumerator Conflitar(int moedas)
+        {
+            Economia.Conta.Atual.moedas = moedas;
+            Economia.Conta.Alterar();
+            yield return Ate(() => Perfil.ProgressoNaConta.Conflito, 20f);
+            Verificar("percebe o outro computador e nao troca nada", Perfil.ProgressoNaConta.Conflito && Economia.Conta.Atual.moedas == moedas);
+            yield return Foto("nuvem_aviso_" + parte);
+            yield return NaConta(moedas == 900 ? 5000 : 6000);
+        }
+
         IEnumerator NoLogin(string nome)
         {
             yield return Ate(() => fluxo.EmLogin && fluxo.Login != null, 90f);
@@ -391,24 +536,25 @@ namespace OmniDeck.Acesso
             Verificar("sugestao valida", Achar("Confirmar").interactable, nome);
             var rostos = tela.Botoes.Where(b => b.name.StartsWith("Personagem_")).ToList();
             Verificar("personagens liberados aparecem como foto", rostos.Count == 7 && rostos.All(b => b.GetComponentsInChildren<UnityEngine.UI.Image>().Any(i => i.name == "Rosto" && i.enabled && i.sprite != null)) && tela.Personagem == rostos[0].name.Substring(11), rostos.Count + " personagens, " + tela.Personagem);
-            var peloDiscord = parte.StartsWith("discord"); // uma conta termina com personagem, a outra com icone
+            Verificar("nao ha icone no lugar do personagem", tela.Botoes.All(b => !b.name.StartsWith("Foto_")));
+            var quem = parte.StartsWith("discord") ? "yusei_fudo" : "jaden_yuki"; // cada conta termina com um
             Achar("Personagem_yusei_fudo").OnSubmit(null);
             yield return Foto("perfil_personagem_" + parte);
             Verificar("personagem escolhido como foto", tela.Personagem == "yusei_fudo");
-            var foto = Perfil.PerfilDoJogador.Fotos[peloDiscord ? 0 : 2].id;
+            var foto = Perfil.PerfilDoJogador.Fotos[0].id;
             // O jogo em teste tambem recebe o teclado de verdade: escolhe de novo logo antes de conferir.
-            var opcao = peloDiscord ? "Personagem_yusei_fudo" : "Foto_" + foto;
+            var opcao = "Personagem_" + quem;
             Achar(opcao).OnSubmit(null);
             yield return new WaitForSecondsRealtime(1.5f);
             yield return Foto("perfil_pronto_" + parte);
             Achar(opcao).OnSubmit(null);
-            Verificar("foto escolhida", tela.Foto == foto && tela.Personagem == (peloDiscord ? "yusei_fudo" : string.Empty));
+            Verificar("personagem escolhido", tela.Foto == foto && tela.Personagem == quem);
             Achar("Confirmar").OnSubmit(null);
             Achar("Confirmar").OnSubmit(null); // clique duplo
             yield return Ate(() => !tela.showing, 15f);
             yield return new WaitForSecondsRealtime(1.5f);
             var d = Economia.Conta.Atual;
-            Verificar("perfil guardado", d.nome == nome && d.foto == foto && d.personagem == (peloDiscord ? "yusei_fudo" : string.Empty) && d.nomeReservado == comServico, $"{d.nome}, reservado {d.nomeReservado}");
+            Verificar("perfil guardado", d.nome == nome && d.foto == foto && d.personagem == quem && d.nomeReservado == comServico, $"{d.nome}, reservado {d.nomeReservado}");
             Verificar("nome e foto valem no duelo", Config.Get("DuelPlayerName0", "") == nome && Config.Get("DuelFace0", "") == foto.ToString());
 
             // As telas antigas mostram o nome, mas nao o trocam mais.

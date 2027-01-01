@@ -16,6 +16,7 @@ namespace OmniDeck.Perfil
 
         /// <summary>O mesmo preco dos icones de perfil.</summary>
         public const int Preco = 200;
+        const string Inicial = "yami_yugi";
         /// <summary>O protagonista de cada serie ja vem liberado.</summary>
         static readonly HashSet<string> iniciais = new HashSet<string> { "yami_yugi", "jaden_yuki", "yusei_fudo", "yuma_tsukumo", "yuya_sakaki", "playmaker", "yuga_ohdo" };
 
@@ -25,6 +26,16 @@ namespace OmniDeck.Perfil
         public static IReadOnlyList<Personagem> Todos => todos ??= JsonConvert.DeserializeObject<List<Personagem>>(Resources.Load<TextAsset>(Pasta + "personagens").text);
 
         public static bool Possui(string id) => iniciais.Contains(id) || Economia.Conta.Atual.personagens.Contains(id);
+
+        /// <summary>O personagem do jogador. Todos tem um: quem ainda nao escolheu usa o inicial.</summary>
+        public static string Atual
+        {
+            get
+            {
+                var id = Economia.Conta.Atual.personagem;
+                return De(id) != null && Possui(id) ? id : Inicial;
+            }
+        }
 
         public static bool Comprar(string id)
         {
@@ -43,7 +54,7 @@ namespace OmniDeck.Perfil
             return null;
         }
 
-        /// <summary>Nulo sem escolha, ou quando a imagem nao existe mais.</summary>
+        /// <summary>Nulo quando a imagem nao existe mais.</summary>
         public static Texture2D Retrato(string id)
         {
             if (string.IsNullOrEmpty(id))
@@ -65,14 +76,24 @@ namespace OmniDeck.Perfil
             return rosto;
         }
 
+        /// <summary>A cabeca inteira, sem fundo, para a moeda redonda do sorteio. Sem imagem, a silhueta.</summary>
+        public static Texture2D Moeda(string id)
+        {
+            var moeda = Resources.Load<Texture2D>(Pasta + "moeda/" + id);
+            if (moeda != null)
+                return moeda;
+            Debug.LogError("[Perfil] personagem sem imagem para a moeda: " + id);
+            return Resources.Load<Texture2D>(Pasta + "moeda/reserva");
+        }
+
         /// <summary>A voz de quem esta no duelo. Vazio quando o personagem nao tem voz: ele fica calado, em vez de falar com a voz de outro.
-        /// Sem personagem, vale a voz escolhida nas configuracoes.</summary>
+        /// O oponente sem personagem usa a voz escolhida nas configuracoes.</summary>
         public static string Voz(bool minha, string escolhida)
         {
             var core = MDPro3.Program.instance.ocgcore;
             if (core.condition != MDPro3.OcgCore.Condition.Duel)
                 return escolhida;
-            var id = minha ? Economia.Conta.Atual.personagem : MDPro3.Room.fromSolo ? Confronto.TelaContraIA.PersonagemAtual : null;
+            var id = minha ? Atual : MDPro3.Room.fromSolo ? Confronto.TelaContraIA.PersonagemAtual : null;
             var personagem = string.IsNullOrEmpty(id) ? null : De(id);
             return personagem == null ? escolhida : personagem.voz ?? "";
         }
@@ -80,7 +101,7 @@ namespace OmniDeck.Perfil
         /// <summary>No duelo, o personagem do perfil entra no lugar do icone.</summary>
         public static Sprite Meu(Sprite icone)
         {
-            var rosto = Rosto(Economia.Conta.Atual.personagem);
+            var rosto = Rosto(Atual);
             return rosto != null ? rosto : icone;
         }
 

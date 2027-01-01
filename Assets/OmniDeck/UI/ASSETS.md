@@ -98,3 +98,12 @@ Os retratos dos oponentes não vêm desse projeto: são as imagens de `Oponentes
 # Vozes dos personagens
 
 `resources/Sound/Voice`, 1,6 GB: cópia de `D:\Games\MDPro4\Sound\Voice\English`, pedida pelo responsável em 30/12/2026. São áudios do jogo original (Konami). O responsável declara ter autorização; nenhum documento foi visto.
+
+# Origem das embalagens dos boosters
+
+Arquivos em `Data/pack/capas` (01/01/2027), originais em `tools/boosters/embalagens`.
+
+- A embalagem é desenho próprio do OmniDeck, sem logo nem layout oficiais. As figuras são artes das cartas: a pendência de licença continua por causa delas.
+- Booster novo: `capas.mjs` pula quem já tem capa, mas um produto novo entra com a capa oficial. Ele precisa de uma embalagem própria.
+- Quando `previa-paso` e `previa-27pp` ganharem id definitivo, copiar a imagem para o id novo.
+- Depois de rodar `montar.mjs` ou `previas.mjs`, listar os boosters sem arquivo em `tools/boosters/embalagens`.

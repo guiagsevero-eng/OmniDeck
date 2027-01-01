@@ -69,6 +69,19 @@ namespace OmniDeck.Economia
             Program.instance.ShiftToServant(this);
         }
 
+        // Boosters gratis que abrem sozinhos. Ao fechar, volta para os presentes.
+        List<Boosters.Carta> presente;
+        bool doPresente;
+
+        /// <summary>Mostra a abertura de boosters que o jogador acabou de ganhar. As cartas ja estao guardadas.</summary>
+        public void AbrirPresente(Booster booster, List<Boosters.Carta> cartas)
+        {
+            (aberto, presente, doPresente) = (booster, cartas, true);
+            returnServant = Program.instance.missoes;
+            IrPara(0);
+            Program.instance.ShiftToServant(this);
+        }
+
         List<Booster> OndeSai() => Colecao.Onde(procurada).OrderByDescending(b => Boosters.Chance(b, procurada)).ToList();
 
         protected override void ApplyShowArrangement(int preDepth)
@@ -76,6 +89,13 @@ namespace OmniDeck.Economia
             pedidoDosDecks = Oficina.PedidoDosDecks();
             TelaEditorDeck.Preparar(); // a cena da abertura e a lista de cartas demoram na primeira vez
             base.ApplyShowArrangement(preDepth);
+            if (presente != null)
+            {
+                Limpar();
+                Encenar(aberto, presente);
+                presente = null;
+                return;
+            }
             if (!DoEditor)
                 return;
             // So o booster interessa: a pagina de tras nem carrega.
@@ -93,7 +113,7 @@ namespace OmniDeck.Economia
                 Cena.Voltar();
                 return;
             }
-            if (!DoEditor || inTransition || camada == null)
+            if (!DoEditor && !doPresente || inTransition || camada == null)
             {
                 base.OnReturn();
                 return;
@@ -107,6 +127,7 @@ namespace OmniDeck.Economia
             base.OnExit();
             returnServant = Program.instance.menu;
             procurada = 0;
+            doPresente = false;
         }
 
         public override void Virar(int passo)
@@ -332,7 +353,7 @@ namespace OmniDeck.Economia
             if (Conta.Atual.bilhetes > 0)
                 Kit.BotaoTexto(janela, "Bilhete", 40f, 650f, 360f, 50f, InterString.Get("Usar 1 bilhete (você tem [?])", Conta.Atual.bilhetes.ToString("N0")), () =>
                 {
-                    if (!abrindo && Boosters.UsarBilhete(booster, out var cartas))
+                    if (!abrindo && Boosters.UsarBilhetes(booster, 1, out var cartas))
                         Encenar(booster, cartas);
                 });
             Kit.BotaoTexto(janela, "Voltar", 40f, 900f, 360f, 56f, InterString.Get(DoEditor ? "Voltar ao deck" : "Voltar"), OnReturn);
@@ -442,7 +463,7 @@ namespace OmniDeck.Economia
             try
             {
                 var banco = await TelaEditorDeck.Preparar();
-                while (TelaEditorDeck.Telas == null)
+                while (TelaEditorDeck.Telas == null || doPresente && inTransition)
                     await Awaitable.NextFrameAsync();
                 if (cena == null)
                     CriarCena();
@@ -527,10 +548,15 @@ namespace OmniDeck.Economia
         {
             cena.Fechar();
             gameObject.GetComponent<ArteDasCartas>().Limpar();
-            pedidoDosDecks = Oficina.PedidoDosDecks();
-            MontarBooster("Abrir1");
             if (devolvidas > 0)
                 MessageManager.Toast(InterString.Get("Cartas repetidas viraram [?] Omnis.", devolvidas.ToString("N0")));
+            if (doPresente)
+            {
+                OnExit();
+                return;
+            }
+            pedidoDosDecks = Oficina.PedidoDosDecks();
+            MontarBooster("Abrir1");
         }
 
         protected override void ApplyHideArrangement(int preDepth)
@@ -550,13 +576,14 @@ namespace OmniDeck.Economia
             var devolvidas = cartas.Count(c => c.virouMoeda) * Boosters.MoedasPorRepetida;
             Kit.Texto(janela, "Resumo", 1140f, 24f, 540f, 56f, InterString.Get("Novas: [?]", novas.ToString()) + (devolvidas > 0 ? $" · +{InterString.Get("[?] Omnis", devolvidas.ToString())}" : string.Empty), 27f, HorizontalAlignmentOptions.Right);
 
-            var colunas = poucas ? 5 : 10;
-            float w = poucas ? 296f : 90f, h = w / 0.686f, passoX = poucas ? 328f : 164f, passoY = 160f;
+            // Ate 5 linhas: com 10 boosters, cada linha leva dois.
+            var colunas = Boosters.CartasPorBooster * Mathf.CeilToInt(cartas.Count / (Boosters.CartasPorBooster * 5f));
+            float w = poucas ? 164f : 78f, h = w / 0.686f, passoX = poucas ? 182f : 92f, passoY = 160f;
             var x0 = (1720f - passoX * colunas) / 2f + (passoX - w) / 2f;
             for (var i = 0; i < cartas.Count; i++)
             {
                 var carta = cartas[i];
-                var espaco = Kit.Caixa(janela, "Carta" + i, x0 + i % colunas * passoX, (poucas ? 210f : 108f) + i / colunas * passoY, w, h);
+                var espaco = Kit.Caixa(janela, "Carta" + i, x0 + i % colunas * passoX, (poucas ? 330f : 108f) + i / colunas * passoY, w, h);
                 var verso = Kit.Caixa(espaco, "Verso", 0f, 0f, w, h).gameObject.AddComponent<UnityEngine.UI.RawImage>();
                 (verso.texture, verso.raycastTarget) = (TextureManager.Verso, false);
                 var frente = Kit.Caixa(espaco, "Frente", w / 2f, h / 2f, w, h);

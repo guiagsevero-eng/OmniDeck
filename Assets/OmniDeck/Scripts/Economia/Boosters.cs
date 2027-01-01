@@ -81,7 +81,7 @@ namespace OmniDeck.Economia
     /// </summary>
     public static class Boosters
     {
-        public const int PrecoUm = 100, PrecoDez = 900, CartasPorBooster = 5;
+        public const int PrecoUm = 100, PrecoDez = 900, CartasPorBooster = 9;
         public const int MaximoDeCopias = 3, MoedasPorRepetida = 10;
         public const int ChanceSR = 82, ChanceUR = 18; // ultima carta de cada booster
         /// <summary>Em ate quantos boosters do mesmo pacote sai uma Ultra ou melhor.</summary>
@@ -114,7 +114,7 @@ namespace OmniDeck.Economia
         }
 
         internal static readonly (Raridade faixa, int chance)[] Ultimas = { (Raridade.SR, ChanceSR), (Raridade.UR, ChanceUR) };
-        internal static Raridade[] Vagas(Raridade ultima) => new[] { Raridade.N, Raridade.N, Raridade.N, Raridade.R, ultima };
+        internal static Raridade[] Vagas(Raridade ultima) => new[] { Raridade.N, Raridade.N, Raridade.N, Raridade.N, Raridade.N, Raridade.N, Raridade.N, Raridade.R, ultima };
 
         /// <summary>Imagem do pacote. Produto que e caixa ou lata tem outra, no formato de pacote, para a abertura.</summary>
         public static string Capa(Booster booster, bool paraAbrir = false)
@@ -207,16 +207,16 @@ namespace OmniDeck.Economia
 
         static readonly string[] comuns = { "", "C", "N", "NR", "P", "M", "KC", "H", "ST", "SH", "MR" };
 
-        /// <summary>O que vem no pacote, como "3 N, 1 R e a ultima SR (82%) ou UR (18%)".</summary>
+        /// <summary>O que vem no pacote, como "7 N, 1 R e a ultima SR (82%) ou UR (18%)".</summary>
         public static string Regra(Booster booster)
         {
-            var fixas = Vagas(Raridade.R).Take(4).GroupBy(booster.Fonte).Select(g => g.Count() + " " + g.Key).ToList();
+            var fixas = Vagas(Raridade.R).Take(CartasPorBooster - 1).GroupBy(booster.Fonte).Select(g => g.Count() + " " + g.Key).ToList();
             var ultima = Ultimas.GroupBy(u => booster.Fonte(u.faixa)).Select(g => (faixa: g.Key, chance: g.Sum(u => u.chance))).ToList();
             if (fixas.Count == 1 && ultima.Count == 1 && fixas[0].EndsWith(" " + ultima[0].faixa))
-                return InterString.Get("5 cards: [a].").Replace("[a]", CartasPorBooster + " " + ultima[0].faixa);
+                return InterString.Get("9 cards: [a].").Replace("[a]", CartasPorBooster + " " + ultima[0].faixa);
             var fim = ultima.Count == 1 ? ultima[0].faixa.ToString() : string.Join(", ", ultima.Take(ultima.Count - 1).Select(u => $"{u.faixa} ({u.chance}%)"))
                 + InterString.Get(" ou ") + $"{ultima.Last().faixa} ({ultima.Last().chance}%)";
-            return InterString.Get("5 cards: [a] e a última [b].").Replace("[a]", string.Join(", ", fixas)).Replace("[b]", fim);
+            return InterString.Get("9 cards: [a] e a última [b].").Replace("[a]", string.Join(", ", fixas)).Replace("[b]", fim);
         }
 
         public static bool Comprar(Booster booster, int quantidade, out List<Carta> cartas)
@@ -228,13 +228,16 @@ namespace OmniDeck.Economia
             return true;
         }
 
-        public static bool UsarBilhete(Booster booster, out List<Carta> cartas)
+        /// <summary>O booster que abre sozinho nos presentes: o mais novo com N, R, SR e UR. Ha produtos so de Ultra e outros sem raridade divulgada.</summary>
+        public static Booster DoPresente => Todos.FirstOrDefault(b => TemUltra(b) && Enumerable.Range(0, 4).All(r => b.Quantas((Raridade)r) > 0)) ?? Todos[0];
+
+        public static bool UsarBilhetes(Booster booster, int quantidade, out List<Carta> cartas)
         {
             cartas = null;
-            if (Conta.Atual.bilhetes < 1)
+            if (quantidade < 1 || Conta.Atual.bilhetes < quantidade)
                 return false;
-            Conta.Atual.bilhetes--;
-            cartas = Abrir(booster, 1);
+            Conta.Atual.bilhetes -= quantidade;
+            cartas = Abrir(booster, quantidade);
             return true;
         }
 

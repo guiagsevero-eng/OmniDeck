@@ -12,7 +12,7 @@ using UnityEngine.UI;
 
 namespace OmniDeck.Perfil
 {
-    /// <summary>Primeira entrada na conta: foto e nome. So sai daqui com um nome valido.</summary>
+    /// <summary>Primeira entrada na conta: personagem e nome. So sai daqui com um nome valido.</summary>
     public class TelaPerfil : TelaBase
     {
         static readonly Color Bom = new Color(0.45f, 0.95f, 0.6f), Ruim = new Color(1f, 0.5f, 0.5f), Neutro = new Color(0.75f, 0.8f, 0.88f);
@@ -25,10 +25,10 @@ namespace OmniDeck.Perfil
         public TextMeshProUGUI Aviso { get; private set; }
         public bool Ocupado { get; private set; }
         public int Foto { get; private set; }
-        /// <summary>Personagem escolhido como foto. Vazio quando a foto e um icone.</summary>
-        public string Personagem { get; private set; } = string.Empty;
+        /// <summary>Personagem escolhido. O icone em Foto so aparece onde o personagem nao vai, como na lista do Online.</summary>
+        public string Personagem { get; private set; }
 
-        const int Opcoes = 12, MinimoDeIcones = 3;
+        const int Opcoes = 12;
 
         string nome = string.Empty, motivo;
         float consultarEm;
@@ -51,7 +51,7 @@ namespace OmniDeck.Perfil
             depois = aoConcluir;
             nome = string.Empty;
             Foto = PerfilDoJogador.TemNome ? Conta.Atual.foto : PerfilDoJogador.Fotos[0].id;
-            Personagem = PerfilDoJogador.TemNome ? Conta.Atual.personagem : Personagens.Todos.First(p => Personagens.Possui(p.id)).id;
+            Personagem = Personagens.Atual;
             Program.instance.ShiftToServant(this);
         }
 
@@ -85,32 +85,19 @@ namespace OmniDeck.Perfil
             Kit.BotaoTexto(pagina, "Sugerir", 884f, 56f, 240f, 80f, InterString.Get("Sugerir"), () => Entrada.text = NomeDeJogador.Sugerir());
             Aviso = Kit.Texto(pagina, "Aviso", 0f, 146f, 1124f, 64f, string.Empty, 25f);
 
-            Kit.Texto(pagina, "RotuloFoto", 0f, 226f, 900f, 44f, InterString.Get("Escolha uma foto"), 32f, HorizontalAlignmentOptions.Left, true);
-            // Primeiro os personagens que o jogador ja tem, com o escolhido na frente; os icones completam as duas linhas.
+            Kit.Texto(pagina, "RotuloFoto", 0f, 226f, 900f, 44f, InterString.Get("Escolha o seu personagem"), 32f, HorizontalAlignmentOptions.Left, true);
+            // Os personagens que o jogador ja tem, com o escolhido na frente.
             var i = 0;
-            BotaoKit Opcao(string nome, Action escolher)
-            {
-                var botao = Kit.Botao(pagina, nome, i % 6 * 190f, 284f + i / 6 * 190f, 174f, 174f, escolher);
-                i++;
-                return botao;
-            }
-            foreach (var p in Personagens.Todos.Where(p => Personagens.Possui(p.id)).OrderBy(p => p.id != Personagem).Take(Opcoes - MinimoDeIcones))
+            foreach (var p in Personagens.Todos.Where(p => Personagens.Possui(p.id)).OrderBy(p => p.id != Personagem).Take(Opcoes))
             {
                 var id = p.id;
-                Rosto(Opcao("Personagem_" + id, () => EscolherPersonagem(id)).transform, 12f, 150f, id);
-            }
-            foreach (var foto in PerfilDoJogador.Fotos.Take(Opcoes - i).ToList())
-            {
-                var id = foto.id;
-                ImagemDeItem(Opcao("Foto_" + id, () => EscolherFoto(id)).transform, 12f, 12f, 150f, 150f, id);
+                Rosto(Kit.Botao(pagina, "Personagem_" + id, i % 6 * 190f, 284f + i / 6 * 190f, 174f, 174f, () => EscolherPersonagem(id)).transform, 12f, 150f, id);
+                i++;
             }
             confirmar = Kit.BotaoTexto(pagina, "Confirmar", 784f, 700f, 340f, 84f, InterString.Get("Confirmar"), Confirmar, true);
             Kit.Texto(pagina, "Nota", 0f, 700f, 760f, 84f, InterString.Get("Cada nome pertence a um só jogador e não pode ser trocado depois."), 25f, HorizontalAlignmentOptions.Left, false, Neutro);
 
-            if (Personagem.Length > 0)
-                EscolherPersonagem(Personagem);
-            else
-                EscolherFoto(Foto);
+            EscolherPersonagem(Personagem);
             Mudou(nome);
             if (motivo != null)
                 Avisar(motivo, Ruim);
@@ -183,17 +170,6 @@ namespace OmniDeck.Perfil
             Aviso.color = cor;
         }
 
-        void EscolherFoto(int id)
-        {
-            if (Ocupado)
-                return;
-            Foto = id;
-            Personagem = string.Empty;
-            Marcar("Foto_" + id);
-            ImagemDeItem(retrato, 0f, 0f, 280f, 280f, id);
-        }
-
-        // O icone continua guardado: e ele que aparece onde o personagem nao vai, como na lista do Online.
         void EscolherPersonagem(string id)
         {
             if (Ocupado)
@@ -205,7 +181,7 @@ namespace OmniDeck.Perfil
 
         void Marcar(string escolhida)
         {
-            foreach (var botao in Botoes.Where(b => b.name.StartsWith("Foto_") || b.name.StartsWith("Personagem_")))
+            foreach (var botao in Botoes.Where(b => b.name.StartsWith("Personagem_")))
                 botao.Destacar(botao.name == escolhida);
             for (var i = retrato.childCount - 1; i >= 0; i--)
                 Destroy(retrato.GetChild(i).gameObject);

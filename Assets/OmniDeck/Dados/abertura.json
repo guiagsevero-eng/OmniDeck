@@ -67,7 +67,11 @@
   "largura": 270,
   "altura": 394,
   "espaco": 32,
-  "centroY": 500
+  "centroY": 500,
+  "porFila": 5,
+  "escala": 0.84,
+  "filaDeCimaY": 280,
+  "filaPasso": 416
  },
  "destaque": {
   "centroX": 960,
@@ -111,7 +115,8 @@
   "altasAPartirDe": "ultra",
   "altasIntervaloMs": 240,
   "melhorEsperaMs": 650,
-  "brilhoTamanho": 340
+  "brilhoTamanho": 200,
+  "brilhoProcurada": 340
  },
  "procurada": {
   "origem": "Cena do OmniDeck, sem referencia externa: a carta vem ao centro, vira e comemora.",

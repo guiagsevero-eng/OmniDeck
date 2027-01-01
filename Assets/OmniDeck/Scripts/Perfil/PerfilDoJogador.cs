@@ -39,6 +39,13 @@ namespace OmniDeck.Perfil
             Config.Save();
         }
 
+        /// <summary>O progresso veio da conta: a foto dela vale, e nao a que estava neste computador.</summary>
+        public static void Restaurar()
+        {
+            Config.Set(DonoDaConfig, string.Empty);
+            Aplicar();
+        }
+
         /// <summary>A foto tambem pode ser trocada na tela de aparencia.</summary>
         public static void LerFoto()
         {

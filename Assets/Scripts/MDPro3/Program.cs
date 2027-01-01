@@ -82,7 +82,7 @@ namespace MDPro3
         public static string deckPath = "Deck/"; // Conta.Iniciar aponta para a pasta da conta
         public const string expansionsPath = "Expansions/";
         public const string puzzlePath = "Puzzle/";
-        public const string replayPath = "Replay/";
+        public static string replayPath = "Replay/"; // idem
         public const string diyPath = "Picture/DIY/";
         public const string slash = "/";
         public const string ydkExpansion = ".ydk";
