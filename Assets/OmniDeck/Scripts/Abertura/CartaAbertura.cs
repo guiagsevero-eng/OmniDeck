@@ -145,7 +145,7 @@ namespace OmniDeck.Decks
                 var largura = 76f + p.Largura(raridade.nome, 21f, true);
                 pilula.sizeDelta = new Vector2(largura, 42f);
                 pilula.anchoredPosition = new Vector2((w - largura) / 2f, pilula.anchoredPosition.y);
-                situacao.text = textoExtra ?? (dados.Nova ? contexto.Traduzir("Nova na coleção") : contexto.Traduzir("Agora você tem [?]", dados.Copias.ToString()));
+                situacao.text = textoExtra ?? (dados.Nova ? contexto.Traduzir("Nova na coleção") : dados.Essencias > 0 ? contexto.Traduzir("Virou [?] essências", dados.Essencias.ToString()) : contexto.Traduzir("Agora você tem [?]", dados.Copias.ToString()));
                 situacao.color = dados.Nova ? Pincel.Cor("#3fe08a") : Pincel.Cor("#cfe0f5");
                 situacao.font = dados.Nova ? pecas.semibold : pecas.regular;
             }

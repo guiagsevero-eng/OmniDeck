@@ -203,6 +203,7 @@ namespace OmniDeck.Confronto
 
         void SemResposta(string motivo)
         {
+            Debug.Log("[Contra a IA] " + motivo);
             if (!Aberto)
                 return;
             Ir(EstadoConfronto.SemResposta);

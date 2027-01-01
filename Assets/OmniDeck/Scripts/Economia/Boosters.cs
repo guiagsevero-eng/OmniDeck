@@ -82,7 +82,9 @@ namespace OmniDeck.Economia
     public static class Boosters
     {
         public const int PrecoUm = 100, PrecoDez = 900, CartasPorBooster = 9;
-        public const int MaximoDeCopias = 3, MoedasPorRepetida = 10;
+        public const int MaximoDeCopias = 3;
+        /// <summary>O que vale a copia que passa do maximo: o mesmo que desmontar, em economia.json.</summary>
+        public const int EssenciasPorRepetida = 10;
         public const int ChanceSR = 82, ChanceUR = 18; // ultima carta de cada booster
         /// <summary>Em ate quantos boosters do mesmo pacote sai uma Ultra ou melhor.</summary>
         public const int Garantia = 10;
@@ -131,7 +133,8 @@ namespace OmniDeck.Economia
             /// <summary>A raridade desta copia, como em economia.json.</summary>
             public string impressa;
             public bool nova;
-            public bool virouMoeda;
+            /// <summary>Ja havia o maximo de copias: a de menor raridade virou essencia desta raridade. Nulo quando a carta ficou.</summary>
+            public string virouEssencia;
         }
 
         sealed class Lido { public string i, c, n, e, r, d; public Dictionary<int, string> k; }
@@ -252,7 +255,6 @@ namespace OmniDeck.Economia
             var saida = new List<Carta>();
             var semUltra = SemUltra(booster);
             var garante = TemUltra(booster);
-            var devolvidas = 0;
             for (var n = 0; n < quantidade; n++)
             {
                 var pacote = new HashSet<int>();
@@ -267,12 +269,12 @@ namespace OmniDeck.Economia
                     Conta.Atual.cartas.TryGetValue(escolhida.id, out var tinha);
                     var impressa = Decks.RaridadeReal.Sortear(escolhida.impressas, RandomNumberGenerator.GetInt32(1 << 24) / (double)(1 << 24));
                     saiuUltra |= Decks.RaridadeReal.UltraOuMelhor(impressa);
+                    string virou = null;
                     if (tinha >= MaximoDeCopias)
                     {
-                        // A copia que vira moeda e sempre a de menor raridade.
                         Colecao.Esquecer();
-                        Oficina.TrocarMenor(escolhida.id, impressa);
-                        devolvidas += MoedasPorRepetida;
+                        virou = Oficina.TrocarMenor(escolhida.id, impressa);
+                        Oficina.Receber(virou, EssenciasPorRepetida);
                     }
                     else
                     {
@@ -282,13 +284,12 @@ namespace OmniDeck.Economia
                     Colecao.Chegou(escolhida.id);
                     if (tinha == 0)
                         Conta.Atual.novas.Add(escolhida.id);
-                    saida.Add(new Carta { id = escolhida.id, raridade = escolhida.raridade, impressa = impressa, nova = tinha == 0, virouMoeda = tinha >= MaximoDeCopias });
+                    saida.Add(new Carta { id = escolhida.id, raridade = escolhida.raridade, impressa = impressa, nova = tinha == 0, virouEssencia = virou });
                 }
                 semUltra = saiuUltra ? 0 : semUltra + 1;
             }
             if (garante)
                 Conta.Atual.semUltra[booster.id] = semUltra;
-            Conta.Creditar(devolvidas, InterString.Get("Cópias repetidas: [?]", booster.nome));
             Missoes.Registrar(Evento.Booster, quantidade, true);
             return saida;
         }

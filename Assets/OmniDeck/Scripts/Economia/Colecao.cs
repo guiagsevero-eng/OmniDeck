@@ -123,7 +123,7 @@ namespace OmniDeck.Economia
             return false;
         }
 
-        /// <summary>Entrega copias. O que passar do limite vira Omnis.</summary>
+        /// <summary>Entrega copias comuns. O que passar do limite vira essencia.</summary>
         public static void Entregar(int id, int quantas)
         {
             Conta.Atual.cartas.TryGetValue(id, out var tinha);
@@ -131,7 +131,8 @@ namespace OmniDeck.Economia
             if (cabem > 0)
                 Conta.Atual.cartas[id] = tinha + cabem;
             Chegou(id);
-            Conta.Creditar((quantas - cabem) * Boosters.MoedasPorRepetida, InterString.Get("Cópias repetidas: [?]", MDPro3.YGOSharp.CardsManager.Get(id).Name));
+            if (quantas > cabem)
+                Oficina.Receber(Oficina.Comum, (quantas - cabem) * Boosters.EssenciasPorRepetida);
             Esquecer();
         }
 

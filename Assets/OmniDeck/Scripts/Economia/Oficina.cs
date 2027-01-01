@@ -16,6 +16,7 @@ namespace OmniDeck.Economia
     {
         public static int Essencias(string raridade) => Conta.Atual.essencias.TryGetValue(raridade, out var n) ? n : 0;
 
+        internal static void Receber(string raridade, int quantas) => Conta.Atual.essencias[raridade] = Essencias(raridade) + quantas;
 
         public const string Comum = RaridadeReal.SemRegistro;
 
@@ -49,14 +50,15 @@ namespace OmniDeck.Economia
                 Conta.Atual.raridades.Remove(id);
         }
 
-        /// <summary>A copia de menor raridade passa a ser desta, se esta for maior.</summary>
-        internal static void TrocarMenor(int id, string raridade)
+        /// <summary>A copia de menor raridade passa a ser desta, se esta for maior. Devolve a raridade da copia que sobrou.</summary>
+        internal static string TrocarMenor(int id, string raridade)
         {
             var menor = Raridades(id).FirstOrDefault();
             if (menor == null || RaridadeReal.Maior(menor, raridade) == menor)
-                return;
+                return raridade;
             Somar(id, menor, -1);
             Somar(id, raridade, 1);
+            return menor;
         }
 
         /// <summary>Tira as copias e soma a essencia de uma vez so. Falso, sem mudar nada, quando nao ha copias livres.</summary>
@@ -68,7 +70,7 @@ namespace OmniDeck.Economia
             {
                 Tirar(id, quantas);
                 Somar(id, raridade.id, -quantas);
-                Conta.Atual.essencias[raridade.id] = Essencias(raridade.id) + quantas * raridade.desmontar;
+                Receber(raridade.id, quantas * raridade.desmontar);
             }
             Conta.Alterar();
             return true;

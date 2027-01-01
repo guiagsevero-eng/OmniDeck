@@ -448,15 +448,15 @@ namespace MDPro3
             Running = false;
             Config.Save();
             ClearCache();
-            YgoServer.StopServer();
-            OmniDeck.Online.Nuvem.Desligar();
-            ZipHelper.Dispose();
             try
             {
                 TcpHelper.tcpClient.Close();
             }
             catch { }
             TcpHelper.tcpClient = null;
+            YgoServer.StopServerAndWait(1000);
+            OmniDeck.Online.Nuvem.Desligar();
+            ZipHelper.Dispose();
             MyCard.CloseAthleticWatchListWebSocket();
         }
 

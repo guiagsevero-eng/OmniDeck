@@ -336,8 +336,8 @@ namespace OmniDeck.Economia
             Kit.Texto(janela, "Nome", 40f, 346f, 360f, 58f, booster.nome, 30f, HorizontalAlignmentOptions.Left, true);
             Kit.Texto(janela, "Resumo", 40f, 404f, 360f, 28f, booster.Ficha, 21f, HorizontalAlignmentOptions.Left, false, new Color(1f, 1f, 1f, 0.7f));
             var regras = Kit.Texto(janela, "Regras", 40f, 436f, 360f, 104f,
-                Boosters.Regra(booster) + " " + InterString.Get("Cópia além de [m] vira [o] Omnis.")
-                    .Replace("[m]", Boosters.MaximoDeCopias.ToString()).Replace("[o]", Boosters.MoedasPorRepetida.ToString()),
+                Boosters.Regra(booster) + " " + InterString.Get("Cópia além de [m] vira [o] essências da raridade dela.")
+                    .Replace("[m]", Boosters.MaximoDeCopias.ToString()).Replace("[o]", Boosters.EssenciasPorRepetida.ToString()),
                 19f, HorizontalAlignmentOptions.Left, false, new Color(1f, 1f, 1f, 0.8f));
             regras.verticalAlignment = VerticalAlignmentOptions.Top;
 
@@ -440,8 +440,10 @@ namespace OmniDeck.Economia
         ContextoDoJogo contexto;
         Texture2D folhaDaCena;
         Booster naFolha;
-        int devolvidas;
+        int essencias;
         bool abrindo;
+
+        static int EmEssencia(List<Boosters.Carta> cartas) => cartas.Count(c => c.virouEssencia != null) * Boosters.EssenciasPorRepetida;
 
         /// <summary>A abertura na tela, ou nula.</summary>
         public AberturaPacoteController Cena => cena != null && cena.gameObject.activeSelf ? cena : null;
@@ -488,8 +490,8 @@ namespace OmniDeck.Economia
                     precoPadrao = quantos == 10 ? Boosters.PrecoDez / 10 : Boosters.PrecoUm
                 };
                 var abertos = Enumerable.Range(0, quantos).Select(n => new PacoteAberto(cartas.Skip(n * Boosters.CartasPorBooster).Take(Boosters.CartasPorBooster)
-                    .Select(c => new CartaRevelada(c.id, c.impressa, c.nova, Conta.Atual.cartas.TryGetValue(c.id, out var tenho) ? tenho : 1, DoEditor && c.id == procurada)).ToList())).ToList();
-                devolvidas = cartas.Count(c => c.virouMoeda) * Boosters.MoedasPorRepetida;
+                    .Select(c => new CartaRevelada(c.id, c.impressa, c.nova, Conta.Atual.cartas.TryGetValue(c.id, out var tenho) ? tenho : 1, DoEditor && c.id == procurada, c.virouEssencia == null ? 0 : Boosters.EssenciasPorRepetida)).ToList())).ToList();
+                essencias = EmEssencia(cartas);
                 UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
                 cena.Calmo = MovimentoReduzido.Ligado;
                 cena.NomeProcurada = DoEditor ? CardsManager.Get(procurada).Name : string.Empty;
@@ -548,8 +550,8 @@ namespace OmniDeck.Economia
         {
             cena.Fechar();
             gameObject.GetComponent<ArteDasCartas>().Limpar();
-            if (devolvidas > 0)
-                MessageManager.Toast(InterString.Get("Cartas repetidas viraram [?] Omnis.", devolvidas.ToString("N0")));
+            if (essencias > 0)
+                MessageManager.Toast(InterString.Get("Cartas repetidas viraram [?] essências.", essencias.ToString("N0")));
             if (doPresente)
             {
                 OnExit();
@@ -573,8 +575,8 @@ namespace OmniDeck.Economia
             var janela = AbrirCamada(1720f, 980f);
             Kit.Texto(janela, "Nome", 40f, 24f, 1100f, 56f, booster.nome, 34f, HorizontalAlignmentOptions.Left, true);
             var novas = cartas.Count(c => c.nova);
-            var devolvidas = cartas.Count(c => c.virouMoeda) * Boosters.MoedasPorRepetida;
-            Kit.Texto(janela, "Resumo", 1140f, 24f, 540f, 56f, InterString.Get("Novas: [?]", novas.ToString()) + (devolvidas > 0 ? $" · +{InterString.Get("[?] Omnis", devolvidas.ToString())}" : string.Empty), 27f, HorizontalAlignmentOptions.Right);
+            var essencias = EmEssencia(cartas);
+            Kit.Texto(janela, "Resumo", 1140f, 24f, 540f, 56f, InterString.Get("Novas: [?]", novas.ToString()) + (essencias > 0 ? $" · +{InterString.Get("[?] essências", essencias.ToString())}" : string.Empty), 27f, HorizontalAlignmentOptions.Right);
 
             // Ate 5 linhas: com 10 boosters, cada linha leva dois.
             var colunas = Boosters.CartasPorBooster * Mathf.CeilToInt(cartas.Count / (Boosters.CartasPorBooster * 5f));

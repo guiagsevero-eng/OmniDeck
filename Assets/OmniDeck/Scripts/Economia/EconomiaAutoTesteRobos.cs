@@ -96,6 +96,7 @@ namespace OmniDeck.Economia
                 a.Fim = b.Fim = true;
                 yield return new WaitForSecondsRealtime(0.1f);
                 YgoServer.StopServer();
+                yield return Ate(() => !YgoServer.ServerRunning(), 10f);
                 porta++;
             }
         }

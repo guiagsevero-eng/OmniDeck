@@ -54,6 +54,8 @@ namespace OmniDeck.Economia
                 yield return Personagens();
             else if (passo == "seguidos")
                 yield return Seguidos();
+            else if (passo == "lento")
+                yield return ServidorLento();
             else if (passo == "voltar")
                 yield return VoltarEmCadaEstado();
             else
@@ -424,7 +426,7 @@ namespace OmniDeck.Economia
                 Contra_IA.Desistir();
                 yield return null;
                 Verificar($"voltar em {estado}", chegou && !c.Aberto && !Contra_IA.EmConfronto && !Program.instance.ocgcore.showing, $"porta {porta}");
-                yield return Ate(() => TcpHelper.IsPortAvailable(porta), 3f);
+                yield return Ate(() => !YgoServer.ServerRunning() && TcpHelper.IsPortAvailable(porta), 5f);
                 Verificar($"voltar em {estado}: servidor fechado", !YgoServer.ServerRunning() && TcpHelper.IsPortAvailable(porta), null);
             }
             var duelo = Program.instance.ocgcore;
@@ -441,6 +443,43 @@ namespace OmniDeck.Economia
             yield return Foto("duelo_depois_de_sair");
             duelo.OnExit();
             yield return Ate(() => Contra_IA.showing && Contra_IA.Pronta, 20f);
+        }
+
+        // O servidor demora a subir: o confronto espera, sem dizer que a conexao caiu, e desistir no meio nao deixa dois servidores juntos.
+        IEnumerator ServidorLento()
+        {
+            var c = Contra_IA.Confronto;
+            var duelo = Program.instance.ocgcore;
+            for (var i = 0; i < 2; i++)
+            {
+                YgoServer.AtrasoDeTeste = 7000;
+                passados.Clear();
+                yield return Confrontar("level-viii", true, true, () => duelo.showing || c.Estado == EstadoConfronto.SemResposta);
+                Verificar($"servidor lento {i + 1}: o duelo abre sem aviso de queda", duelo.showing && !passados.Contains(EstadoConfronto.SemResposta), string.Join(" ", passados));
+                yield return Ate(Comecou, 60f);
+                duelo.OnExit();
+                yield return Ate(() => Contra_IA.showing && Contra_IA.Pronta && !Contra_IA.inTransition, 30f);
+            }
+            YgoServer.AtrasoDeTeste = 2500;
+            for (var i = 0; i < 12; i++)
+            {
+                yield return Ate(() => TcpHelper.canJoin, 10f);
+                Contra_IA.Duelar();
+                // As ultimas desistem bem na hora em que a conexao abre.
+                yield return new WaitForSecondsRealtime(i < 5 ? 0.5f + i * 0.5f : 2.7f + (i - 5) * 0.1f);
+                var antes = Time.realtimeSinceStartup;
+                Contra_IA.Desistir();
+                Verificar($"desistir {i + 1} com o servidor subindo nao prende a tela", Time.realtimeSinceStartup - antes < 0.2f && !c.Aberto, $"{(Time.realtimeSinceStartup - antes) * 1000f:0} ms");
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            YgoServer.AtrasoDeTeste = 0;
+            passados.Clear();
+            yield return Confrontar("level-viii", true, true, () => duelo.showing || c.Estado == EstadoConfronto.SemResposta);
+            yield return Ate(Comecou, 60f);
+            Verificar("depois de desistir tantas vezes, o duelo abre", duelo.showing && Comecou(), string.Join(" ", passados));
+            duelo.OnExit();
+            yield return Ate(() => Contra_IA.showing && Contra_IA.Pronta && !YgoServer.ServerRunning(), 20f);
+            Verificar("e o servidor fecha", !YgoServer.ServerRunning(), null);
         }
 
         IEnumerator SemOponente()

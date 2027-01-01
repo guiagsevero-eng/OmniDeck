@@ -48,16 +48,18 @@ namespace MDPro3
             OmniDeck.Online.Nuvem.Deixar();
 
             canJoin = false;
+            var sala = YgoServer.Atual;
             linkThread = new Thread(() => 
             {
                 bool joined = false;
                 if (local)
                 {
-                    while (YgoServer.ServerRunning() && !joined)
+                    var inicio = DateTime.UtcNow;
+                    while (YgoServer.Vale(sala) && !joined)
                     {
                         try
                         {
-                            joined = Join(ipString, name, portString, pswString, doWhenSuccess);
+                            joined = YgoServer.Ligada(sala) && Join(ipString, name, portString, pswString, doWhenSuccess, sala);
                         }
                         catch (Exception ex)
                         {
@@ -66,6 +68,7 @@ namespace MDPro3
                         }
                         Thread.Sleep(100);
                     }
+                    Debug.Log($"[Servidor local] {(joined ? "sala aberta" : "sala cancelada")} em {(DateTime.UtcNow - inicio).TotalSeconds:0.0} s");
                 }
                 else
                 {
@@ -77,7 +80,8 @@ namespace MDPro3
             return true;
         }
 
-        private static bool Join(string ipString, string name, string portString, string pswString, Action doWhenSuccess)
+        /// <param name="sala">A do servidor deste computador, que pode ainda estar subindo: falhar nao e queda, e tenta de novo.</param>
+        private static bool Join(string ipString, string name, string portString, string pswString, Action doWhenSuccess, object sala = null)
         {
             if (tcpClient != null && tcpClient.Connected)
             {
@@ -89,7 +93,13 @@ namespace MDPro3
             {
                 Debug.LogFormat("Try Address: {0}, Port: {1}, Password: {2}", ipString, portString, pswString);
 
-                tcpClient = new TcpClientWithTimeout(ipString, int.Parse(portString), 3000).Connect();
+                var nova = new TcpClientWithTimeout(ipString, int.Parse(portString), 3000).Connect(sala == null);
+                if (sala != null && !YgoServer.Vale(sala)) // o jogador desistiu enquanto conectava
+                {
+                    nova.Close();
+                    return false;
+                }
+                tcpClient = nova;
                 networkStream = tcpClient.GetStream();
                 var t = new Thread(Receiver);
                 t.Start();
@@ -132,9 +142,13 @@ namespace MDPro3
 
         public static void Receiver()
         {
+            var minha = tcpClient;
+            // Contra a IA, a conexao que o proprio jogo fechou ou trocou nao e queda: o aviso dela cairia na partida seguinte.
+            bool Trocada() => Room.fromSolo && tcpClient != minha;
             try
             {
                 while (tcpClient != null
+                    && !Trocada()
                     && networkStream != null
                     && tcpClient.Connected
                     && Program.Running
@@ -143,13 +157,15 @@ namespace MDPro3
                     var data = SocketMaster.ReadPacket(networkStream);
                     if (data.Length == 0) // o outro lado fechou; insistir encheria a fila de pacotes vazios
                         break;
+                    if (Trocada())
+                        return;
                     AddDateJumoLine(data);
                 }
-                onDisConnected = true;
+                onDisConnected |= !Trocada();
             }
             catch
             {
-                onDisConnected = true;
+                onDisConnected |= !Trocada();
             }
         }
 
@@ -958,7 +974,7 @@ namespace MDPro3
             _timeout_milliseconds = timeout_milliseconds;
         }
 
-        public TcpClient Connect()
+        public TcpClient Connect(bool avisarQueda = true)
         {
             // kick off the thread that tries to connect
             connected = false;
@@ -982,7 +998,8 @@ namespace MDPro3
             {
                 // 如果失败就抛出错误
                 thread.Abort();
-                TcpHelper.onDisConnected = true;
+                if (avisarQueda)
+                    TcpHelper.onDisConnected = true;
                 throw exception;
             }
 
@@ -990,7 +1007,8 @@ namespace MDPro3
             thread.Abort();
             var message = string.Format("TcpClient connection to {0}:{1} timed out",
                 _hostname, _port);
-            TcpHelper.onDisConnected = true;
+            if (avisarQueda)
+                TcpHelper.onDisConnected = true;
             throw new TimeoutException(message);
         }
 

@@ -233,7 +233,7 @@ namespace OmniDeck.Confronto
             // A limpeza do duelo anterior apagaria as mensagens deste.
             while (Program.instance.ocgcore.Descarregando)
                 yield return null;
-            var limite = Time.realtimeSinceStartup + 3f;
+            var limite = Time.realtimeSinceStartup + 6f;
             while (!TcpHelper.canJoin && Time.realtimeSinceStartup < limite)
                 yield return null;
             while (!TcpHelper.IsPortAvailable(PrimeiraPorta) && Time.realtimeSinceStartup < limite)

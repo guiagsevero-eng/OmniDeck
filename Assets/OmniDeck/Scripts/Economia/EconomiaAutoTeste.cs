@@ -249,9 +249,12 @@ namespace OmniDeck.Economia
             {
                 d.moedas = 900;
                 d.cartas.Clear();
+                d.raridades.Clear();
+                d.essencias.Clear();
                 var este = lista[n * 7 % lista.Count];
                 var completo = Enumerable.Range(0, 4).All(r => este.Quantas((Raridade)r) > 0);
-                certos &= Boosters.Comprar(este, 10, out var cartas) && cartas.Count == 90 && d.moedas == cartas.Count(c => c.virouMoeda) * Boosters.MoedasPorRepetida
+                certos &= Boosters.Comprar(este, 10, out var cartas) && cartas.Count == 90 && d.moedas == 0
+                    && d.essencias.Values.Sum() == cartas.Count(c => c.virouEssencia != null) * Boosters.EssenciasPorRepetida && cartas.Count == d.cartas.Values.Sum() + cartas.Count(c => c.virouEssencia != null)
                     && d.cartas.Values.All(v => v <= Boosters.MaximoDeCopias) && cartas.Count(c => c.nova) == d.cartas.Count;
                 for (var p = 0; p < 10; p++)
                 {
@@ -262,6 +265,21 @@ namespace OmniDeck.Economia
                 }
             }
             Verificar("300 compras de 10 boosters corretas", certos, null);
+            // A quarta copia vira essencia, sempre pela menor raridade, e nunca Omnis.
+            d.cartas.Clear();
+            d.raridades.Clear();
+            d.essencias.Clear();
+            (d.moedas, d.cartas[Coelho]) = (0, 3);
+            d.raridades[Coelho] = new Dictionary<string, int> { ["ultra"] = 2 };
+            var sobrou = Oficina.TrocarMenor(Coelho, "super");
+            Verificar("quarta copia melhor: sobra a comum", sobrou == "comum" && d.cartas[Coelho] == 3 && Oficina.Copias(Coelho, "super") == 1 && Oficina.Copias(Coelho, "ultra") == 2, sobrou);
+            sobrou = Oficina.TrocarMenor(Coelho, "rara");
+            Verificar("quarta copia pior: sobra ela mesma", sobrou == "rara" && Oficina.Copias(Coelho, "super") == 1 && Oficina.Copias(Coelho, "rara") == 0, sobrou);
+            Colecao.Entregar(Coelho, 2);
+            Verificar("presente acima de 3 vira essencia comum", d.cartas[Coelho] == 3 && Oficina.Essencias("comum") == 20 && d.moedas == 0, Oficina.Essencias("comum").ToString());
+            d.cartas.Clear();
+            d.raridades.Clear();
+            d.essencias.Clear();
             var abertos = ultimas.Sum() / 100f;
             Verificar("chances conferem nos boosters completos", abertos > 5f && ultimas[1] == 0 && Mathf.Abs(ultimas[2] / abertos - Boosters.ChanceSR) < 6f && Mathf.Abs(ultimas[3] / abertos - Boosters.ChanceUR) < 6f,
                 $"{ultimas.Sum()} boosters: R {ultimas[1] / abertos:0.0}% SR {ultimas[2] / abertos:0.0}% UR {ultimas[3] / abertos:0.0}%");
@@ -961,6 +979,7 @@ namespace OmniDeck.Economia
                 Conta.Atual.cartas[presente] = quantosPresentes;
             Conta.Atual.cartas[89631139] = 5;
             Conta.Alterar();
+            Verificar("repetida vale o mesmo que desmontar", tela.pecas.Economia.raridades.All(r => r.desmontar == Boosters.EssenciasPorRepetida), null);
             Verificar("excedentes", Oficina.Excedentes(_ => false).Any(x => x.id == 89631139 && x.quantas == 2) && Oficina.Excedentes(_ => true).Count == 0, null);
 
             // Ampliar, relatorio, janelas.
@@ -1954,6 +1973,21 @@ namespace OmniDeck.Economia
                 yield return Encenar(loja, "abertura_" + vez, vez == 1);
                 vez++;
             }
+
+            // Com 3 copias de tudo, o booster inteiro vira essencia.
+            var repetido = Boosters.Todos.First(b => b.codigo == "LOB");
+            foreach (var carta in repetido.cartas)
+                Conta.Atual.cartas[carta.id] = 3;
+            Conta.Atual.raridades.Clear();
+            Conta.Alterar();
+            loja.MostrarBooster(repetido);
+            yield return Imagens(loja);
+            var (essencias, moedas, copias) = (Conta.Atual.essencias.Values.Sum(), Conta.Atual.moedas, Conta.Atual.cartas.Values.Sum());
+            yield return Clicar(loja.Botoes.First(b => b.name == "Abrir1"));
+            Verificar("9 repetidas viram 90 essencias", Conta.Atual.essencias.Values.Sum() == essencias + 90 && Conta.Atual.moedas == moedas - Boosters.PrecoUm && Conta.Atual.cartas.Values.Sum() == copias,
+                string.Join(" ", Conta.Atual.essencias.Select(e => e.Key + " " + e.Value)));
+            yield return Encenar(loja, "abertura_repetidas", false);
+            yield return Foto("loja_aviso_essencias");
         }
 
         IEnumerator Itens()

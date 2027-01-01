@@ -652,6 +652,13 @@ namespace OmniDeck.Decks
             var completo = pedido.Where(x => banco.De(x.id) != null).Select(x => (x.id, x.quantas, raridade)).ToList();
             if (completo.Count == 0)
                 return;
+            // A copia a mais viraria essencia por menos do que custa fabricar.
+            var cheia = completo.GroupBy(x => x.id).FirstOrDefault(g => Colecao.TenhoArte(g.Key) + g.Sum(x => x.quantas) > Boosters.MaximoDeCopias);
+            if (cheia != null)
+            {
+                Tela.Recado(T("[?] já está no máximo de [?] cópias.", banco.De(cheia.Key).Nome, Boosters.MaximoDeCopias));
+                return;
+            }
             foreach (var g in completo.GroupBy(x => x.raridade))
             {
                 var falta = g.Sum(x => x.quantas) * g.Key.fabricar - Oficina.Essencias(g.Key.id);
