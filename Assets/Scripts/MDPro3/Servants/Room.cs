@@ -399,7 +399,7 @@ namespace MDPro3
         public void StocMessage_GameMsg(BinaryReader r)
         {
             // Resto de um desafio que o jogador ja deixou: sem sala, nao ha duelo para abrir.
-            if (!Program.instance.ocgcore.showing && players[0] == null && players[1] == null)
+            if (!Program.instance.ocgcore.showing && (!TcpHelper.Conectado || players[0] == null && players[1] == null))
                 return;
             ShowOcgCore();
             var p = new Package();

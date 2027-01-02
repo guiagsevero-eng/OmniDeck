@@ -588,6 +588,15 @@ namespace MDPro3
         }
 
         bool carregando, descarregando, campoPronto;
+
+        // Quem sai durante a abertura do duelo ja nao tem campo quando a musica ia comecar.
+        void TocarMusicaDoCampo()
+        {
+            var campo = Config.GetBool("BGMbyMySide", true) ? field0 : field1;
+            if (campo != null)
+                AudioManager.PlayBgmNormal(campo.name);
+        }
+
         public bool Descarregando => descarregando;
 
         // Sair no meio do carregamento espera ele acabar, e um duelo novo espera a saida do anterior.
@@ -1354,6 +1363,7 @@ namespace MDPro3
                 }
                 TcpHelper.tcpClient = null;
             }
+            TcpHelper.Esquecer(); // o que o oponente mandou por ultimo abriria de novo o duelo que acabou de fechar
         }
 
         public void OnDuelResultConfirmed(bool manual = false)
@@ -1683,6 +1693,7 @@ namespace MDPro3
                 Debug.LogWarning($"[Duelo] Resposta sem pergunta ignorada, ultima mensagem {currentMessage}");
                 return;
             }
+            respondida = pergunta;
             EsquecerPergunta();
             handler?.Invoke(buffer);
             ClearResponse();
@@ -1962,26 +1973,19 @@ namespace MDPro3
             return new int[] { sum1, sum2 };
         }
 
-        public static bool CheckSelectableInSum(List<GameCard> cards, GameCard card, List<GameCard> selectedCards, int max)
-        {
-            if(selectedCards.Count >= max)
-                return false;
-            bool returnValue = false;
-            var sum = GetSelectLevelSum(selectedCards);
-            if (sum[0] + card.levelForSelect_1 == Program.instance.ocgcore.ES_level || sum[1] + card.levelForSelect_2 == Program.instance.ocgcore.ES_level)
-                return true;
-            if (sum[0] + card.levelForSelect_1 > Program.instance.ocgcore.ES_level || sum[1] + card.levelForSelect_2 > Program.instance.ocgcore.ES_level)
-                return false;
+        static RegraDeSoma.Valor ValorNaSoma(GameCard c) => new RegraDeSoma.Valor(c.levelForSelect_1, c.levelForSelect_2);
+        List<RegraDeSoma.Valor> Obrigatorias => cardsMustBeSelected.Select(ValorNaSoma).ToList();
+        List<RegraDeSoma.Valor> Opcionais(List<GameCard> cartas) => cartas.Where(c => !cardsMustBeSelected.Contains(c)).Select(ValorNaSoma).ToList();
 
-            var newSelectedCards = new List<GameCard>(selectedCards) { card };
-            foreach (var c in cards)
-                if (!newSelectedCards.Contains(c))
-                {
-                    returnValue = CheckSelectableInSum(cards, c, newSelectedCards, max);
-                    if (returnValue)
-                        return true;
-                }
-            return returnValue;
+        /// <summary>O motor aceita estas cartas como resposta da soma pedida.</summary>
+        public bool SomaVale(List<GameCard> marcadas) =>
+            RegraDeSoma.Vale(Obrigatorias, Opcionais(marcadas), ES_level, ES_min, ES_max, ES_overFlow);
+
+        /// <summary>Marcando mais esta carta, ainda da para chegar a uma soma aceita.</summary>
+        public bool CabeNaSoma(GameCard carta, List<GameCard> marcadas)
+        {
+            var novas = new List<GameCard>(marcadas) { carta };
+            return RegraDeSoma.AindaDa(Obrigatorias, Opcionais(novas), Opcionais(cardsInSelection.Except(novas).ToList()), ES_level, ES_min, ES_max, ES_overFlow);
         }
 
         public static bool TypeMatchReason(int type, int reason)
@@ -2477,12 +2481,16 @@ namespace MDPro3
                     var r = packages[i].Data.reader;
                     r.BaseStream.Seek(0, 0);
                     r.ReadByte();
-                    r.ReadByte();
+                    if (BinaryExtensions.ConfirmCardsHasSkipPanel(r.BaseStream.Length))
+                        r.ReadByte();
+                    if (r.ReadByte() == 0)
+                        return;
 
                     int nextConfirmedCard = r.ReadInt32();
                     StartCoroutine(Program.instance.texture_.LoadCardToRendererWithMaterialAsync(nextMoveActionTargetRenderer, nextConfirmedCard, true));
                     nextMoveActionTargetRenderer = null;
                     lastMoveCard.SetCode(nextConfirmedCard);
+                    return;
                 }
             }
         }
@@ -2634,7 +2642,7 @@ namespace MDPro3
                     result = DuelResult.DisLink;
                     break;
                 case GameMessage.Retry:
-                    MessageManager.Cast("Error!");
+                    RespostaRecusada();
                     break;
                 case GameMessage.ShowHint:
                     int length = r.ReadUInt16();
@@ -2896,7 +2904,7 @@ namespace MDPro3
                                 cg.blocksRaycasts = true;
                                 buttons.SetActive(true);
                                 messagePass = true;
-                                AudioManager.PlayBgmNormal(Config.GetBool("BGMbyMySide", true) ? field0.name : field1.name);
+                                TocarMusicaDoCampo();
                             };
                         };
                     });
@@ -3055,7 +3063,7 @@ namespace MDPro3
                         cg.alpha = 1;
                         cg.blocksRaycasts = true;
                         buttons.SetActive(true);
-                        AudioManager.PlayBgmNormal(Config.GetBool("BGMbyMySide", true) ? field0.name : field1.name);
+                        TocarMusicaDoCampo();
                     };
 
                     for (var i = 0; i < cards.Count; i++)
@@ -3775,6 +3783,7 @@ namespace MDPro3
                                             var mono = manager.gameObject.AddComponent<DoWhenPlayableDirectorStop>();
                                             mono.action = () =>
                                             {
+                                                ConcluirMovimentoEspecial(); // se a animacao acabou sem avisar
                                                 Destroy(effect);
                                             };
                                             nextMoveActionTargetRenderer = manager.GetElement<Renderer>("SummonPosDummy");
@@ -5323,7 +5332,7 @@ namespace MDPro3
                             responses.Add(1 << i);
                         }
                     }
-                    ShowPopupSelection(selections, responses);
+                    ShowPopupSelection(selections, responses, ES_min);
                     break;
                 case GameMessage.AnnounceAttrib:
                     if (InIgnoranceReplay()) break;
@@ -5341,7 +5350,7 @@ namespace MDPro3
                             responses.Add(1 << i);
                         }
                     }
-                    ShowPopupSelection(selections, responses);
+                    ShowPopupSelection(selections, responses, ES_min);
                     break;
                 case GameMessage.AnnounceNumber:
                     if (InIgnoranceReplay()) break;
@@ -5922,12 +5931,12 @@ namespace MDPro3
                     {
                         code = r.ReadInt32();
                         gps = r.ReadShortGPS();
+                        int para = r.ReadByte();
                         card = GCS_Get(gps);
                         if (card != null)
                         {
                             card.SetCode(code);
                             card.selectPtr = i;
-                            int para = r.ReadByte();
                             card.levelForSelect_1 = para;
                             card.levelForSelect_2 = para;
                             cardsInSelection.Add(card);
@@ -6098,6 +6107,12 @@ namespace MDPro3
                                 sortingCards.Add(card);
                             ES_sortSum++;
                         }
+                    }
+                    // A mesma carta com dois efeitos: a janela nao mostra a ordem entre eles, e o motor usa a dele.
+                    if (sortingCards.Count != count)
+                    {
+                        OnResend();
+                        break;
                     }
                     ShowPopupSelectCard(InterString.Get("请为卡片排序。"), sortingCards, sortingCards.Count, sortingCards.Count, false, false);
                     break;
@@ -7170,14 +7185,13 @@ namespace MDPro3
                 hintText.text = fieldHint + ": " + 0 + Program.slash + fieldMax;
             else if(currentMessage == GameMessage.SelectSum)
             {
-                if (!ES_overFlow)
-                    foreach (var place in places)
-                        if (place.cardSelecting)
-                            if (!place.cardSelected)
-                                if (CheckSelectableInSum(cardsInSelection, place.cookieCard, cardsMustBeSelected, ES_max + cardsMustBeSelected.Count))
-                                    place.CardInThisZoneSelectable();
-                                else
-                                    place.CardInThisZoneUnselectable();
+                foreach (var place in places)
+                    if (place.cardSelecting)
+                        if (!place.cardSelected)
+                            if (CabeNaSoma(place.cookieCard, cardsMustBeSelected))
+                                place.CardInThisZoneSelectable();
+                            else
+                                place.CardInThisZoneUnselectable();
                 hintText.text = fieldHint + ": " + GetSelectLevelSum(cardsMustBeSelected)[0] + Program.slash + ES_level;
             }
             else
@@ -7196,31 +7210,19 @@ namespace MDPro3
                         selected.Add(place.cookieCard);
             if (currentMessage == GameMessage.SelectSum)
             {
-                var sum = GetSelectLevelSum(selected);
-                if ((ES_overFlow && (ES_level <= sum[0] || ES_level <= sum[1]))
-                    ||
-                    (!ES_overFlow && (ES_level == sum[0] || ES_level == sum[1])))
-                    fieldSendable = true;
-                else
-                    fieldSendable = false;
-                if (!ES_overFlow)
+                fieldSendable = SomaVale(selected);
+                if (!ES_overFlow && fieldSendable)
                 {
-                    if (sum[0] == ES_level || sum[1] == ES_level)
-                    {
-                        FieldSelectedSend();
-                        return;
-                    }
-                    else
-                    {
-                        foreach (var place in places)
-                            if (place.cardSelecting)
-                                if (!place.cardSelected)
-                                    if (CheckSelectableInSum(cardsInSelection, place.cookieCard, selected, ES_max + cardsMustBeSelected.Count))
-                                        place.CardInThisZoneSelectable();
-                                    else
-                                        place.CardInThisZoneUnselectable();
-                    }
+                    FieldSelectedSend();
+                    return;
                 }
+                foreach (var place in places)
+                    if (place.cardSelecting)
+                        if (!place.cardSelected)
+                            if (CabeNaSoma(place.cookieCard, selected))
+                                place.CardInThisZoneSelectable();
+                            else
+                                place.CardInThisZoneUnselectable();
                 RefreshButton();
                 hintText.text = fieldHint + ": " + GetSelectLevelSum(selected)[0] + Program.slash + ES_level;
             }
@@ -7251,9 +7253,12 @@ namespace MDPro3
                     sum += c.levelForSelect_1;
                 if (selected.Count >= fieldMax)
                     FieldSelectedSend();
-                else if (sum >= fieldMin)
+                else
                 {
-                    fieldSendable = true;
+                    fieldSendable = sum >= fieldMin;
+                    foreach (var place in places)
+                        if (place.cardSelecting && !place.cardSelected)
+                            place.CardInThisZoneSelectable();
                     RefreshButton();
                 }
             }
@@ -7413,13 +7418,15 @@ namespace MDPro3
 
         static string NomeDaMao(int mao) => InterString.Get(mao == 1 ? "Tesoura" : mao == 2 ? "Pedra" : "Papel");
 
-        public void ShowPopupSelection(List<string> selections, List<int> responses)
+        /// <summary>quantas: o motor espera esse numero de opcoes de uma vez (declarar 2, 3 ou 4 Atributos).</summary>
+        public void ShowPopupSelection(List<string> selections, List<int> responses, int quantas = 1)
         {
             AbrirJanela<PopupDuelSelection>("PopupDuelSelection", popupSelection =>
             {
                 popupSelection.exitable = false;
                 popupSelection.selections = selections;
                 popupSelection.responses = responses;
+                popupSelection.quantas = quantas;
                 popupSelection.Show();
             });
         }

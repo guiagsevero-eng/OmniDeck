@@ -101,7 +101,7 @@ namespace MDPro3.UI
                             }
                     foreach (var mono in monos)
                         if (!mono.selected)
-                            if (OcgCore.CheckSelectableInSum(Program.instance.ocgcore.cardsInSelection, mono.card, core.cardsMustBeSelected, max + core.cardsMustBeSelected.Count))
+                            if (core.CabeNaSoma(mono.card, core.cardsMustBeSelected))
                                 mono.SelectableThis();
                             else
                                 mono.UnselectableThis();
@@ -133,44 +133,15 @@ namespace MDPro3.UI
         {
             if (core.currentMessage == GameMessage.SelectSum)
             {
-                var sum = OcgCore.GetSelectLevelSum(GetSelected());
-                if ((core.ES_overFlow && (core.ES_level <= sum[0] || core.ES_level <= sum[1]))
-                    ||
-                    (!core.ES_overFlow && (core.ES_level == sum[0] || core.ES_level == sum[1]))
-                    )
-                    btnConfirm.interactable = true;
-                else
-                    btnConfirm.interactable = false;
-
-                if (!core.ES_overFlow)
-                {
-                    var selected = new List<GameCard>();
-                    foreach (var mono in monos)
-                        if (mono.selected)
-                            selected.Add(mono.card);
-
-                    foreach (var mono in monos)
-                        if (!mono.selected)
-                            if (OcgCore.CheckSelectableInSum(Program.instance.ocgcore.cardsInSelection, mono.card, selected, max + core.cardsMustBeSelected.Count))
-                                mono.SelectableThis();
-                            else
-                                mono.UnselectableThis();
-                }
-                var selectedSum = OcgCore.GetSelectLevelSum(GetSelected());
-                if (!core.ES_overFlow)
-                {
-                    if (selectedSum[0] == core.ES_level || selectedSum[1] == core.ES_level)
-                        btnConfirm.GetComponent<ButtonPress>().SetInteractable(true);
-                    else
-                        btnConfirm.GetComponent<ButtonPress>().SetInteractable(false);
-                }
-                else
-                {
-                    if (selectedSum[0] > core.ES_level || selectedSum[1] > core.ES_level)
-                        btnConfirm.GetComponent<ButtonPress>().SetInteractable(true);
-                    else
-                        btnConfirm.GetComponent<ButtonPress>().SetInteractable(false);
-                }
+                var selected = GetSelected();
+                btnConfirm.GetComponent<ButtonPress>().SetInteractable(core.SomaVale(selected));
+                foreach (var mono in monos)
+                    if (!mono.selected)
+                        if (core.CabeNaSoma(mono.card, selected))
+                            mono.SelectableThis();
+                        else
+                            mono.UnselectableThis();
+                var selectedSum = OcgCore.GetSelectLevelSum(selected);
                 title.text = hint + "-" + selectedSum[0].ToString() + Program.slash + core.ES_level;
             }
             else if(core.currentMessage == GameMessage.ConfirmCards)
@@ -179,7 +150,9 @@ namespace MDPro3.UI
             }
             else
             {
-                if (selectedCount >= min)
+                // No tributo, um monstro pode valer por dois.
+                var quantas = core.currentMessage == GameMessage.SelectTribute ? OcgCore.GetSelectLevelSum(GetSelected())[0] : selectedCount;
+                if (quantas >= min)
                     btnConfirm.GetComponent<ButtonPress>().SetInteractable(true);
                 else
                     btnConfirm.GetComponent<ButtonPress>().SetInteractable(false);
@@ -214,39 +187,6 @@ namespace MDPro3.UI
                     list.Add(mono.card);
             return list;
         }
-        bool CheckSelectable(GameCard card, List<GameCard> addedCards = null)
-        {
-            bool returnValue = false;
-
-            var sum = OcgCore.GetSelectLevelSum(GetSelected());
-            if (addedCards != null)
-            {
-                foreach (var c in addedCards)
-                {
-                    sum[0] += c.levelForSelect_1;
-                    sum[1] += c.levelForSelect_2;
-                }
-            }
-            if (sum[0] + card.levelForSelect_1 == core.ES_level || sum[1] + card.levelForSelect_2 == core.ES_level)
-                return true;
-            else
-            {
-                var newAddedCards = new List<GameCard>();
-                if (addedCards != null)
-                    foreach (var c in addedCards)
-                        newAddedCards.Add(c);
-                newAddedCards.Add(card);
-                foreach (var mono in monos)
-                    if (!mono.selected && !newAddedCards.Contains(mono.card))
-                    {
-                        returnValue = CheckSelectable(mono.card, newAddedCards);
-                        if (returnValue)
-                            return true;
-                    }
-            }
-            return returnValue;
-        }
-
         public override void OnConfirm()
         {
             base.OnConfirm();

@@ -443,6 +443,8 @@ namespace MDPro3
             var task = LoadCardAsync(code, false);
             while (!task.IsCompleted)
                 yield return null;
+            if (manager == null) // o efeito acabou antes da imagem chegar
+                yield break;
 
             var mat = GetCardMaterial(code);
             manager.GetElement<Renderer>("DummyCardModel_front").material = mat;

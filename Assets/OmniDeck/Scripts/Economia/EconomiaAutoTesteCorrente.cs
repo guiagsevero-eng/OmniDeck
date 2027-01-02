@@ -81,6 +81,8 @@ namespace OmniDeck.Economia
                 yield return Janelas();
             else if (passo == "anuncios")
                 yield return AnunciosNoDuelo();
+            else if (passo == "declarar")
+                yield return Declaracoes();
             else if (passo == "efeitos")
                 yield return Efeitos();
             else if (passo == "real")
@@ -93,6 +95,8 @@ namespace OmniDeck.Economia
                 yield return Brilho();
             else if (passo == "duelos")
                 yield return Duelos();
+            else if (passo == "consertos")
+                yield return Consertos();
             Verificar("o vigia nao precisou agir", OcgCore.filasSoltas == (passo == "erros" ? 1 : 0), OcgCore.filasSoltas.ToString());
             Linha($"maior espera da fila: {OcgCore.maiorEspera:0.0} s em {OcgCore.maiorEsperaEm}; erros provocados {provocados}");
         }
@@ -153,7 +157,7 @@ namespace OmniDeck.Economia
             {
                 yield return new WaitForSecondsRealtime(0.2f);
                 var todas = Todas;
-                if (Fila.Count != tamanho || Fila.Count == 0)
+                if (Fila.Count != tamanho || Fila.Count == 0 || !DoDuelo<bool>("campoPronto")) // o campo ainda carrega
                     andou = Time.realtimeSinceStartup;
                 tamanho = Fila.Count;
                 if (Time.realtimeSinceStartup - andou > 20f)
@@ -190,6 +194,9 @@ namespace OmniDeck.Economia
         // Nulo: acabaram as jogadas pedidas.
         static byte[] Resposta(Package pacote, int[] ordem)
         {
+            var pedida = escolha?.Invoke(pacote);
+            if (pedida != null)
+                return pedida;
             var r = pacote.Data.reader;
             r.BaseStream.Seek(0, 0);
             switch ((GameMessage)pacote.Function)
@@ -221,6 +228,40 @@ namespace OmniDeck.Economia
                     var pronto = r.ReadByte() != 0;
                     r.ReadBytes(3);
                     return pronto || r.ReadByte() == 0 ? Inteiro(-1) : new byte[] { 1, 0 };
+                case GameMessage.SelectSum:
+                    var aoMenos = r.ReadByte() != 0;
+                    r.ReadByte();
+                    var soma = r.ReadInt32();
+                    int minimo = Math.Max(1, (int)r.ReadByte()), maximo = r.ReadByte();
+                    RegraDeSoma.Valor Nivel()
+                    {
+                        r.ReadBytes(7);
+                        var v = r.ReadInt32();
+                        return new RegraDeSoma.Valor(v & 0xffff, v >> 16);
+                    }
+                    var fixas = Enumerable.Range(0, r.ReadByte()).Select(_ => Nivel()).ToList();
+                    var livresDaSoma = Enumerable.Range(0, r.ReadByte()).Select(_ => Nivel()).ToList();
+                    for (var m = 1; m < 1 << Math.Min(12, livresDaSoma.Count); m++)
+                    {
+                        var marcadas = Enumerable.Range(0, livresDaSoma.Count).Where(i => (m >> i & 1) != 0).ToList();
+                        if (!RegraDeSoma.Vale(fixas, marcadas.Select(i => livresDaSoma[i]).ToList(), soma, minimo, maximo < 1 ? 99 : maximo, aoMenos))
+                            continue;
+                        var indices = Enumerable.Range(0, fixas.Count).Concat(marcadas).Select(i => (byte)i).ToList();
+                        indices.Insert(0, (byte)indices.Count);
+                        return indices.ToArray();
+                    }
+                    return null;
+                case GameMessage.AnnounceAttrib:
+                    r.ReadByte();
+                    var faltam = r.ReadByte();
+                    var livres = r.ReadInt32();
+                    var juntos = 0;
+                    for (; faltam > 0; faltam--)
+                    {
+                        juntos |= livres & -livres;
+                        livres &= livres - 1;
+                    }
+                    return Inteiro(juntos);
                 default: return Responder(pacote, true);
             }
         }
@@ -368,6 +409,150 @@ namespace OmniDeck.Economia
             Verificar("vigia solta a fila presa e o duelo segue", OcgCore.filasSoltas == 1 && Fichas(1).Count == 1, $"{demorou:0.0} s");
             yield return Sair();
             ensaiando = false;
+        }
+
+        // Cartas que pedem varios Atributos de uma vez: o motor recusa a resposta que nao traz todos.
+        IEnumerator Declaracoes()
+        {
+            const int Poder = 71599345, Agitador = 60866277, Tokusano = 50357013;
+            foreach (var opcao in new[] { 0, 1, 2 })
+            {
+                yield return Montar("poder" + opcao, Lua(0, Mao, Poder) + Lua(0, Campo, Elfa) + Lua(1, Campo, Leao) + Lua(1, Campo, Leao, 1));
+                yield return AteAsJogadas();
+                Enviar(Ativar(Poder));
+                yield return Declarar("Poder do Duelista", opcao, opcao + 2);
+                yield return Jogar(new int[0], 15f, () => false);
+                var saiu = Movimentos().Count(m => m.para.location == 32);
+                var comprou = Todas.Count(p => p.Function == (int)GameMessage.Draw);
+                Verificar($"Poder do Duelista com {opcao + 2} Atributos aconteceu", opcao == 0 ? saiu == 1 : opcao == 1 ? comprou >= 1 : Todas.Any(p => p.Function == (int)GameMessage.ChainSolved), $"{saiu} banidas, {comprou} compras");
+                yield return Sair();
+            }
+
+            yield return Montar("agitador", Lua(0, MagiaCampo, Agitador, 0, 8) + Lua(0, Campo, Elfa) + Lua(1, Campo, Caveira));
+            yield return AteAsJogadas();
+            Enviar(Ativar(Agitador));
+            yield return Declarar("Agitador de Terra", -1, 2);
+            yield return Jogar(new int[0], 15f, () => false);
+            Verificar("Agitador de Terra destruiu", Movimentos().Any(m => m.de.location == Campo && m.para.location == 16), null);
+            yield return Sair();
+
+            // Resposta que o motor recusa: a janela tem de voltar, e a resposta certa tem de valer.
+            yield return Montar("recusa", Lua(0, MagiaCampo, Agitador, 0, 8) + Lua(0, Campo, Elfa) + Lua(1, Campo, Caveira));
+            yield return AteAsJogadas();
+            Enviar(Ativar(Agitador));
+            for (var vez = 0; vez < 3; vez++)
+            {
+                MDPro3.UI.PopupDuel velha = Program.instance.ocgcore.currentPopup;
+                yield return Ate(() =>
+                {
+                    Zona();
+                    if (Perguntando)
+                        Anuncios.Passar();
+                    return Todas.Count(p => p.Function == (int)GameMessage.Retry) == vez && Todas.Any(p => p.Function == (int)GameMessage.AnnounceAttrib)
+                        && Program.instance.ocgcore.currentPopup is PopupDuelSelection j && j != velha;
+                }, 12f);
+                yield return new WaitForSecondsRealtime(1f);
+                var aberta = Program.instance.ocgcore.currentPopup as PopupDuelSelection;
+                Verificar(vez == 0 ? "a declaracao abre" : "recusada, a janela volta a abrir", aberta != null, Ultima().ToString());
+                if (aberta == null)
+                    break;
+                if (vez < 2)
+                {
+                    ensaiando = true;
+                    Enviar(Inteiro(1));
+                    continue;
+                }
+                yield return Foto("declarar_recusa");
+                foreach (var b in aberta.scrollRect.content.GetComponentsInChildren<Button>().Take(2))
+                    Tocar(b.gameObject);
+                yield return Jogar(new int[0], 15f, () => false);
+                Verificar("depois de recusada, a resposta certa vale", Movimentos().Any(m => m.de.location == Campo && m.para.location == 16), null);
+            }
+            ensaiando = false;
+            yield return Sair();
+
+            // Soma exata de nivel 10 com cartas da mao, 6 + 4: so libera o botao na soma certa, e a que passaria dela nao entra.
+            yield return Montar("soma", Lua(0, Mao, Tokusano) + Lua(0, Mao, Elfa) + Lua(0, Mao, Elfa) + Lua(0, Mao, Caveira) + Lua(0, Mao, Caveira));
+            yield return AteAsJogadas();
+            Enviar(Ativar(Tokusano));
+            var duelo = Program.instance.ocgcore;
+            yield return Ate(() =>
+            {
+                Zona();
+                if (Perguntando)
+                    Anuncios.Passar();
+                if (Ultima() == GameMessage.SelectCard && duelo.currentPopup is PopupDuelSelectCard && Fila.Count == 0)
+                    Enviar(Resposta(Todas[Todas.Count - 1], new int[0]));
+                return Ultima() == GameMessage.SelectSum && duelo.currentPopup is PopupDuelSelectCard;
+            }, 20f);
+            var janela = Ultima() == GameMessage.SelectSum ? duelo.currentPopup as PopupDuelSelectCard : null;
+            Verificar("abre a escolha da soma", janela != null, Ultima().ToString());
+            if (janela != null)
+            {
+                yield return Ate(() => janela.monos.Count == janela.cards.Count, 5f);
+                yield return new WaitForSecondsRealtime(1f);
+                var seis = janela.monos.Where(m => m.card.GetData().Id == Caveira).ToList();
+                var quatro = janela.monos.Where(m => m.card.GetData().Id == Elfa).ToList();
+                Verificar("as cartas da soma estao na janela", seis.Count == 2 && quatro.Count == 2, janela.monos.Count + " cartas");
+                seis[0].button.onClick.Invoke();
+                yield return new WaitForSecondsRealtime(0.5f);
+                Verificar("6 de 10 ainda nao confirma", !janela.btnConfirm.interactable, janela.title.text);
+                seis[1].button.onClick.Invoke();
+                yield return new WaitForSecondsRealtime(0.3f);
+                Verificar("a carta que passaria de 10 nao entra", !seis[1].selected, janela.title.text);
+                quatro[0].button.onClick.Invoke();
+                yield return new WaitForSecondsRealtime(0.5f);
+                Verificar("10 de 10 confirma", janela.btnConfirm.interactable, janela.title.text);
+                yield return Foto("declarar_soma");
+                janela.btnConfirm.onClick.Invoke();
+                yield return Jogar(new int[0], 15f, () => false);
+                Verificar("a soma foi aceita e o efeito aconteceu", Movimentos().Count(m => m.de.location == Mao && m.para.location == 16) >= 2 && !Reclamou, null);
+            }
+            yield return Sair();
+        }
+
+        static bool Reclamou => Todas.Any(p => p.Function == (int)GameMessage.Retry);
+
+        // Clica como o jogador: a opcao do efeito, se houver, e depois os Atributos um a um.
+        IEnumerator Declarar(string nome, int opcao, int quantas)
+        {
+            var duelo = Program.instance.ocgcore;
+            for (var etapa = opcao < 0 ? 1 : 0; etapa < 2; etapa++)
+            {
+                var esperada = etapa == 0 ? GameMessage.SelectOption : GameMessage.AnnounceAttrib;
+                yield return Ate(() =>
+                {
+                    Zona();
+                    if (Perguntando)
+                        Anuncios.Passar();
+                    return Ultima() == esperada && Fila.Count == 0 && duelo.currentPopup is PopupDuelSelection;
+                }, 15f);
+                var janela = Ultima() == esperada ? duelo.currentPopup as PopupDuelSelection : null;
+                Verificar(nome + ": janela de " + (etapa == 0 ? "efeito" : "Atributos"), janela != null, Ultima().ToString());
+                if (janela == null)
+                    yield break;
+                yield return new WaitForSecondsRealtime(0.8f);
+                var botoes = janela.scrollRect.content.GetComponentsInChildren<Button>();
+                if (etapa == 0)
+                {
+                    Tocar(botoes[opcao].gameObject);
+                    continue;
+                }
+                var mensagens = Todas.Count;
+                Tocar(botoes[0].gameObject);
+                Tocar(botoes[0].gameObject); // desmarca
+                yield return new WaitForSecondsRealtime(0.3f);
+                Verificar(nome + ": clicar de novo desmarca", janela.title.text.EndsWith($"(0/{quantas})"), janela.title.text);
+                for (var i = 0; i < quantas - 1; i++)
+                    Tocar(botoes[i].gameObject);
+                yield return new WaitForSecondsRealtime(0.6f);
+                Verificar(nome + ": espera a quantidade pedida", Todas.Count == mensagens && janela.title.text.EndsWith($"({quantas - 1}/{quantas})"), janela.title.text);
+                yield return Foto($"declarar_{quantas}{(opcao < 0 ? "b" : "")}");
+                Tocar(botoes[quantas - 1].gameObject);
+                yield return Ate(() => Todas.Count > mensagens, 5f);
+                yield return new WaitForSecondsRealtime(0.5f);
+                Verificar(nome + ": o motor aceitou a declaracao", Todas.Count > mensagens && !Reclamou, null);
+            }
         }
 
         // Engrenagem de Transmissao: a unica carta que pede pedra, papel ou tesoura no meio do duelo.
@@ -527,6 +712,181 @@ namespace OmniDeck.Economia
 
         #endregion
 
+        #region Cartas corrigidas
+
+        // Vem antes da resposta comum do teste; nulo deixa a comum valer.
+        static Func<Package, byte[]> escolha;
+
+        static int Efeito(int codigo, int qual) => codigo * 16 + qual;
+
+        static int Ativacoes(int descricao)
+        {
+            var quantas = 0;
+            foreach (var p in Todas.Where(p => p.Function == (int)GameMessage.Chaining).ToArray())
+            {
+                p.Data.reader.BaseStream.Seek(11, 0); // carta, lugar e quem ativou
+                if (p.Data.reader.ReadInt32() == descricao)
+                    quantas++;
+            }
+            return quantas;
+        }
+
+        static bool PodeAtivar(int codigo)
+        {
+            try { return Ativar(codigo) != null; }
+            catch (InvalidOperationException) { return false; }
+        }
+
+        static byte[] EscolherElo(Package pacote, int descricao)
+        {
+            if (pacote.Function != (int)GameMessage.SelectChain)
+                return null;
+            var r = pacote.Data.reader;
+            r.BaseStream.Seek(1, 0);
+            var quantas = r.ReadByte();
+            r.ReadBytes(9);
+            for (var i = 0; i < quantas; i++)
+            {
+                r.ReadBytes(10);
+                if (r.ReadInt32() == descricao)
+                    return Inteiro(i);
+            }
+            return Inteiro(-1);
+        }
+
+        static byte[] EscolherCarta(Package pacote, int codigo)
+        {
+            if (pacote.Function != (int)GameMessage.SelectCard)
+                return null;
+            var r = pacote.Data.reader;
+            r.BaseStream.Seek(4, 0);
+            var quantas = r.ReadByte();
+            for (var i = 0; i < quantas; i++)
+            {
+                if ((r.ReadInt32() & 0x7fffffff) == codigo)
+                    return new byte[] { 1, (byte)i };
+                r.ReadBytes(4);
+            }
+            return null;
+        }
+
+        IEnumerator Usar(int codigo)
+        {
+            yield return AteAsJogadas();
+            var pode = PodeAtivar(codigo);
+            Verificar("da para ativar " + codigo, pode, null);
+            if (!pode)
+                yield break;
+            Enviar(Ativar(codigo));
+            yield return Jogar(new int[0], 30f, () => false);
+        }
+
+        // As sete cartas com script corrigido: o efeito acontece, e a segunda vez no turno nao.
+        IEnumerator Consertos()
+        {
+            const int Cemiterio = 16, Extra = 64, Banidas = 32, Aberta = 5;
+            const int Dupla = 24096228, Pote = 55144522, Cortina = 53167658, Malha = 68663427, Expedicao = 52534264, Nessie = 70711847,
+                Custennin = 78876707, Artorigus = 10613952, Kuri = 66102515, Discipulo = 32995276, Impulso = 70046172,
+                Ascensao = 37910722, Mente = 40155554, Borboletal = 4035199;
+
+            // A animacao propria do Engajar: com o aviso dela e com o aviso perdido, a carta chega na mao.
+            const int Engajar = 63166095, Raye = 26077387;
+            foreach (var perdido in new[] { false, true })
+            {
+                var caso = perdido ? " (aviso da animacao perdido)" : "";
+                yield return Montar("engajar" + (perdido ? 1 : 0), Lua(0, Mao, Engajar) + Lua(0, 1, Raye));
+                yield return AteAsJogadas();
+                escolha = p => EscolherCarta(p, Raye);
+                var especial = false;
+                Enviar(Ativar(Engajar));
+                var jogada = StartCoroutine(Jogar(new int[0], 30f, () => false));
+                yield return Ate(() =>
+                {
+                    var nucleo = Program.instance.ocgcore;
+                    especial |= nucleo.nextMoveManager != null;
+                    if (perdido)
+                        nucleo.nextMoveManager = null;
+                    return Ultima() == GameMessage.SelectIdleCmd && Movimentos().Any(m => m.codigo == Raye && m.para.location == Mao);
+                }, 25f);
+                yield return jogada;
+                var naMao = Program.instance.ocgcore.cards.FirstOrDefault(c => c.p.location == Mao && c.p.controller == 0 && c.GetData().Id == Raye);
+                Verificar("Engajar: a animacao propria tocou" + caso, especial, null);
+                Verificar("Engajar: a carta buscada chega na mao e aparece" + caso, naMao != null && Visivel(naMao) && Ultima() == GameMessage.SelectIdleCmd, naMao == null ? "nao chegou" : naMao.GetData().Name);
+                yield return Foto("consertos_engajar" + (perdido ? 1 : 0));
+                escolha = null;
+                yield return Sair();
+            }
+
+            yield return Montar("magia_dupla", Lua(0, Mao, Dupla) + Lua(0, Mao, Raio) + Lua(0, Mao, Raio) + Lua(0, Cemiterio, Dupla, 0, Aberta) + Lua(1, Cemiterio, Dupla, 0, Aberta) + Lua(1, Cemiterio, Pote, 1, Aberta));
+            escolha = p => EscolherCarta(p, Pote);
+            var antes = Todas.Count(p => p.Function == (int)GameMessage.Draw);
+            yield return Usar(Dupla);
+            Verificar("Magia Dupla com copia nos dois Cemiterios: compra com o Pote e nao trava", Todas.Count(p => p.Function == (int)GameMessage.Draw) > antes && Ultima() == GameMessage.SelectIdleCmd, Ultima().ToString());
+            yield return Foto("consertos_dupla");
+            escolha = null;
+            yield return Sair();
+
+            yield return Montar("cortina", Lua(0, Cemiterio, Cortina, 0, Aberta) + Lua(0, Cemiterio, Cortina, 1, Aberta) + Lua(0, Mao, Raio) + Lua(0, Mao, Raio) + Lua(1, Campo, Elfa));
+            yield return Usar(Raio);
+            var banidas = Movimentos().Count(m => m.codigo == Cortina && m.para.location == Banidas);
+            Verificar("Cortina de Bloqueio protege na primeira vez", banidas == 1 && NoCampo(Elfa) != null, banidas + " banidas");
+            yield return Usar(Raio);
+            banidas = Movimentos().Count(m => m.codigo == Cortina && m.para.location == Banidas);
+            Verificar("Cortina de Bloqueio nao protege de novo no mesmo turno", banidas == 1 && NoCampo(Elfa) == null, banidas + " banidas");
+            yield return Foto("consertos_cortina");
+            yield return Sair();
+
+            yield return Montar("malha", Lua(0, Mao, Malha) + Lua(0, Mao, Malha) + Lua(0, Campo, Elfa));
+            yield return Usar(Malha);
+            Verificar("Malha Reveladora equipa", Movimentos().Any(m => m.codigo == Malha && m.para.location == MagiaCampo), null);
+            Verificar("a segunda Malha Reveladora nao ativa no mesmo turno", Ultima() == GameMessage.SelectIdleCmd && !PodeAtivar(Malha), Ultima().ToString());
+            yield return Foto("consertos_malha");
+            yield return Sair();
+
+            yield return Montar("expedicao", Lua(0, MagiaCampo, Expedicao, 0, Aberta) + Lua(0, MagiaCampo, Expedicao, 1, Aberta) + Lua(0, Campo, Nessie) + Lua(0, Mao, Caveira) + Lua(0, Mao, Caveira) + Lua(0, Mao, Caveira));
+            escolha = p => EscolherElo(p, -1);
+            yield return Usar(Expedicao);
+            Verificar("Segunda Expedicao aumenta o ATK", Ativacoes(Efeito(Expedicao, 0)) == 1 && NoCampo(Nessie)?.GetData().Attack == 2100, NoCampo(Nessie)?.GetData().Attack.ToString());
+            Verificar("a outra Segunda Expedicao nao ativa no mesmo turno", Ultima() == GameMessage.SelectIdleCmd && !PodeAtivar(Expedicao), Ultima().ToString());
+            yield return Foto("consertos_expedicao");
+            escolha = null;
+            yield return Sair();
+
+            yield return Montar("custennin", Lua(0, Campo, Custennin) + Lua(0, Campo, Custennin, 1) + Lua(0, Mao, Buraco) + Lua(0, Extra, Artorigus, 0, 8) + Lua(0, Extra, Artorigus, 1, 8));
+            yield return Usar(Buraco);
+            Verificar("dois Custennin destruidos: so um efeito", Ativacoes(Efeito(Custennin, 1)) == 1 && Movimentos().Count(m => m.codigo == Artorigus && m.para.location == Campo) == 1, Ativacoes(Efeito(Custennin, 1)) + " efeitos");
+            yield return Foto("consertos_custennin");
+            yield return Sair();
+
+            yield return Montar("kurikurinku", Lua(0, Campo, Kuri) + Lua(0, Campo, Kuri, 1) + Lua(0, Campo, Kuri, 2) + Lua(0, Extra, Discipulo, 0, 8) + Lua(0, Mao, Impulso) + Lua(0, Mao, Impulso));
+            escolha = p => EscolherElo(p, Efeito(Kuri, 1));
+            yield return AteAsJogadas();
+            yield return Jogar(new[] { 1 }, 30f, () => false);
+            Verificar("Link Discipulo entra", NoCampo(Discipulo) != null, null);
+            yield return Usar(Impulso);
+            Verificar("Kurikurinku nega na primeira vez", Ativacoes(Efeito(Kuri, 1)) == 1, Ativacoes(Efeito(Kuri, 1)) + " efeitos");
+            yield return Usar(Impulso);
+            Verificar("o outro Kurikurinku nao nega no mesmo turno", Ativacoes(Efeito(Kuri, 1)) == 1 && NoCampo(Kuri) != null && Elos().Count(c => c == Impulso) == 2, Ativacoes(Efeito(Kuri, 1)) + " efeitos");
+            yield return Foto("consertos_kurikurinku");
+            escolha = null;
+            yield return Sair();
+
+            yield return Montar("ascensao", Lua(0, Campo, Mente) + Lua(0, Campo, Borboletal, 1) + Lua(0, Campo, Mente, 2) + Lua(0, Campo, Borboletal, 3) + Lua(0, Extra, Ascensao, 0, 8) + Lua(0, Extra, Ascensao, 1, 8) + Lua(1, Campo, Elfa));
+            yield return AteAsJogadas();
+            yield return Jogar(new[] { 1 }, 45f, () => false);
+            var entraram = Movimentos().Count(m => m.codigo == Ascensao && m.para.location == Campo);
+            Verificar("dois Dragoes da Ascensao entram por Sincro", entraram == 2, entraram.ToString());
+            int Caidos() => Movimentos().Count(m => m.codigo == Ascensao && m.para.location == Cemiterio);
+            if (Ultima() == GameMessage.SelectIdleCmd)
+                Enviar(Inteiro(6));
+            yield return Jogar(new int[0], 60f, () => Caidos() == 2 && Ultima() == GameMessage.SelectBattleCmd);
+            Verificar("dois Dragoes da Ascensao caem em batalha: so um efeito", Caidos() == 2 && Ativacoes(Efeito(Ascensao, 1)) == 1, $"{Caidos()} caidos, {Ativacoes(Efeito(Ascensao, 1))} efeitos");
+            yield return Foto("consertos_ascensao");
+            yield return Sair();
+        }
+
+        #endregion
+
         #region Duelos com robo
 
         int[] resultado;
@@ -543,6 +903,7 @@ namespace OmniDeck.Economia
             yield return new WaitForSecondsRealtime(1f);
             Program.instance.menu.OnSolo();
             yield return new WaitForSecondsRealtime(1f);
+            Program.instance.room.duelEnded = false; // no jogo, a tela de resultado e o Duelar limpam
             Program.instance.solo.Launch(comando, false, true, true);
             var duelo = Program.instance.ocgcore;
             var ate = Time.realtimeSinceStartup + limite;
@@ -569,7 +930,7 @@ namespace OmniDeck.Economia
                 yield return new WaitForSecondsRealtime(0.15f);
                 Confirmar();
                 var todas = Todas;
-                if (Fila.Count != tamanho || Fila.Count == 0)
+                if (Fila.Count != tamanho || Fila.Count == 0 || !DoDuelo<bool>("campoPronto")) // o campo ainda carrega
                     andou = Time.realtimeSinceStartup;
                 tamanho = Fila.Count;
                 if (Time.realtimeSinceStartup - andou > 20f)

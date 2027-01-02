@@ -190,7 +190,10 @@ namespace OmniDeck.Economia
                     yield return Foto("partida_duelo");
                 }
                 duelo.OnExit();
+                TcpHelper.AddDateJumoLine(new byte[] { (byte)MDPro3.YGOSharp.Network.Enums.StocMessage.GameMsg, (byte)MDPro3.YGOSharp.OCGWrapper.Enums.GameMessage.Waiting }); // a ultima do oponente, atrasada
                 yield return Ate(() => Contra_IA.showing && Contra_IA.Pronta && !Contra_IA.inTransition, 20f);
+                yield return new WaitForSecondsRealtime(0.3f);
+                Verificar($"partida {i + 1}: mensagem atrasada nao abre o duelo de novo", !duelo.showing && Contra_IA.showing, null);
                 Verificar($"partida {i + 1}: volta com o mesmo oponente marcado", Contra_IA.Tela.Escolhido == id, Contra_IA.Tela.Escolhido);
                 yield return new WaitForSecondsRealtime(0.3f);
             }

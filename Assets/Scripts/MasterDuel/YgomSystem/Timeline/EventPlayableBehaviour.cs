@@ -81,19 +81,7 @@ namespace YgomSystem.Timeline
             {
                 if (Program.instance.ocgcore.nextMoveManager == null)
                     return;
-                var target = Program.instance.ocgcore.nextMoveManager.GetElement<Transform>("DummyCard01");
-                var card = Program.instance.ocgcore.lastMoveCard;
-                card.model.SetActive(true);
-                card.ResetModelRotation();
-                card.model.transform.position = target.position;
-                card.model.transform.eulerAngles = new Vector3(- target.eulerAngles.x, 0f, 0f);
-
-                Program.instance.ocgcore.nextMoveAction = null;
-                card.Move(card.p, false, 0f, Program.instance.ocgcore.nextMoveTime);
-                DOTween.To(v => { }, 0, 0, Program.instance.ocgcore.nextMoveTime).OnComplete(() =>
-                {
-                    OcgCore.messagePass = true;
-                });
+                Program.instance.ocgcore.ConcluirMovimentoEspecial();
             }
         }
 

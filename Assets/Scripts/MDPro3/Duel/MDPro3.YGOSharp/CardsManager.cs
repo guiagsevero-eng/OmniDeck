@@ -543,8 +543,9 @@ namespace MDPro3.YGOSharp
             {
                 Card card = item.Value;
                 if(announced == ""
-                    || Regex.Replace(card.Name, announced, "miaowu", RegexOptions.IgnoreCase) != card.Name
-                    || Regex.Replace(card.strSetName, announced, "miaowu", RegexOptions.IgnoreCase) != card.strSetName
+                    // Texto simples: um "(" ou "?" no nome quebrava a busca e a pergunta ficava sem resposta.
+                    || card.Name.IndexOf(announced, StringComparison.OrdinalIgnoreCase) >= 0
+                    || (card.strSetName ?? "").IndexOf(announced, StringComparison.OrdinalIgnoreCase) >= 0
                     || card.Id.ToString() == announced)
                 {
                     if(searchCodes.Count == 0 || IsDeclarable(card, searchCodes))

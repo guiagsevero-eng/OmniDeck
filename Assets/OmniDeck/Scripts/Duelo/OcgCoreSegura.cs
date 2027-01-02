@@ -28,6 +28,9 @@ namespace MDPro3
         Package pergunta;
         string dicaDaPergunta;
         int falhasDaPergunta;
+        // A ultima pergunta respondida, para o caso de o motor recusar a resposta.
+        Package respondida;
+        int recusas;
 
         static bool EsperaResposta(GameMessage mensagem) => mensagem is
             GameMessage.SelectBattleCmd or GameMessage.SelectIdleCmd or GameMessage.SelectEffectYn or GameMessage.SelectYesNo
@@ -60,6 +63,7 @@ namespace MDPro3
                 pergunta = p;
                 dicaDaPergunta = ES_selectHint;
                 falhasDaPergunta = 0;
+                recusas = 0;
             }
             try
             {
@@ -226,6 +230,22 @@ namespace MDPro3
                 AvisarFalha(p);
         }
 
+        // O motor nao repete a pergunta quando recusa a resposta: sem abrir de novo, o duelo ficaria esperando para sempre.
+        void RespostaRecusada()
+        {
+            if (condition != Condition.Duel || respondida == null || pergunta != null)
+                return;
+            var p = respondida;
+            Debug.LogError($"[Duelo] O motor recusou a resposta de {(GameMessage)p.Function}");
+            MessageManager.Cast(InterString.Get("Essa escolha não vale. Escolha de novo."));
+            pergunta = p;
+            falhasDaPergunta = 0;
+            if (++recusas <= 3)
+                StartCoroutine(PerguntarDeNovo(p));
+            else
+                AvisarFalha(p); // recusada de novo e de novo: quem decide se tenta outra vez e o jogador
+        }
+
         IEnumerator PerguntarDeNovo(Package p)
         {
             yield return null;
@@ -302,6 +322,30 @@ namespace MDPro3
         /// <summary>Maior tempo que a fila esperou uma animacao, em segundos.</summary>
         public static float maiorEspera;
         public static string maiorEsperaEm = "";
+        // A carta sai do efeito e vai para o lugar dela. Chamado pelo aviso da animacao ou, se ele se perder, pelo fim dela.
+        public void ConcluirMovimentoEspecial()
+        {
+            if (nextMoveAction == null)
+                return;
+            nextMoveAction = null;
+            var carta = lastMoveCard;
+            if (carta == null || carta.model == null)
+            {
+                messagePass = true;
+                return;
+            }
+            carta.model.SetActive(true);
+            carta.ResetModelRotation();
+            var alvo = nextMoveManager == null ? null : nextMoveManager.GetElement<Transform>("DummyCard01");
+            if (alvo != null)
+            {
+                carta.model.transform.position = alvo.position;
+                carta.model.transform.eulerAngles = new Vector3(-alvo.eulerAngles.x, 0f, 0f);
+            }
+            carta.Move(carta.p, false, 0f, nextMoveTime);
+            DG.Tweening.DOTween.To(v => { }, 0, 0, nextMoveTime).onComplete = () => messagePass = true;
+        }
+
         public static int filasSoltas;
 
         const float LimiteDaFila = 15f;
